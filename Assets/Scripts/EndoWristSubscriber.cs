@@ -26,13 +26,14 @@ public class EndoWristSubscriber : UnitySubscriber<RosString>
     [Header("Estado Interno")]
     private bool isUpdating = true;
     private float[] lastPositions = new float[4];
+    private bool firstTelemetryReceived = false;
 
     protected override void Start()
     {
         Topic = "/current_endowrist_position";
         base.Start();
 
-        Debug.Log("EndoWristSubscriber: Suscrito al tópico de posición real: " + Topic);
+        Debug.Log("[EndoWrist INIT] Suscrito a telemetría de servos reales: " + Topic);
     }
 
     protected override void ReceiveMessage(RosString message)
@@ -46,7 +47,7 @@ public class EndoWristSubscriber : UnitySubscriber<RosString>
         string[] parts = message.data.Split(',');
         if (parts.Length < 4)
         {
-            Debug.LogWarning("EndoWristSubscriber: se esperaban 4 valores en grados (shaft,wrist,jaw_dx,jaw_sx), recibido: " + message.data);
+            Debug.LogWarning("[EndoWrist Telemetría] ⚠️ Se esperaban 4 valores en grados (shaft,wrist,jaw_dx,jaw_sx), recibido: " + message.data);
             return;
         }
 
@@ -55,6 +56,12 @@ public class EndoWristSubscriber : UnitySubscriber<RosString>
             float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float jawDxDeg) &&
             float.TryParse(parts[3].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float jawSxDeg))
         {
+            if (!firstTelemetryReceived)
+            {
+                firstTelemetryReceived = true;
+                Debug.Log($"[EndoWrist Telemetría] ✅ Primera telemetría de servos recibida en '{Topic}': shaft={shaftDeg:F1}°, wrist={wristDeg:F1}°, jawDx={jawDxDeg:F1}°, jawSx={jawSxDeg:F1}°");
+            }
+
             float[] newPositions = new float[] { shaftDeg, wristDeg, jawDxDeg, jawSxDeg };
             float maxDiff = 0f;
             for (int i = 0; i < 4; i++)
@@ -74,7 +81,7 @@ public class EndoWristSubscriber : UnitySubscriber<RosString>
         }
         else
         {
-            Debug.LogError("EndoWristSubscriber: Error al convertir grados desde: " + message.data);
+            Debug.LogError("[EndoWrist Telemetría] ❌ Error al convertir datos de grados desde: " + message.data);
         }
     }
 

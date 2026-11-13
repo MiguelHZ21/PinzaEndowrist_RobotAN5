@@ -17,6 +17,7 @@ public class CartesianPositionSubscriber : UnitySubscriber<RosString>
 {
     [Header("Estado Interno")]
     private bool isUpdating = true;
+    private bool hasReceivedTelemetry = false;
     
     /// <summary>
     /// Indica si la interpolación debe estar activada. Cuando isUpdating es false,
@@ -24,11 +25,13 @@ public class CartesianPositionSubscriber : UnitySubscriber<RosString>
     /// </summary>
     public bool InterpolationEnabled { get; private set; } = false;
 
-    /// <summary>Última posición cartesiana [x, y, z, rx, ry, rz].</summary>
-    private float[] lastCartesianPositions = new float[6];
+    /// <summary>Última posición cartesiana [x, y, z, rx, ry, rz]. Inicializada con Home.</summary>
+    private float[] lastCartesianPositions = (float[])RobotHomeConfig.DefaultCartesian.Clone();
 
     protected override void Start()
     {
+        lastCartesianPositions = RobotHomeConfig.GetConfiguredHomeCartesian();
+
         // Configurar el tópico ANTES de base.Start() para evitar condición de carrera en el hilo de suscripción
         Topic = "/current_cartesian_position";
         base.Start();
@@ -57,11 +60,18 @@ public class CartesianPositionSubscriber : UnitySubscriber<RosString>
             }
         }
         lastCartesianPositions = positions;
+        hasReceivedTelemetry = true;
     }
     /// Devuelve una copia de la última posición conocida.
     public float[] GetLastKnownCartesianPositions()
     {
         return (float[])lastCartesianPositions.Clone();
+    }
+
+    /// <summary>Indica si ya se ha recibido al menos una lectura válida de telemetría desde ROS.</summary>
+    public bool HasReceivedTelemetry()
+    {
+        return hasReceivedTelemetry;
     }
 
     /// Detiene la actualización de mensajes y activa la interpolación.

@@ -27,7 +27,8 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
     [Header("Estado Interno")]
     private bool isUpdating = true;
     public event Action<float[]> OnJointPositionsUpdated;
-    private float[] lastPositions;
+    private float[] lastPositions = (float[])RobotHomeConfig.DefaultJoints.Clone();
+    private bool firstTelemetryReceived = false;
 
     [Header("Modo Freeze")]
     public bool freezeMode = false;
@@ -36,14 +37,13 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
 
     protected override void Start()
     {
-        if (jointStateWriters != null && jointStateWriters.Length > 0)
-            lastPositions = new float[jointStateWriters.Length];
-        else
-            lastPositions = new float[6];
+        lastPositions = RobotHomeConfig.GetConfiguredHomeJoints();
 
         // Configurar el tópico ANTES de base.Start() para evitar condición de carrera en el hilo de suscripción
         Topic = "/current_joint_position";
         base.Start();
+
+        Debug.Log("[Robot INIT] Suscrito a telemetría de articulaciones FR5: " + Topic);
     }
 
     protected override void ReceiveMessage(RosString message)
@@ -55,7 +55,7 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
 
         if (parts.Length != jointStateWriters.Length)
         {
-            Debug.LogError($"Cantidad de joints incorrecta. Esperados: {jointStateWriters.Length}, recibidos: {parts.Length}");
+            Debug.LogError($"[Robot Telemetría] ❌ Cantidad de articulaciones incorrecta en '{Topic}'. Esperados: {jointStateWriters.Length}, recibidos: {parts.Length}");
             return;
         }
 
@@ -69,11 +69,17 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
                 CultureInfo.InvariantCulture,
                 out float degValue))
             {
-                Debug.LogError($"No pudo convertir Joint {i}: {parts[i]}");
+                Debug.LogError($"[Robot Telemetría] ❌ No se pudo convertir articulación {i + 1}: '{parts[i]}'");
                 return;
             }
 
             newPositions[i] = degValue;
+        }
+
+        if (!firstTelemetryReceived)
+        {
+            firstTelemetryReceived = true;
+            Debug.Log($"[Robot Telemetría] ✅ Primera telemetría articular FR5 recibida en '{Topic}': [{string.Join(", ", parts)}]");
         }
 
         float computedMaxDiff = 0f;
@@ -123,6 +129,12 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
     public float[] GetLastKnownPositions()
     {
         return (float[])lastPositions.Clone();
+    }
+
+    /// <summary>Indica si ya se ha recibido al menos una lectura válida de telemetría desde ROS.</summary>
+    public bool HasReceivedTelemetry()
+    {
+        return firstTelemetryReceived;
     }
 
     public void StopUpdating()

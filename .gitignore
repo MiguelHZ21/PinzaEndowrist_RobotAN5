@@ -70,3 +70,12 @@ PLAN_MEJORAS_Y_AUDITORIA.md
 Emulador/ArticularPoints_*.txt
 Emulador/CartesianPoints_*.txt
 
+# ROS 2 build artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Mono crash dumps
+mono_crash.*
+
+

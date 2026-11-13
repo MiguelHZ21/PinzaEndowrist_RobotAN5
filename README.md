@@ -24,50 +24,67 @@ Contiene la lógica de control, cinemática y gestión de trayectorias del robot
 - **fr5_trajectory_manager.py**: Gestor de validación y ejecución de trayectorias en modos `con_pinza` y `sin_pinza`.
 - **Run_node.py**: Nodo principal ROS 2 para la integración con el robot y la pinza.
 
-### 📁 Unity-fr5-Interface
-Contiene la aplicación de interfaz gráfica desarrollada en Unity.
-- **Assets/**: Modelos 3D del robot, scripts y recursos visuales.
-- **Scenes/**: Escenas de la aplicación (MainScene).
-- **Scripts/**: Controladores de la interfaz y comunicación con ROS 2.
+### 📁 ros2_ws
+Workspace de ROS 2 Humble con los paquetes de comunicación hacia el robot FAIRINO FR5:
+- **frhal_msgs**: Mensajes y servicios (`FRState`, `ROSCmdInterface`) del driver.
+- **fr_ros2**: Nodo C++ de interfaz con el robot real.
+- **code**: Nodo puente `publisher_subscriber.py` (comunicación XML-RPC con el robot y tópicos ROS 2 hacia `Main_node`).
+
+### 📁 Pruebas Servo
+Herramienta visual 3D interactiva (`app_caracterizacion_pinza.html`) y scripts para caracterizar la cinemática de la pinza EndoWrist Xi con discos libres.
+
+### 📁 Emulador
+Simulador (`simulador_completo.py`) para probar la interfaz Unity sin hardware físico conectado.
+
+### 📁 Proyecto Unity (Raíz: `Assets/`, `Packages/`, `ProjectSettings/`)
+Contiene la aplicación de interfaz gráfica desarrollada en Unity 3D.
+- **Assets/**: Modelos 3D del robot, escena principal (`Scenes/SampleScene.unity`), scripts y recursos visuales.
 
 ## 🛠️ Instalación y Configuración
 
 ### Prerrequisitos
-- **ROS 2 Humble** instalado.
+- **ROS 2 Humble** instalado (y `ros-humble-rosbridge-suite` para la conexión WebSocket con Unity).
 - **Python 3.8+**.
-- **Unity** (versión compatible con ROS 2).
+- **Unity** (2022.3 LTS recomendado).
 
-### Instalación del Backend (ROS 2)
-1. Clona el repositorio:
+### Instalación del Workspace ROS 2 (`ros2_ws`)
+```bash
+cd ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
+```
+
+### Instalación de `Main_node`
+1. Ve a la carpeta `Main_node` e instala las dependencias de Python:
    ```bash
-   git clone <url-del-repositorio>
    cd Main_node
-   ```
-
-2. Crea un entorno virtual e instálalo:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
    pip install -r requirements.txt
    ```
 
 ### Instalación del Frontend (Unity)
-1. Abre el proyecto en Unity:
-   - Navega a la carpeta `Unity-fr5-Interface`.
-   - Ábrela con Unity Hub.
+1. Abre **Unity Hub** -> **Add** -> selecciona la carpeta raíz del repositorio (`Interfaz Unity AN5`).
 
 ## ⚙️ Uso
 
-### Ejecutar la Interfaz Gráfica
-1. Asegúrate de que el backend esté corriendo y de que ROS esté inicializado:
+### Ejecutar el Backend (ROS 2)
+1. En una terminal, lanza el puente WebSocket de ROSBridge:
    ```bash
-   # En una terminal (Main_node)
    source /opt/ros/humble/setup.bash
+   ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+   ```
+2. En otra terminal, lanza el nodo del robot (`ros2_ws`) y el nodo principal (`Main_node`):
+   ```bash
+   source /opt/ros/humble/setup.bash
+   source ros2_ws/install/setup.bash
+   ros2 run code publisher_subscriber
+   ```
+   ```bash
+   # En otra terminal (Main_node)
+   source /opt/ros/humble/setup.bash
+   cd Main_node
    python3 Run_node.py
    ```
-
-2. En Unity, presiona **Play** en el editor o ejecuta la build.
-3. Configura la dirección IP del robot en la interfaz si es necesario.
-4. Usa los controles para mover el robot y probar la pinza.
+3. En Unity, abre `Assets/Scenes/SampleScene.unity` y presiona **Play**.
 
 

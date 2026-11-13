@@ -34,19 +34,32 @@ public class InverseKinematicsSubscriber : UnitySubscriber<RosString>
     }
 
     // Método que se llama al recibir un mensaje del tópico suscrito.
- protected override void ReceiveMessage(RosString message)
-{
-    Debug.Log("Recibido en output_joint_position: " + message.data);
-
-    if (cartesianStateWriter != null)
+    protected override void ReceiveMessage(RosString message)
     {
-        cartesianStateWriter.ReceiveJointPositions(message.data);
-    }
-    else
-    {
-        Debug.LogError("CartesianStateWriterNew no está asignado en el Inspector.");
-    }
+        if (message == null || string.IsNullOrEmpty(message.data))
+        {
+            Debug.LogWarning("[ROS2 IK] ⚠️ Mensaje de cinemática inversa vacío recibido.");
+            return;
+        }
 
-    OnInverseKinematicsResultReceived?.Invoke(message.data);
-}
+        if (message.data.Contains("NaN"))
+        {
+            Debug.LogWarning($"[ROS2 IK] ⚠️ Cinemática inversa: Pose fuera de alcance o límites ({message.data}).");
+        }
+        else
+        {
+            Debug.Log($"[ROS2 IK] ✅ Solución articular recibida para robot virtual: {message.data}");
+        }
+
+        if (cartesianStateWriter != null)
+        {
+            cartesianStateWriter.ReceiveJointPositions(message.data);
+        }
+        else
+        {
+            Debug.LogError("[ROS2 IK ERROR] ❌ CartesianStateWriterNew no está asignado en el Inspector.");
+        }
+
+        OnInverseKinematicsResultReceived?.Invoke(message.data);
+    }
 }

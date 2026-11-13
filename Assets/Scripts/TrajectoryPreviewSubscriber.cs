@@ -135,7 +135,11 @@ public class TrajectoryPreviewSubscriber : MonoBehaviour
     {
         if (rosSocket != null && !string.IsNullOrEmpty(topicId))
         {
-            rosSocket.Unsubscribe(topicId);
+            try
+            {
+                rosSocket.Unsubscribe(topicId);
+            }
+            catch {}
         }
     }
 }

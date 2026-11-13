@@ -34,6 +34,13 @@ public class EndoWristPathSubscriber : MonoBehaviour
     private readonly object lockObj = new object();
     private float[] pendingValues = null;
 
+    void Awake()
+    {
+        // Deshabilitado por diseño: la pinza virtual solo debe actualizarse con la telemetría
+        // física de los sensores (/current_endowrist_position gestionado por EndoWristSubscriber).
+        enabled = false;
+    }
+
     void Start()
     {
         rosConnector = GetComponent<RosConnector>();
@@ -116,7 +123,11 @@ public class EndoWristPathSubscriber : MonoBehaviour
     {
         if (rosSocket != null && !string.IsNullOrEmpty(topicId))
         {
-            rosSocket.Unsubscribe(topicId);
+            try
+            {
+                rosSocket.Unsubscribe(topicId);
+            }
+            catch {}
         }
     }
 }

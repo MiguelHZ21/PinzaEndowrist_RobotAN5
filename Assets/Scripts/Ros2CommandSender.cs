@@ -24,13 +24,19 @@ public class Ros2CommandSender : MonoBehaviour
 {
     [Header("Enlaces ROS 2")]
     private RosSocket rosSocket;
+    private RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol wsProtocol;
     private Dictionary<string, string> advertisedTopics = new Dictionary<string, string>();
+    private string ikStatusSubId = null;
+    private volatile bool isConnected = false;
+
+    public bool IsConnected => isConnected;
 
     [Header("Tópicos")]
     public string commandTopic = "/api_command"; 
     public string inverseInputTopic = "/input_cartesian_position"; 
     public string directaInputTopic = "/input_joint_position"; 
     public string endoWristCommandTopic = "/endowrist_command"; 
+    public string ikStatusTopic = "/ik_status"; 
 
     [Header("UI - Controles de Paro/Comando")]
     private InputField commandInputField; 
@@ -49,7 +55,19 @@ public class Ros2CommandSender : MonoBehaviour
     void Start()
     {
         // Inicializar RosSocket con la URL del servidor ROSBridge
-        rosSocket = new RosSocket(new RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol("ws://localhost:9090"));
+        wsProtocol = new RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol("ws://localhost:9090");
+        wsProtocol.OnConnected += (sender, args) =>
+        {
+            isConnected = true;
+            Debug.Log("[ROS2 CONEXIÓN] ✅ Conectado exitosamente con ROSBridge WebSocket (ws://localhost:9090).");
+        };
+        wsProtocol.OnClosed += (sender, args) =>
+        {
+            isConnected = false;
+            Debug.LogWarning("[ROS2 CONEXIÓN] ⚠️ Conexión perdida con ROSBridge WebSocket (ws://localhost:9090). Verifica que el servicio esté corriendo.");
+        };
+
+        rosSocket = new RosSocket(wsProtocol);
 
         // Asignar referencias de UI si están disponibles
         if (sendCommandButton != null && commandInputField != null)
@@ -78,38 +96,71 @@ public class Ros2CommandSender : MonoBehaviour
         // Registrar el publicador para el tópico de comandos
         rosSocket.Advertise<StringMsg>(commandTopic);
         advertisedTopics[commandTopic] = commandTopic;
-        Debug.Log("Conectado y tópico anunciado: " + commandTopic);
+        Debug.Log("[ROS2 INIT] Tópico anunciado: " + commandTopic);
 
         // Registrar el publicador para el tópico de cinemática inversa
         rosSocket.Advertise<StringMsg>(inverseInputTopic);
         advertisedTopics[inverseInputTopic] = inverseInputTopic;
-        Debug.Log("Tópico anunciado: " + inverseInputTopic);
+        Debug.Log("[ROS2 INIT] Tópico anunciado: " + inverseInputTopic);
 
         // Registrar el publicador para el tópico de cinemática directa (si es necesario)
         rosSocket.Advertise<StringMsg>(directaInputTopic);
         advertisedTopics[directaInputTopic] = directaInputTopic;
-        Debug.Log("Tópico anunciado: " + directaInputTopic);
+        Debug.Log("[ROS2 INIT] Tópico anunciado: " + directaInputTopic);
 
         // Registrar el publicador para el tópico de posiciones de la pinza
         rosSocket.Advertise<StringMsg>(endoWristCommandTopic);
         advertisedTopics[endoWristCommandTopic] = endoWristCommandTopic;
-        Debug.Log("Tópico anunciado: " + endoWristCommandTopic);
+        Debug.Log("[ROS2 INIT] Tópico anunciado: " + endoWristCommandTopic);
 
-        lastManualState = modeManualPanel.activeSelf;
-        lastAutoState = modeAutoPanel.activeSelf;
+        // Suscribirse al tópico de diagnóstico de Cinemática Inversa (/ik_status)
+        try
+        {
+            ikStatusSubId = rosSocket.Subscribe<StringMsg>(ikStatusTopic, OnIkStatusReceived);
+            Debug.Log("[ROS2 INIT] Suscrito a diagnóstico de estado: " + ikStatusTopic);
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning("[ROS2 INIT] No se pudo suscribir a " + ikStatusTopic + ": " + ex.Message);
+        }
+
+        lastManualState = modeManualPanel != null ? modeManualPanel.activeSelf : false;
+        lastAutoState = modeAutoPanel != null ? modeAutoPanel.activeSelf : false;
+    }
+
+    /// <summary>
+    /// Callback de recepción de diagnósticos desde el nodo Python (/ik_status)
+    /// </summary>
+    private void OnIkStatusReceived(StringMsg message)
+    {
+        if (message == null || string.IsNullOrEmpty(message.data)) return;
+
+        string txt = message.data;
+        if (txt.Contains("ERROR") || txt.Contains("SIN SOLUCION") || txt.Contains("RECHAZADA"))
+        {
+            Debug.LogError($"[ROS2 IK DIAGNÓSTICO] ❌ {txt}");
+        }
+        else if (txt.Contains("AVISO") || txt.Contains("singularidad") || txt.Contains("Muñeca singular"))
+        {
+            Debug.LogWarning($"[ROS2 IK DIAGNÓSTICO] ⚠️ {txt}");
+        }
+        else
+        {
+            Debug.Log($"[ROS2 IK DIAGNÓSTICO] ℹ️ {txt}");
+        }
     }
 
     void Update()
     {
         // Detectar cambios en el estado del panel de modo manual
-        if (modeManualPanel.activeSelf != lastManualState)
+        if (modeManualPanel != null && modeManualPanel.activeSelf != lastManualState)
         {
             lastManualState = modeManualPanel.activeSelf;
             if (lastManualState) // Si el modo manual se activa
             {
-                modeAutoPanel.SetActive(false);
+                if (modeAutoPanel != null) modeAutoPanel.SetActive(false);
+                Debug.Log("[MODO] Activando Modo Manual. Enviando configuración de reposo...");
                 SendCommand("DragTeachSwitch(0)");
-                Debug.Log("Modo manual activado, enviando comando: DragTeachSwitch(0)");
                 SendCommand("SplineEnd()");
                 SendCommand("ResetAllError()");
                 SendCommand("StartJOG(0,6,0,100)");
@@ -118,14 +169,14 @@ public class Ros2CommandSender : MonoBehaviour
         }
 
         // Detectar cambios en el estado del panel de modo automático
-        if (modeAutoPanel.activeSelf != lastAutoState)
+        if (modeAutoPanel != null && modeAutoPanel.activeSelf != lastAutoState)
         {
             lastAutoState = modeAutoPanel.activeSelf;
             if (lastAutoState) // Si el modo automático se activa
             {
-                modeManualPanel.SetActive(false);
+                if (modeManualPanel != null) modeManualPanel.SetActive(false);
+                Debug.Log("[MODO] Activando Modo Automático (DragTeachSwitch(1))...");
                 SendCommand("DragTeachSwitch(1)");
-                Debug.Log("Modo automático activado, enviando comando: DragTeachSwitch(1)");
             }
         }
     }
@@ -133,34 +184,79 @@ public class Ros2CommandSender : MonoBehaviour
     // Método para enviar un comando al tópico principal de comandos
     public void SendCommand(string command)
     {
-        Debug.Log("Preparando para enviar comando: " + command);
-        rosSocket.Publish(commandTopic, new StringMsg { data = command });
+        if (rosSocket == null)
+        {
+            Debug.LogError($"[ROS2 ERROR] No se puede enviar '{command}': RosSocket no está inicializado.");
+            return;
+        }
+
+        try
+        {
+            Debug.Log($"[ROS2 ROBOT] 🚀 Publicando en '{commandTopic}': {command}");
+            rosSocket.Publish(commandTopic, new StringMsg { data = command });
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[ROS2 ERROR] Fallo al publicar en '{commandTopic}': {ex.Message}");
+        }
     }
 
     // Método para publicar las posiciones de la pinza (shaft, wrist, jaw_dx, jaw_sx) al tópico /endowrist_command
     // Formato del mensaje: "shaft,wrist,jaw_dx,jaw_sx"
     public void SendEndoWristCommand(float[] pinzaPositions)
     {
-        if (pinzaPositions == null || pinzaPositions.Length < 4) return;
+        if (pinzaPositions == null || pinzaPositions.Length < 4)
+        {
+            Debug.LogWarning("[ROS2 SERVOS] Arreglo de pinza nulo o con menos de 4 valores. No se envía comando.");
+            return;
+        }
+
+        if (rosSocket == null)
+        {
+            Debug.LogError("[ROS2 ERROR] No se puede enviar comando de pinza: RosSocket no está inicializado.");
+            return;
+        }
+
         string msg = string.Format(
             System.Globalization.CultureInfo.InvariantCulture,
             "{0:F6},{1:F6},{2:F6},{3:F6}",
             pinzaPositions[0], pinzaPositions[1], pinzaPositions[2], pinzaPositions[3]);
-        rosSocket.Publish(endoWristCommandTopic, new StringMsg { data = msg });
-        Debug.Log("Pinza publicada en /" + endoWristCommandTopic + ": " + msg);
+
+        try
+        {
+            Debug.Log($"[ROS2 SERVOS] 🦾 Publicando en '{endoWristCommandTopic}': {msg} (shaft={pinzaPositions[0]:F2}°, wrist={pinzaPositions[1]:F2}°, jawDx={pinzaPositions[2]:F2}°, jawSx={pinzaPositions[3]:F2}°)");
+            rosSocket.Publish(endoWristCommandTopic, new StringMsg { data = msg });
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[ROS2 ERROR] Fallo al publicar en '{endoWristCommandTopic}': {ex.Message}");
+        }
     }
 
     // Método para enviar un comando a un tópico específico
     public void SendCommandToTopic(string topic, string command)
     {
-        if (!advertisedTopics.ContainsKey(topic))
+        if (rosSocket == null)
         {
-            rosSocket.Advertise<StringMsg>(topic);
-            advertisedTopics[topic] = topic;
-            Debug.Log("Tópico anunciado: " + topic);
+            Debug.LogError($"[ROS2 ERROR] No se puede enviar a '{topic}': RosSocket no está inicializado.");
+            return;
         }
-        Debug.Log("Preparando para enviar comando a " + topic + ": " + command);
-        rosSocket.Publish(topic, new StringMsg { data = command });
+
+        try
+        {
+            if (!advertisedTopics.ContainsKey(topic))
+            {
+                rosSocket.Advertise<StringMsg>(topic);
+                advertisedTopics[topic] = topic;
+                Debug.Log("[ROS2 INIT] Tópico anunciado dinámicamente: " + topic);
+            }
+            Debug.Log($"[ROS2 TÓPICO] 📡 Publicando en '{topic}': {command}");
+            rosSocket.Publish(topic, new StringMsg { data = command });
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[ROS2 ERROR] Fallo al publicar en '{topic}': {ex.Message}");
+        }
     }
 
     // Corrutina para enviar comandos de JOG con retraso
@@ -176,13 +272,26 @@ public class Ros2CommandSender : MonoBehaviour
         // Cerrar la conexión RosSocket al destruir el objeto
         if (rosSocket != null)
         {
+            if (!string.IsNullOrEmpty(ikStatusSubId))
+            {
+                try
+                {
+                    rosSocket.Unsubscribe(ikStatusSubId);
+                }
+                catch {}
+            }
+
             foreach (var topic in advertisedTopics.Values)
             {
-                rosSocket.Unadvertise(topic);
-                Debug.Log("Tópico desanunciado: " + topic);
+                try
+                {
+                    rosSocket.Unadvertise(topic);
+                    Debug.Log("[ROS2 DESCONEXIÓN] Tópico desanunciado: " + topic);
+                }
+                catch {}
             }
             rosSocket.Close();
-            Debug.Log("RosSocket cerrado.");
+            Debug.Log("[ROS2 DESCONEXIÓN] RosSocket cerrado.");
         }
     }
 }

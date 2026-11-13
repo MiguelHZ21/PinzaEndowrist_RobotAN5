@@ -20,6 +20,7 @@ public class ButtonPanel : MonoBehaviour
     public GameObject autoButtonImage;
 
     public CartesianStateWriterNew cartesianWriter;
+    public ControlArticular controlArticular;
     public JointPositionSubscriber jointPositionSubscriber;
 
     // --- EndoWrist ---
@@ -32,6 +33,11 @@ public class ButtonPanel : MonoBehaviour
 
     void Start()
     {
+        if (controlArticular == null)
+            controlArticular = FindObjectOfType<ControlArticular>();
+        if (cartesianWriter == null)
+            cartesianWriter = FindObjectOfType<CartesianStateWriterNew>();
+
         manualModePanel.SetActive(true);
         autoModePanel.SetActive(false);
         UpdateButtonVisuals();
@@ -44,11 +50,15 @@ public class ButtonPanel : MonoBehaviour
     public void OpenCartesianPanel()
     {
         OpenPanel(cartesianPanel);
+        if (cartesianWriter != null)
+            cartesianWriter.RefreshUI();
     }
 
     public void OpenJointPanel()
     {
         OpenPanel(jointPanel);
+        if (controlArticular != null)
+            controlArticular.RefreshUI();
     }
 
     public void OpenRecordPanel()

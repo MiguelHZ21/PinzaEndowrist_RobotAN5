@@ -44,6 +44,10 @@ public class JointStateWriter : MonoBehaviour
     {
         // Se obtiene el componente UrdfJoint del GameObject (opcional, para robots URDF)
         urdfJoint = GetComponent<UrdfJoint>();
+        if (string.IsNullOrEmpty(JointName) && urdfJoint != null)
+        {
+            JointName = urdfJoint.JointName;
+        }
 
         // Se almacena la rotación inicial del objeto (usando directamente el transform)
         initialRotation = transform.localEulerAngles;
@@ -101,15 +105,9 @@ public class JointStateWriter : MonoBehaviour
         switch (JointName)
         {
             case "Endo_eje":
-            case "shaft":
             case "Endo_muneca":
-            case "wrist":
             case "Endo_mandibula_dx":
-            case "jaw_dx":
-            case "Jaw_Dx":
             case "Endo_mandibula_sx":
-            case "jaw_sx":
-            case "Jaw_Sx":
                 return true;
             default:
                 return false;
@@ -167,28 +165,22 @@ public class JointStateWriter : MonoBehaviour
                 targetRotation.z = 90;
                 break;
             // --- Pinza (EndoWrist) ---
-            case "Endo_eje": // shaft -> rota en eje X
-            case "shaft":
+            case "Endo_eje": // Rota en eje X
                 targetRotation.x = targetValue;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = initialRotation.z;
                 break;
-            case "Endo_muneca": // wrist -> rota en eje Z
-            case "wrist":
+            case "Endo_muneca": // Rota en eje Z
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_dx": // jaw_dx
-            case "jaw_dx":
-            case "Jaw_Dx":
+            case "Endo_mandibula_dx": // Rota en eje Z
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_sx": // jaw_sx
-            case "jaw_sx":
-            case "Jaw_Sx":
+            case "Endo_mandibula_sx": // Rota en eje Z invertido
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue * -1f;
@@ -230,14 +222,12 @@ public class JointStateWriter : MonoBehaviour
             startRotation.z = 90;
         }
         // Pinza: mantener ejes fijos según la articulación
-        else if (JointName == "Endo_eje" || JointName == "shaft")
+        else if (JointName == "Endo_eje")
         {
             startRotation.y = initialRotation.y;
             startRotation.z = initialRotation.z;
         }
-        else if (JointName == "Endo_muneca" || JointName == "wrist" || 
-                 JointName == "Endo_mandibula_dx" || JointName == "jaw_dx" || JointName == "Jaw_Dx" || 
-                 JointName == "Endo_mandibula_sx" || JointName == "jaw_sx" || JointName == "Jaw_Sx")
+        else if (JointName == "Endo_muneca" || JointName == "Endo_mandibula_dx" || JointName == "Endo_mandibula_sx")
         {
             startRotation.x = initialRotation.x;
             startRotation.y = initialRotation.y;
@@ -317,28 +307,22 @@ public class JointStateWriter : MonoBehaviour
                 targetRotation.z = 90;
                 break;
             // --- Pinza (EndoWrist) ---
-            case "Endo_eje": // shaft -> rota en eje X
-            case "shaft":
+            case "Endo_eje": // Rota en eje X
                 targetRotation.x = targetValue;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = initialRotation.z;
                 break;
-            case "Endo_muneca": // wrist -> rota en eje Z
-            case "wrist":
+            case "Endo_muneca": // Rota en eje Z
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_dx": // jaw_dx
-            case "jaw_dx":
-            case "Jaw_Dx":
+            case "Endo_mandibula_dx": // Rota en eje Z
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_sx": // jaw_sx
-            case "jaw_sx":
-            case "Jaw_Sx":
+            case "Endo_mandibula_sx": // Rota en eje Z invertido
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue * -1f;
@@ -371,19 +355,13 @@ public class JointStateWriter : MonoBehaviour
             case "j5_Link":
             case "j6_Link":
                 return rot.x;
-            // Eje (shaft) del EndoWrist rota en X
+            // Eje del EndoWrist rota en X
             case "Endo_eje":
-            case "shaft":
                 return rot.x;
             // Muñeca y mandíbulas del EndoWrist rotan en Z
             case "Endo_muneca":
-            case "wrist":
             case "Endo_mandibula_dx":
-            case "jaw_dx":
-            case "Jaw_Dx":
             case "Endo_mandibula_sx":
-            case "jaw_sx":
-            case "Jaw_Sx":
                 return rot.z;
             default:
                 return 0f;

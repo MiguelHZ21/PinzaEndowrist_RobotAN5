@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caracterización Cinemática Pinza EndoWrist Xi — Nombres y Rangos Unity</title>
+<style>
+  :root {
+    --bg-page: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --cyan-zero: #0284c7;
+    --red-axis: #dc2626;
+    --green-axis: #16a34a;
+    --blue-axis: #2563eb;
+    --amber-axis: #d97706;
+    --purple-axis: #9333ea;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: #ffffff;
+    border-bottom: 2px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  .header-title h1 {
+    font-size: 1.16rem;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .header-title p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: #f8fafc;
+    color: #1e293b;
+    border: 1px solid var(--border-strong);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-primary {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0369a1;
+  }
+  .btn-primary:hover {
+    background: #0369a1;
+  }
+
+  .btn-success {
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #15803d;
+  }
+  .btn-success:hover {
+    background: #15803d;
+  }
+
+  .btn-warning {
+    background: #f59e0b;
+    color: #ffffff;
+    border-color: #d97706;
+  }
+  .btn-warning:hover {
+    background: #d97706;
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+  .btn-danger:hover {
+    background: #dc2626;
+  }
+
+  .btn-sm {
+    padding: 4px 9px;
+    font-size: 0.75rem;
+  }
+
+  .btn.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0369a1;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 1.28fr;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  @media (max-width: 1200px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel-header {
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel-header h2 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    display: block;
+    max-width: 100%;
+    cursor: grab;
+  }
+
+  canvas:active {
+    cursor: grabbing;
+  }
+
+  .canvas-overlay-top {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .canvas-overlay-top > * {
+    pointer-events: auto;
+  }
+
+  .overlay-pill {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #1e293b;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 650px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .control-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .control-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .control-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-family: 'Consolas', monospace;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .control-row input[type="range"] {
+    flex: 1;
+    accent-color: #0284c7;
+    cursor: pointer;
+  }
+
+  .num-input {
+    width: 68px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: #0f172a;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .step-btns {
+    display: flex;
+    gap: 3px;
+    justify-content: space-between;
+  }
+
+  .step-btn {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: #334155;
+    padding: 3px 0;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .step-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .bottom-section {
+    padding: 0 14px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .capture-bar {
+    background: #ffffff;
+    border: 2px solid #0284c7;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+  }
+
+  .capture-inputs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .capture-inputs select,
+  .capture-inputs input[type="text"] {
+    background: #f8fafc;
+    border: 1px solid var(--border-strong);
+    color: #0f172a;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .capture-inputs input[type="text"] {
+    min-width: 240px;
+    flex: 1;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    max-height: 320px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  th, td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+  }
+
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 800;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  tr:hover td {
+    background: #f0f9ff;
+  }
+
+  .val-pinza {
+    color: #b45309;
+    font-weight: 700;
+  }
+
+  .val-disco {
+    color: #0369a1;
+    font-weight: 700;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 1000px) {
+    .matrix-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .matrix-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+
+  .matrix-box h3 {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 0.88rem;
+    color: #0369a1;
+    margin-bottom: 8px;
+  }
+
+  .guide-banner {
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: #1e293b;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>
+      <span>🔬 Caracterizador Pinza EndoWrist Xi — Nombres y Rangos de Unity</span>
+      <span class="badge">Shaft | Wrist | JawDx | JawSx</span>
+    </h1>
+    <p>Sliders independientes idénticos a Unity: <code>Shaft [-180°, 180°]</code>, <code>Wrist [-70°, 70°]</code>, <code>JawDx [-60°, 60°]</code> y <code>JawSx [-60°, 60°]</code>.</p>
+  </div>
+
+  <div class="mode-bar">
+    <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Vínculo Pinza ↔ Discos:</span>
+    <button id="btnModeFree" class="btn btn-sm active" onclick="setLinkMode('free')" title="Mueve los 4 sliders de Unity y los 4 discos de forma independiente para anotar mediciones reales">
+      🔓 Independiente (Medición Manual)
+    </button>
+    <button id="btnModeTheo" class="btn btn-sm" onclick="setLinkMode('theoretical')" title="Acopla la pinza y los discos usando la relación teórica base">
+      🔗 Simular Acoplamiento Base
+    </button>
+    <button id="btnModeExp" class="btn btn-sm" onclick="setLinkMode('experimental')" title="Acopla la pinza y los discos usando la matriz calculada con tus muestras">
+      🧮 Simular Matriz Experimental
+    </button>
+    <button class="btn btn-sm btn-warning" onclick="resetAllToZero()">
+      🎯 Todo a 0° (Home)
+    </button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- PANEL IZQUIERDO: CARCASA Y 5 DISCOS (CON 4 ACTIVOS Y RAYA AZUL A 0°) -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>⚙️ 1. Carcasa de Discos Xi (0° = Raya Azul a la Derecha)</h2>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label style="font-size:0.74rem; color:var(--text-muted); font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="chkCCWPositive" checked onchange="onConventionChange()">
+          Giro Antihorario (+) / Horario (-)
+        </label>
+        <label class="btn btn-sm" style="cursor:pointer;" title="Superponer una foto real de tu carcasa detrás de los transportadores para medir con precisión">
+          📷 Calcar Foto
+          <input type="file" id="bgPhotoInput" accept="image/*" style="display:none" onchange="loadBgPhoto(event)">
+        </label>
+        <button id="btnClearPhoto" class="btn btn-sm" style="display:none;" onclick="clearBgPhoto()">✖ Quitar Foto</button>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="guide-banner">
+        <strong>Referencia de los 4 discos activos:</strong> Mirando la carcasa con el <strong>eje negro arriba</strong>, el <strong>0°</strong> de cada disco es con su <strong>raya azul apuntando a la derecha (3 en punto)</strong>. Los discos 3 y 4 actúan sobre las mandíbulas independientes <code>JawDx</code> y <code>JawSx</code>.
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="housingCanvas" width="540" height="510"></canvas>
+        <div class="canvas-overlay-top">
+          <div class="overlay-pill">🖱️ Arrastra cada disco con el ratón para girar su raya azul</div>
+          <div id="photoOpacityCtrl" class="overlay-pill" style="display:none;">
+            Opacidad Foto: <input type="range" id="photoAlpha" min="0.1" max="1" step="0.05" value="0.55" style="width:70px; vertical-align:middle;" oninput="drawHousing()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles numéricos de los 4 discos activos -->
+      <div class="controls-grid">
+        <!-- Disco 1 -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#0284c7;"></span>Disco 1 (Sup. Derecho - Blanco)</span>
+            <span class="control-sub">Servo ID 1 -> Shaft</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderD1" min="-360" max="360" step="0.5" value="0" oninput="setDiscAngle(1, this.value)">
+            <input type="number" id="numD1" class="num-input" step="0.5" value="0" onchange="setDiscAngle(1, this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="stepDisc(1, -45)">-45°</button>
+            <button class="step-btn" onclick="stepDisc(1, -15)">-15°</button>
+            <button class="step-btn" onclick="stepDisc(1, -5)">-5°</button>
+            <button class="step-btn" onclick="setDiscAngle(1, 0)">0°</button>
+            <button class="step-btn" onclick="stepDisc(1, 5)">+5°</button>
+            <button class="step-btn" onclick="stepDisc(1, 15)">+15°</button>
+            <button class="step-btn" onclick="stepDisc(1, 45)">+45°</button>
+          </div>
+        </div>
+
+        <!-- Disco 2 -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#16a34a;"></span>Disco 2 (Central - Gris)</span>
+            <span class="control-sub">Servo ID 2 -> Wrist</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderD2" min="-360" max="360" step="0.5" value="0" oninput="setDiscAngle(2, this.value)">
+            <input type="number" id="numD2" class="num-input" step="0.5" value="0" onchange="setDiscAngle(2, this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="stepDisc(2, -45)">-45°</button>
+            <button class="step-btn" onclick="stepDisc(2, -15)">-15°</button>
+            <button class="step-btn" onclick="stepDisc(2, -5)">-5°</button>
+            <button class="step-btn" onclick="setDiscAngle(2, 0)">0°</button>
+            <button class="step-btn" onclick="stepDisc(2, 5)">+5°</button>
+            <button class="step-btn" onclick="stepDisc(2, 15)">+15°</button>
+            <button class="step-btn" onclick="stepDisc(2, 45)">+45°</button>
+          </div>
+        </div>
+
+        <!-- Disco 3 -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#d97706;"></span>Disco 3 (Inf. Izquierdo - Dentado)</span>
+            <span class="control-sub">Servo ID 3 -> JawDx</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderD3" min="-360" max="360" step="0.5" value="0" oninput="setDiscAngle(3, this.value)">
+            <input type="number" id="numD3" class="num-input" step="0.5" value="0" onchange="setDiscAngle(3, this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="stepDisc(3, -45)">-45°</button>
+            <button class="step-btn" onclick="stepDisc(3, -15)">-15°</button>
+            <button class="step-btn" onclick="stepDisc(3, -5)">-5°</button>
+            <button class="step-btn" onclick="setDiscAngle(3, 0)">0°</button>
+            <button class="step-btn" onclick="stepDisc(3, 5)">+5°</button>
+            <button class="step-btn" onclick="stepDisc(3, 15)">+15°</button>
+            <button class="step-btn" onclick="stepDisc(3, 45)">+45°</button>
+          </div>
+        </div>
+
+        <!-- Disco 4 -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#9333ea;"></span>Disco 4 (Inf. Derecho - Dentado)</span>
+            <span class="control-sub">Servo ID 4 -> JawSx</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderD4" min="-360" max="360" step="0.5" value="0" oninput="setDiscAngle(4, this.value)">
+            <input type="number" id="numD4" class="num-input" step="0.5" value="0" onchange="setDiscAngle(4, this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="stepDisc(4, -45)">-45°</button>
+            <button class="step-btn" onclick="stepDisc(4, -15)">-15°</button>
+            <button class="step-btn" onclick="stepDisc(4, -5)">-5°</button>
+            <button class="step-btn" onclick="setDiscAngle(4, 0)">0°</button>
+            <button class="step-btn" onclick="stepDisc(4, 5)">+5°</button>
+            <button class="step-btn" onclick="stepDisc(4, 15)">+15°</button>
+            <button class="step-btn" onclick="stepDisc(4, 45)">+45°</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO: PINZA 3D CON SLIDERS INDEPENDIENTES Y RANGOS DE UNITY -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>🦾 2. Articulaciones Pinza Unity (Mandíbulas Independientes JawDx y JawSx)</h2>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="setCameraPreset('front')" title="Mirando de frente al logo 'IS' donde se ven JawDx (derecha) y JawSx (izquierda)">Vista Frontal "IS" (JawDx / JawSx)</button>
+        <button class="btn btn-sm" onclick="setCameraPreset('side')" title="Mirando el costado del botón gris de la carcasa y la flexión de Wrist">Vista Costado Botón (Wrist / Caja)</button>
+        <button class="btn btn-sm" onclick="setCameraPreset('topShaft')" title="Mirando desde la punta bajando hacia los 5 discos del cuerpo rectangular">Vista Punta→Discos</button>
+        <button class="btn btn-sm" onclick="setCameraPreset('iso')" title="Vista 3D oblicua completa">Vista 3D Completa</button>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- Barra de posturas rápidas con los 4 ángulos de Unity -->
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#f8fafc; padding:7px 10px; border-radius:6px; border:1px solid var(--border);">
+        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Pruebas Rápidas Unity:</span>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 0, 0, 'front')">🏠 Home [0, 0, 0, 0]</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 45, 0, 'front')">🟠 Solo JawDx (+45°)</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 0, 45, 'front')">🟣 Solo JawSx (+45°)</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 35, 35, 'front')">✂️ Abierta [0, 0, +35, +35]</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, -60, 60, 'front')">⬅️ Ambas Izq [0, 0, -60, +60]</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 70, 0, 0, 'side')">📐 Wrist +70° (Adentro)</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, -70, 0, 0, 'side')">📐 Wrist -70° (Afuera)</button>
+        <label style="margin-left:auto; font-size:0.74rem; color:var(--text-muted); font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="chkShowGimbal" checked onchange="drawPinza3D()"> Anillos Gimbal RGB
+        </label>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="pinzaCanvas" width="660" height="480"></canvas>
+        <div class="canvas-overlay-top">
+          <div class="overlay-pill">🖱️ Arrastra para rotar en 3D | Rueda: Zoom</div>
+          <div class="overlay-pill" id="liveKinematicsReadout" style="font-family:Consolas, monospace;">
+            Pinza: [0.0, 0.0, 0.0, 0.0]
+          </div>
+        </div>
+      </div>
+
+      <!-- Los 4 Sliders Exactos de Unity (ControlPinza.cs) -->
+      <div class="controls-grid">
+        <!-- 1. Shaft (Endo_eje): [-180, 180] -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#0284c7;"></span>1. Shaft (Giro del Eje)</span>
+            <span class="control-sub">Endo_eje [-180° a 180°]</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderShaft" min="-180" max="180" step="1" value="0" oninput="setUnityDOF('shaft', this.value)">
+            <input type="number" id="numShaft" class="num-input" min="-180" max="180" step="1" value="0" onchange="setUnityDOF('shaft', this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="setUnityDOF('shaft', -180)">-180°</button>
+            <button class="step-btn" onclick="setUnityDOF('shaft', -90)">-90°</button>
+            <button class="step-btn" onclick="stepUnityDOF('shaft', -15)">-15°</button>
+            <button class="step-btn" onclick="setUnityDOF('shaft', 0)">0°</button>
+            <button class="step-btn" onclick="stepUnityDOF('shaft', 15)">+15°</button>
+            <button class="step-btn" onclick="setUnityDOF('shaft', 90)">+90°</button>
+            <button class="step-btn" onclick="setUnityDOF('shaft', 180)">+180°</button>
+          </div>
+        </div>
+
+        <!-- 2. Wrist (Endo_muneca): [-70, 70] -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#16a34a;"></span>2. Wrist (Muñeca "IS")</span>
+            <span class="control-sub">Endo_muneca [-70° a 70°]</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderWrist" min="-70" max="70" step="1" value="0" oninput="setUnityDOF('wrist', this.value)">
+            <input type="number" id="numWrist" class="num-input" min="-70" max="70" step="1" value="0" onchange="setUnityDOF('wrist', this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="setUnityDOF('wrist', -70)">-70°</button>
+            <button class="step-btn" onclick="setUnityDOF('wrist', -45)">-45°</button>
+            <button class="step-btn" onclick="stepUnityDOF('wrist', -15)">-15°</button>
+            <button class="step-btn" onclick="setUnityDOF('wrist', 0)">0°</button>
+            <button class="step-btn" onclick="stepUnityDOF('wrist', 15)">+15°</button>
+            <button class="step-btn" onclick="setUnityDOF('wrist', 45)">+45°</button>
+            <button class="step-btn" onclick="setUnityDOF('wrist', 70)">+70°</button>
+          </div>
+        </div>
+
+        <!-- 3. JawDx (Endo_mandibula_dx): [-60, 60] INDEPENDIENTE -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#d97706;"></span>3. JawDx (Mandíbula Derecha)</span>
+            <span class="control-sub">Endo_mandibula_dx [-60° a 60°]</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderJawDx" min="-60" max="60" step="1" value="0" oninput="setUnityDOF('jaw_dx', this.value)">
+            <input type="number" id="numJawDx" class="num-input" min="-60" max="60" step="1" value="0" onchange="setUnityDOF('jaw_dx', this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="setUnityDOF('jaw_dx', -60)">-60°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_dx', -30)">-30°</button>
+            <button class="step-btn" onclick="stepUnityDOF('jaw_dx', -10)">-10°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_dx', 0)">0°</button>
+            <button class="step-btn" onclick="stepUnityDOF('jaw_dx', 10)">+10°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_dx', 30)">+30°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_dx', 60)">+60°</button>
+          </div>
+        </div>
+
+        <!-- 4. JawSx (Endo_mandibula_sx): [-60, 60] INDEPENDIENTE -->
+        <div class="control-card">
+          <div class="control-card-header">
+            <span class="control-label"><span class="dot" style="background:#9333ea;"></span>4. JawSx (Mandíbula Izquierda)</span>
+            <span class="control-sub">Endo_mandibula_sx [-60° a 60°]</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="sliderJawSx" min="-60" max="60" step="1" value="0" oninput="setUnityDOF('jaw_sx', this.value)">
+            <input type="number" id="numJawSx" class="num-input" min="-60" max="60" step="1" value="0" onchange="setUnityDOF('jaw_sx', this.value)">
+            <span style="font-size:0.75rem; font-weight:700;">°</span>
+          </div>
+          <div class="step-btns">
+            <button class="step-btn" onclick="setUnityDOF('jaw_sx', -60)">-60°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_sx', -30)">-30°</button>
+            <button class="step-btn" onclick="stepUnityDOF('jaw_sx', -10)">-10°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_sx', 0)">0°</button>
+            <button class="step-btn" onclick="stepUnityDOF('jaw_sx', 10)">+10°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_sx', 30)">+30°</button>
+            <button class="step-btn" onclick="setUnityDOF('jaw_sx', 60)">+60°</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN INFERIOR: CAPTURA DE MUESTRAS Y CÁLCULO DE LA MATRIZ DESACOPLADORA -->
+<div class="bottom-section">
+  <div class="capture-bar">
+    <div class="capture-inputs">
+      <strong style="color:#0369a1; font-size:0.9rem;">📝 Registrar Muestra Real:</strong>
+      <select id="sampleCategory">
+        <option value="Home [0,0,0,0]">0. Home [0, 0, 0, 0]</option>
+        <option value="Shaft (Endo_eje)">1. Movimiento Shaft (Endo_eje)</option>
+        <option value="Wrist (Endo_muneca)">2. Movimiento Wrist (Endo_muneca)</option>
+        <option value="JawDx (Endo_mandibula_dx)">3. Movimiento JawDx Individual</option>
+        <option value="JawSx (Endo_mandibula_sx)">4. Movimiento JawSx Individual</option>
+        <option value="Ambas Mandibulas">5. Ambas Mandíbulas (JawDx y JawSx)</option>
+        <option value="Combinado">6. Postura Combinada</option>
+      </select>
+      <input type="text" id="sampleNotes" placeholder="Nota opcional (ej: Moví solo JawDx a +45° o moví Wrist a -70° con discos libres)...">
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-success" onclick="saveCurrentSample()">
+        💾 Guardar Muestra Actual
+      </button>
+      <button class="btn btn-primary" onclick="computeCouplingMatrix()">
+        🧮 Calcular Matriz y Desacoplador
+      </button>
+      <button class="btn" onclick="exportCSV()">
+        📥 Exportar CSV
+      </button>
+      <button class="btn" onclick="exportJSON()">
+        📦 Exportar JSON
+      </button>
+      <label class="btn" style="cursor:pointer;">
+        📂 Importar JSON
+        <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Tabla de muestras guardadas -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>📊 Tabla de Muestras Registradas (<span id="sampleCount">0</span> muestras)</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="loadDemoUnitySamples()" title="Carga muestras de ejemplo con los nombres y rangos de Unity">
+          🧪 Cargar Muestras de Prueba
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="clearAllSamples()">
+          🗑️ Borrar Todas
+        </button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:0;">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Categoría</th>
+              <th>Shaft (°)<br><small>Endo_eje</small></th>
+              <th>Wrist (°)<br><small>Endo_muneca</small></th>
+              <th>JawDx (°)<br><small>Endo_mandibula_dx</small></th>
+              <th>JawSx (°)<br><small>Endo_mandibula_sx</small></th>
+              <th>Disco 1 (°)</th>
+              <th>Disco 2 (°)</th>
+              <th>Disco 3 (°)</th>
+              <th>Disco 4 (°)</th>
+              <th>Notas</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="samplesTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado de Regresión Lineal / Matriz de Acoplamiento y Desacoplador -->
+  <div class="matrix-grid">
+    <div class="matrix-box" id="directMatrixOutput">
+      <h3>📐 1. Matriz de Acoplamiento Directa M (Unity → Discos): Δθ_disco = M · [Shaft, Wrist, JawDx, JawSx]ᵀ</h3>
+      <div id="directMatrixContent" style="color:var(--text-muted);">
+        Guarda al menos 4 muestras variadas (ej. Shaft, Wrist, JawDx y JawSx) y pulsa <strong>"Calcular Matriz y Desacoplador"</strong> para identificar cuántos grados gira cada disco por cada grado de las articulaciones de Unity.
+      </div>
+    </div>
+
+    <div class="matrix-box" id="inverseMatrixOutput">
+      <h3>🔄 2. Matriz Desacopladora M⁻¹ (Discos → Unity: [Shaft, Wrist, JawDx, JawSx]ᵀ)</h3>
+      <div id="inverseMatrixContent" style="color:var(--text-muted);">
+        Aquí aparecerá la matriz inversa <strong>M⁻¹</strong> lista para copiar directamente en <code>ST3215_kinematics.py</code> o en Unity.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// ESTADO GLOBAL DE LA APLICACIÓN (NOMBRES Y RANGOS EXACTOS DE UNITY)
+// ============================================================================
+const state = {
+  // Los 4 grados de libertad exactos de ControlPinza.cs en Unity:
+  //   shaft  (Endo_eje)          : [-180, 180]
+  //   wrist  (Endo_muneca)       : [-70, 70]
+  //   jaw_dx (Endo_mandibula_dx) : [-60, 60] (Mandíbula Derecha independiente)
+  //   jaw_sx (Endo_mandibula_sx) : [-60, 60] (Mandíbula Izquierda independiente)
+  unity: {
+    shaft: 0,
+    wrist: 0,
+    jaw_dx: 0,
+    jaw_sx: 0
+  },
+  // Ángulos de los 4 discos activos medidos desde su raya azul (0° = Derecha / 3 en punto)
+  discs: {
+    1: 0, // Superior Derecho (Blanco)
+    2: 0, // Central (Gris con 6 nervios)
+    3: 0, // Inferior Izquierdo (Gris dentado)
+    4: 0  // Inferior Derecho (Gris dentado)
+  },
+  ccwPositive: true,       // true: Antihorario es (+), Horario es (-)
+  linkMode: 'free',        // 'free' | 'theoretical' | 'experimental'
+  bgPhoto: null,
+  camera: {
+    yaw: 32,
+    pitch: 22,
+    zoom: 0.92
+  },
+  samples: [],
+  expMatrixM: null,
+  expMatrixInv: null,
+  // Matriz base teórica expresada directamente en las variables independientes [Shaft, Wrist, JawDx, JawSx]:
+  //   - Disco 1 depende de Shaft
+  //   - Disco 2 depende de Wrist
+  //   - Disco 3 depende de Wrist (arrastre mitad) + JawDx independiente
+  //   - Disco 4 depende de Wrist (arrastre mitad inverso) + JawSx independiente
+  theoMatrixM: [
+    [-0.75,  0.00,  0.00,  0.00], // D1
+    [ 0.00, -0.80,  0.00,  0.00], // D2
+    [ 0.00, -0.40, -0.75,  0.00], // D3
+    [ 0.00,  0.40,  0.00, -0.75]  // D4
+  ]
+};
+
+// Límites oficiales de los sliders en Unity (SampleScene.unity)
+const UNITY_LIMITS = {
+  shaft:  { min: -180, max: 180 },
+  wrist:  { min: -70,  max: 70  },
+  jaw_dx: { min: -60,  max: 60  },
+  jaw_sx: { min: -60,  max: 60  }
+};
+
+const HOUSING_DISCS = [
+  { id: 0, name: 'Inactivo', label: 'Sin Uso', x: 185, y: 198, r: 62, type: 'white', active: false, color: '#64748b' },
+  { id: 1, name: 'Disco 1',  label: 'D1 (Sup. Der)', x: 355, y: 198, r: 62, type: 'white', active: true,  color: '#0284c7' },
+  { id: 2, name: 'Disco 2',  label: 'D2 (Centro)',   x: 270, y: 304, r: 62, type: 'grey_smooth', active: true, color: '#16a34a' },
+  { id: 3, name: 'Disco 3',  label: 'D3 (Inf. Izq)', x: 184, y: 414, r: 64, type: 'grey_geared', active: true, color: '#d97706' },
+  { id: 4, name: 'Disco 4',  label: 'D4 (Inf. Der)', x: 356, y: 414, r: 64, type: 'grey_geared', active: true, color: '#9333ea' }
+];
+
+const STORAGE_KEY = 'caracterizacion_pinza_xi_unity_v2';
+
+// ============================================================================
+// INICIALIZACIÓN
+// ============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadSavedSamples();
+  setupHousingInteractions();
+  setupPinza3DInteractions();
+  updateAllUI();
+});
+
+function clampUnity(dof, val) {
+  const lim = UNITY_LIMITS[dof];
+  const n = parseFloat(val) || 0;
+  return Math.max(lim.min, Math.min(lim.max, n));
+}
+
+function round1(v) {
+  return Math.round(Number(v) * 10) / 10;
+}
+
+function updateAllUI() {
+  for (let id = 1; id <= 4; id++) {
+    const val = round1(state.discs[id]);
+    document.getElementById(`sliderD${id}`).value = Math.max(-360, Math.min(360, val));
+    document.getElementById(`numD${id}`).value = val;
+  }
+
+  const { shaft, wrist, jaw_dx, jaw_sx } = state.unity;
+  document.getElementById('sliderShaft').value = shaft;
+  document.getElementById('numShaft').value = round1(shaft);
+  document.getElementById('sliderWrist').value = wrist;
+  document.getElementById('numWrist').value = round1(wrist);
+  document.getElementById('sliderJawDx').value = jaw_dx;
+  document.getElementById('numJawDx').value = round1(jaw_dx);
+  document.getElementById('sliderJawSx').value = jaw_sx;
+  document.getElementById('numJawSx').value = round1(jaw_sx);
+
+  document.getElementById('liveKinematicsReadout').textContent =
+    `Pinza Unity: [Shaft: ${round1(shaft)}°, Wrist: ${round1(wrist)}°, JawDx: ${round1(jaw_dx)}°, JawSx: ${round1(jaw_sx)}°]`;
+
+  drawHousing();
+  drawPinza3D();
+}
+
+// ============================================================================
+// CONTROL DE LOS DISCOS Y DE LAS 4 ARTICULACIONES DE UNITY
+// ============================================================================
+function setLinkMode(mode) {
+  if (mode === 'experimental' && !state.expMatrixM) {
+    alert('Primero guarda muestras y pulsa "Calcular Matriz y Desacoplador" para activar el modo experimental.');
+    return;
+  }
+  state.linkMode = mode;
+  document.getElementById('btnModeFree').classList.toggle('active', mode === 'free');
+  document.getElementById('btnModeTheo').classList.toggle('active', mode === 'theoretical');
+  document.getElementById('btnModeExp').classList.toggle('active', mode === 'experimental');
+
+  if (mode !== 'free') {
+    syncDiscsFromUnity();
+  }
+  updateAllUI();
+}
+
+function setDiscAngle(id, val) {
+  state.discs[id] = parseFloat(val) || 0;
+  if (state.linkMode !== 'free') {
+    syncUnityFromDiscs();
+  }
+  updateAllUI();
+}
+
+function stepDisc(id, delta) {
+  setDiscAngle(id, (state.discs[id] || 0) + delta);
+}
+
+function setUnityDOF(dof, val) {
+  state.unity[dof] = clampUnity(dof, val);
+  if (state.linkMode !== 'free') {
+    syncDiscsFromUnity();
+  }
+  updateAllUI();
+}
+
+function stepUnityDOF(dof, delta) {
+  setUnityDOF(dof, (state.unity[dof] || 0) + delta);
+}
+
+function syncDiscsFromUnity() {
+  const M = state.linkMode === 'experimental' && state.expMatrixM ? state.expMatrixM : state.theoMatrixM;
+  const q = [state.unity.shaft, state.unity.wrist, state.unity.jaw_dx, state.unity.jaw_sx];
+  for (let i = 0; i < 4; i++) {
+    let sum = 0;
+    for (let j = 0; j < 4; j++) sum += M[i][j] * q[j];
+    state.discs[i + 1] = sum;
+  }
+}
+
+function syncUnityFromDiscs() {
+  const Minv = state.linkMode === 'experimental' && state.expMatrixInv
+    ? state.expMatrixInv
+    : invert4x4(state.theoMatrixM);
+  if (!Minv) return;
+  const d = [state.discs[1], state.discs[2], state.discs[3], state.discs[4]];
+  const q = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) q[i] += Minv[i][j] * d[j];
+  }
+  state.unity.shaft  = clampUnity('shaft',  q[0]);
+  state.unity.wrist  = clampUnity('wrist',  q[1]);
+  state.unity.jaw_dx = clampUnity('jaw_dx', q[2]);
+  state.unity.jaw_sx = clampUnity('jaw_sx', q[3]);
+}
+
+function resetAllToZero() {
+  state.unity = { shaft: 0, wrist: 0, jaw_dx: 0, jaw_sx: 0 };
+  state.discs = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  updateAllUI();
+}
+
+function onConventionChange() {
+  state.ccwPositive = document.getElementById('chkCCWPositive').checked;
+  drawHousing();
+  drawPinza3D();
+}
+
+function applyQuickPose(shaft, wrist, jaw_dx, jaw_sx, camPreset) {
+  state.unity = {
+    shaft: clampUnity('shaft', shaft),
+    wrist: clampUnity('wrist', wrist),
+    jaw_dx: clampUnity('jaw_dx', jaw_dx),
+    jaw_sx: clampUnity('jaw_sx', jaw_sx)
+  };
+  if (camPreset) setCameraPreset(camPreset);
+  if (state.linkMode !== 'free') {
+    syncDiscsFromUnity();
+  }
+  updateAllUI();
+}
+
+// ============================================================================
+// RENDERIZADO 2D DE LA CARCASA XI (SOBRE FONDO CLARO)
+// ============================================================================
+function drawHousing() {
+  const canvas = document.getElementById('housingCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 26) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 26) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  ctx.save();
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+  roundRect(ctx, 101, 44, 346, 452, 28);
+  ctx.fill();
+
+  roundRect(ctx, 92, 34, 356, 462, 30);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#94a3b8';
+  ctx.stroke();
+
+  roundRect(ctx, 98, 40, 344, 450, 26);
+  const bodyGrad = ctx.createLinearGradient(98, 40, 442, 490);
+  bodyGrad.addColorStop(0, '#374151');
+  bodyGrad.addColorStop(0.5, '#272f3d');
+  bodyGrad.addColorStop(1, '#1e2430');
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#475569';
+  ctx.stroke();
+
+  ctx.fillStyle = '#111827';
+  roundRect(ctx, 104, 258, 22, 84, 4); ctx.fill();
+  roundRect(ctx, 414, 258, 22, 84, 4); ctx.fill();
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.arc(154, 72, 8, 0, Math.PI * 2); ctx.fill();
+  const holes = [
+    [136, 94], [154, 94], [172, 94],
+    [136, 114], [154, 114], [172, 114],
+    [315, 83], [342, 63], [370, 94], [174, 284], [366, 284]
+  ];
+  ctx.fillStyle = '#090d14';
+  holes.forEach(([hx, hy]) => {
+    ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.arc(270, 114, 35, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#4b5563'; ctx.stroke();
+
+  const shaftGrad = ctx.createLinearGradient(242, 0, 298, 114);
+  shaftGrad.addColorStop(0, '#111827');
+  shaftGrad.addColorStop(0.45, '#4b5563');
+  shaftGrad.addColorStop(0.6, '#1f2937');
+  shaftGrad.addColorStop(1, '#090d16');
+  ctx.fillStyle = shaftGrad;
+  ctx.beginPath();
+  ctx.moveTo(238, 0);
+  ctx.lineTo(302, 0);
+  ctx.lineTo(294, 114);
+  ctx.arc(270, 114, 24, 0, Math.PI, false);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 10px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('SHAFT / ENDO_EJE (ARRIBA)', 270, 18);
+
+  if (state.bgPhoto) {
+    const alpha = parseFloat(document.getElementById('photoAlpha').value) || 0.55;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(state.bgPhoto, 88, 22, 364, 474);
+    ctx.restore();
+  }
+
+  HOUSING_DISCS.forEach(d => {
+    drawSingleDisc(ctx, d);
+  });
+
+  ctx.restore();
+}
+
+function drawSingleDisc(ctx, d) {
+  const { id, x, y, r, type, active, label, color } = d;
+  const userAngleDeg = active ? (state.discs[id] || 0) : 0;
+  const canvasAngleRad = (state.ccwPositive ? -userAngleDeg : userAngleDeg) * Math.PI / 180;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (active) {
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let deg = 0; deg < 360; deg += 15) {
+      const rad = deg * Math.PI / 180;
+      const isMajor = (deg % 45 === 0);
+      const rIn = r + 5;
+      const rOut = r + (isMajor ? 12 : 8);
+      ctx.strokeStyle = (deg === 0) ? '#00e5ff' : (isMajor ? '#cbd5e1' : '#64748b');
+      ctx.lineWidth = (deg === 0) ? 2.5 : (isMajor ? 1.5 : 1);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * rIn, Math.sin(rad) * rIn);
+      ctx.lineTo(Math.cos(rad) * rOut, Math.sin(rad) * rOut);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('0°', r + 15, 0);
+  }
+
+  ctx.save();
+  ctx.rotate(canvasAngleRad);
+
+  if (type === 'grey_geared') {
+    const numTeeth = 36;
+    ctx.fillStyle = '#9ca3af';
+    for (let t = 0; t < numTeeth; t++) {
+      const a = (t / numTeeth) * Math.PI * 2;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillRect(r - 4, -2.5, 6, 5);
+      ctx.restore();
+    }
+  }
+
+  const discGrad = ctx.createRadialGradient(-12, -12, 5, 0, 0, r);
+  if (type === 'white') {
+    discGrad.addColorStop(0, '#ffffff');
+    discGrad.addColorStop(1, '#cbd5e1');
+  } else {
+    discGrad.addColorStop(0, '#cbd5e1');
+    discGrad.addColorStop(1, '#84909e');
+  }
+  ctx.fillStyle = discGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, type === 'grey_geared' ? r - 3 : r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = active ? color : '#64748b';
+  ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(r - 15, -5.5, 12, 11);
+  ctx.fillRect(-r + 3, -5.5, 12, 11);
+
+  if (type === 'grey_smooth' || type === 'grey_geared') {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.5;
+    for (let k = 0; k < 6; k++) {
+      const a = (k * 60) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 10);
+      ctx.lineTo(Math.cos(a) * 31, Math.sin(a) * 31);
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (active) {
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(11, 1.5);
+    ctx.lineTo(r + 11, 1.5);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#00d8ff';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(r + 11, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(r - 4, 0, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  if (active && Math.abs(userAngleDeg) > 0.5) {
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(r, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 25, 0, canvasAngleRad, canvasAngleRad < 0);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = active ? '#ffffff' : 'rgba(255, 255, 255, 0.8)';
+  roundRect(ctx, -48, -r - 23, 96, 19, 5);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = active ? color : '#64748b';
+  ctx.stroke();
+
+  ctx.fillStyle = active ? '#0f172a' : '#475569';
+  ctx.font = 'bold 11px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(active ? `${label}: ${round1(userAngleDeg)}°` : 'Inactivo', 0, -r - 13.5);
+
+  ctx.restore();
+}
+
+function setupHousingInteractions() {
+  const canvas = document.getElementById('housingCanvas');
+  let draggingDiscId = null;
+
+  function getMousePos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function updateAngleFromMouse(pos) {
+    const d = HOUSING_DISCS.find(item => item.id === draggingDiscId);
+    if (!d || !d.active) return;
+    const dx = pos.x - d.x;
+    const dy = pos.y - d.y;
+    const canvasDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+    let deg = state.ccwPositive ? -canvasDeg : canvasDeg;
+
+    const prev = state.discs[draggingDiscId] || 0;
+    let diff = deg - (prev % 360);
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    const continuousAngle = Math.round((prev + diff) * 2) / 2;
+
+    setDiscAngle(draggingDiscId, continuousAngle);
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    const pos = getMousePos(e);
+    for (const d of HOUSING_DISCS) {
+      if (!d.active) continue;
+      const dist = Math.hypot(pos.x - d.x, pos.y - d.y);
+      if (dist <= d.r + 16) {
+        draggingDiscId = d.id;
+        updateAngleFromMouse(pos);
+        break;
+      }
+    }
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (draggingDiscId !== null) {
+      updateAngleFromMouse(getMousePos(e));
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingDiscId = null;
+  });
+}
+
+function loadBgPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      state.bgPhoto = img;
+      document.getElementById('photoOpacityCtrl').style.display = 'block';
+      document.getElementById('btnClearPhoto').style.display = 'inline-flex';
+      drawHousing();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBgPhoto() {
+  state.bgPhoto = null;
+  document.getElementById('photoOpacityCtrl').style.display = 'none';
+  document.getElementById('btnClearPhoto').style.display = 'none';
+  document.getElementById('bgPhotoInput').value = '';
+  drawHousing();
+}
+
+// ============================================================================
+// MOTOR 3D REAL CON MANDÍBULAS INDEPENDIENTES (JawDx y JawSx) + CUERPO BASE
+// ============================================================================
+// Comportamiento idéntico a JointStateWriter.cs en Unity:
+//   - Shaft  (Endo_eje)          : rota el eje negro en [-180°, 180°]
+//   - Wrist  (Endo_muneca)       : rota el eslabón intermedio "IS" en [-70°, 70°]
+//   - JawDx  (Endo_mandibula_dx) : rota EXCLUSIVAMENTE la mandíbula derecha en [-60°, 60°]
+//                                  (+JawDx abre hacia la derecha +X; -JawDx cierra/cruza hacia la izquierda -X)
+//   - JawSx  (Endo_mandibula_sx) : rota EXCLUSIVAMENTE la mandíbula izquierda en [-60°, 60°]
+//                                  (eje Z invertido en JointStateWriter.cs: +JawSx abre hacia la izquierda -X;
+//                                   -JawSx cierra/cruza hacia la derecha +X)
+
+function setCameraPreset(preset) {
+  if (preset === 'front') {
+    state.camera = { yaw: 0, pitch: 8, zoom: 0.96 };
+  } else if (preset === 'side') {
+    state.camera = { yaw: -88, pitch: 8, zoom: 0.96 };
+  } else if (preset === 'topShaft') {
+    state.camera = { yaw: 6, pitch: 66, zoom: 0.98 };
+  } else {
+    state.camera = { yaw: 34, pitch: 22, zoom: 0.92 };
+  }
+  drawPinza3D();
+}
+
+function setupPinza3DInteractions() {
+  const canvas = document.getElementById('pinzaCanvas');
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  canvas.addEventListener('mousedown', e => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.camera.yaw = (state.camera.yaw + dx * 0.6) % 360;
+    state.camera.pitch = Math.max(-85, Math.min(85, state.camera.pitch + dy * 0.6));
+    drawPinza3D();
+  });
+
+  window.addEventListener('mouseup', () => {
+    dragging = false;
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.08 : 0.92;
+    state.camera.zoom = Math.max(0.5, Math.min(2.3, state.camera.zoom * factor));
+    drawPinza3D();
+  }, { passive: false });
+}
+
+function add3(a, b) { return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
+function sub3(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+function cross3(a, b) {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x
+  };
+}
+function norm3(v) {
+  const len = Math.hypot(v.x, v.y, v.z) || 1;
+  return { x: v.x / len, y: v.y / len, z: v.z / len };
+}
+function dot3(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+function rotX(p, deg) {
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+}
+function rotY(p, deg) {
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
+}
+function rotZ(p, deg) {
+  const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z };
+}
+
+function drawPinza3D() {
+  const canvas = document.getElementById('pinzaCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 28) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 28) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  const { shaft, wrist, jaw_dx, jaw_sx } = state.unity;
+  const showGimbal = document.getElementById('chkShowGimbal').checked;
+
+  function shaftToWorld(p) {
+    return rotY(p, shaft);
+  }
+
+  function wristToWorld(p) {
+    // +Wrist flexiona hacia adentro (-Z, hacia el cuerpo rectangular/discos); -Wrist hacia afuera (+Z)
+    const pWrist = rotX(p, -wrist);
+    return shaftToWorld(pWrist);
+  }
+
+  // En JointStateWriter.cs:
+  //   Endo_mandibula_dx: targetRotation.z = -jaw_dx  (cuando jaw_dx > 0 abre hacia +X derecha)
+  //   Endo_mandibula_sx: targetRotation.z = +jaw_sx  (cuando jaw_sx > 0 abre hacia -X izquierda)
+  function jawDxToWorld(p) {
+    const pRot = rotZ(p, -jaw_dx);
+    return wristToWorld({ x: pRot.x, y: pRot.y + 44, z: pRot.z });
+  }
+
+  function jawSxToWorld(p) {
+    const pRot = rotZ(p, jaw_sx);
+    return wristToWorld({ x: pRot.x, y: pRot.y + 44, z: pRot.z });
+  }
+
+  const camYaw = state.camera.yaw;
+  const camPitch = state.camera.pitch;
+  const scale = 1.95 * state.camera.zoom;
+  const centerX = W * 0.52;
+  const centerY = H * 0.49;
+
+  function worldToCam(p) {
+    const shifted = { x: p.x, y: p.y + 12, z: p.z + 10 };
+    const r1 = rotY(shifted, -camYaw);
+    return rotX(r1, camPitch);
+  }
+
+  function project(pWorld) {
+    const c = worldToCam(pWorld);
+    const fov = 560;
+    const persp = fov / (fov - c.z);
+    return {
+      x: centerX + c.x * scale * persp,
+      y: centerY - c.y * scale * persp,
+      z: c.z
+    };
+  }
+
+  const renderQueue = [];
+
+  function addQuad(v0, v1, v2, v3, baseColor, strokeColor = 'rgba(15,23,42,0.45)', alpha = 1.0) {
+    const c0 = worldToCam(v0), c1 = worldToCam(v1), c2 = worldToCam(v2), c3 = worldToCam(v3);
+    const avgZ = (c0.z + c1.z + c2.z + c3.z) / 4;
+    const normal = norm3(cross3(sub3(c1, c0), sub3(c2, c0)));
+    const lightDir = norm3({ x: 0.35, y: 0.55, z: 0.75 });
+    const intensity = Math.abs(dot3(normal, lightDir));
+    renderQueue.push({
+      type: 'poly',
+      pts: [project(v0), project(v1), project(v2), project(v3)],
+      z: avgZ,
+      fill: shadeHexColor(baseColor, 0.62 + 0.45 * intensity),
+      stroke: strokeColor,
+      alpha
+    });
+  }
+
+  function addDisc3DOnHousing(cx, cz, radius, color, discId) {
+    const yPlane = -103.5;
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const a0 = (i / steps) * Math.PI * 2;
+      const a1 = ((i + 1) / steps) * Math.PI * 2;
+      const v0 = { x: cx, y: yPlane, z: cz };
+      const v1 = { x: cx + Math.cos(a0) * radius, y: yPlane, z: cz + Math.sin(a0) * radius };
+      const v2 = { x: cx + Math.cos(a1) * radius, y: yPlane, z: cz + Math.sin(a1) * radius };
+      addQuad(v0, v1, v2, v2, color, 'rgba(30,41,59,0.5)');
+    }
+    if (discId >= 1 && discId <= 4) {
+      const deg = state.discs[discId] || 0;
+      const rad = (state.ccwPositive ? deg : -deg) * Math.PI / 180;
+      const pStart = { x: cx, y: yPlane + 0.8, z: cz };
+      const pEnd = { x: cx + Math.cos(rad) * (radius + 2), y: yPlane + 0.8, z: cz + Math.sin(rad) * (radius + 2) };
+      const cS = worldToCam(pStart), cE = worldToCam(pEnd);
+      renderQueue.push({
+        type: 'line',
+        p0: project(pStart),
+        p1: project(pEnd),
+        z: (cS.z + cE.z) * 0.5 + 2,
+        color: '#00d8ff',
+        width: 3.2
+      });
+    }
+  }
+
+  function addCylinder(transformFn, rBottom, rTop, y0, y1, segments, color, stripeColor = null) {
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const p0 = transformFn({ x: Math.cos(a0) * rBottom, y: y0, z: Math.sin(a0) * rBottom });
+      const p1 = transformFn({ x: Math.cos(a1) * rBottom, y: y0, z: Math.sin(a1) * rBottom });
+      const p2 = transformFn({ x: Math.cos(a1) * rTop,    y: y1, z: Math.sin(a1) * rTop });
+      const p3 = transformFn({ x: Math.cos(a0) * rTop,    y: y1, z: Math.sin(a0) * rTop });
+      const col = (stripeColor && i === 0) ? stripeColor : color;
+      addQuad(p0, p1, p2, p3, col, 'rgba(15,23,42,0.3)');
+    }
+  }
+
+  function addPinAlongAxis(transformFn, axis, center, radius, halfLen, segments, color) {
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const c0 = Math.cos(a0) * radius, s0 = Math.sin(a0) * radius;
+      const c1 = Math.cos(a1) * radius, s1 = Math.sin(a1) * radius;
+      let p0, p1, p2, p3;
+      if (axis === 'X') {
+        p0 = transformFn({ x: center.x - halfLen, y: center.y + c0, z: center.z + s0 });
+        p1 = transformFn({ x: center.x - halfLen, y: center.y + c1, z: center.z + s1 });
+        p2 = transformFn({ x: center.x + halfLen, y: center.y + c1, z: center.z + s1 });
+        p3 = transformFn({ x: center.x + halfLen, y: center.y + c0, z: center.z + s0 });
+      } else {
+        p0 = transformFn({ x: center.x + c0, y: center.y + s0, z: center.z - halfLen });
+        p1 = transformFn({ x: center.x + c1, y: center.y + s1, z: center.z - halfLen });
+        p2 = transformFn({ x: center.x + c1, y: center.y + s1, z: center.z + halfLen });
+        p3 = transformFn({ x: center.x + c0, y: center.y + s0, z: center.z + halfLen });
+      }
+      addQuad(p0, p1, p2, p3, color, 'rgba(15,23,42,0.4)');
+    }
+  }
+
+  function addBox(transformFn, x0, x1, y0, y1, z0, z1, color, stroke = 'rgba(15,23,42,0.45)') {
+    const v = [
+      transformFn({ x: x0, y: y0, z: z0 }),
+      transformFn({ x: x1, y: y0, z: z0 }),
+      transformFn({ x: x1, y: y1, z: z0 }),
+      transformFn({ x: x0, y: y1, z: z0 }),
+      transformFn({ x: x0, y: y0, z: z1 }),
+      transformFn({ x: x1, y: y0, z: z1 }),
+      transformFn({ x: x1, y: y1, z: z1 }),
+      transformFn({ x: x0, y: y1, z: z1 })
+    ];
+    addQuad(v[4], v[5], v[6], v[7], color, stroke);
+    addQuad(v[1], v[0], v[3], v[2], color, stroke);
+    addQuad(v[5], v[1], v[2], v[6], color, stroke);
+    addQuad(v[0], v[4], v[7], v[3], color, stroke);
+    addQuad(v[3], v[7], v[6], v[2], color, stroke);
+    addQuad(v[0], v[1], v[5], v[4], color, stroke);
+  }
+
+  // =========================================================================
+  // 0. CUERPO RECTANGULAR COMPLETO DE LA PINZA EN LA BASE
+  // =========================================================================
+  addBox(p => p, -32, 32, -162, -110, -88, 24, '#f1f5f9', '#64748b');
+  addBox(p => p, -34, -31.5, -148, -124, -48, -18, '#64748b', '#1e293b');
+  addBox(p => p,  31.5, 34,  -148, -124, -48, -18, '#64748b', '#1e293b');
+  addBox(p => p, -32, 32, -110, -104, -88, 24, '#334155', '#1e293b');
+
+  addDisc3DOnHousing(-16, -12, 11.5, '#f8fafc', 0);
+  addDisc3DOnHousing( 16, -12, 11.5, '#f8fafc', 1);
+  addDisc3DOnHousing(  0, -42, 11.5, '#94a3b8', 2);
+  addDisc3DOnHousing(-16, -70, 12.0, '#94a3b8', 3);
+  addDisc3DOnHousing( 16, -70, 12.0, '#94a3b8', 4);
+
+  // =========================================================================
+  // 1. SHAFT (Endo_eje) + CASQUILLO INFERIOR
+  // =========================================================================
+  addCylinder(shaftToWorld, 11.5, 11.5, -104, -20, 16, '#1e293b', '#00d8ff');
+  addCylinder(shaftToWorld, 12.0, 12.0, -20, -4, 16, '#94a3b8', '#e2e8f0');
+  addBox(shaftToWorld, -12.0, -7.2, -4, 6, -8, 8, '#94a3b8');
+  addBox(shaftToWorld,  7.2,  12.0, -4, 6, -8, 8, '#94a3b8');
+  addPinAlongAxis(shaftToWorld, 'X', { x: 0, y: 0, z: 0 }, 3.8, 13.2, 12, '#f8fafc');
+
+  // =========================================================================
+  // 2. WRIST (Endo_muneca - Eslabón intermedio "IS")
+  // =========================================================================
+  addPinAlongAxis(wristToWorld, 'X', { x: 0, y: 8, z: 0 }, 7.5, 6.8, 12, '#64748b');
+  addBox(wristToWorld, -10.5, 10.5, 10, 46,  5.8, 11.2, '#cbd5e1');
+  addBox(wristToWorld, -10.5, 10.5, 10, 46, -11.2, -5.8, '#cbd5e1');
+  addPinAlongAxis(wristToWorld, 'Z', { x: 0, y: 25, z: 0 }, 8.0, 5.5, 12, '#475569');
+  addPinAlongAxis(wristToWorld, 'Z', { x: 0, y: 44, z: 0 }, 10.5, 11.8, 14, '#cbd5e1');
+  addPinAlongAxis(wristToWorld, 'Z', { x: 0, y: 44, z: 0 }, 4.2,  13.0, 12, '#f8fafc');
+
+  // =========================================================================
+  // 3. MANDÍBULAS INDEPENDIENTES: JawDx (Derecha) y JawSx (Izquierda)
+  // =========================================================================
+  function buildIndependentJaw(transformFn, isRightJaw, accentColor) {
+    const signX = isRightJaw ? 1 : -1;
+    // Base articular que abraza el pasador superior
+    addBox(transformFn, signX * 0.3, signX * 7.8, -4, 22, -8.5, 8.5, '#cbd5e1');
+    addPinAlongAxis(transformFn, 'Z', { x: signX * 4.0, y: 18, z: 0 }, 2.4, 9.2, 8, accentColor);
+
+    // Dos largueros dejando la ventana fenestrada abierta en el centro
+    addBox(transformFn, signX * 0.3, signX * 6.2, 22, 86,  3.8,  8.0, '#dce3ec');
+    addBox(transformFn, signX * 0.3, signX * 6.2, 22, 86, -8.0, -3.8, '#dce3ec');
+
+    // Punta distal con distintivo de color para diferenciar JawDx (naranja) de JawSx (morado)
+    addBox(transformFn, signX * 0.3, signX * 5.2, 86, 95, -7.5, 7.5, accentColor);
+  }
+
+  // JawDx (Mandíbula Derecha - acento naranja #f59e0b)
+  buildIndependentJaw(jawDxToWorld, true, '#f59e0b');
+  // JawSx (Mandíbula Izquierda - acento morado #a855f7)
+  buildIndependentJaw(jawSxToWorld, false, '#a855f7');
+
+  renderQueue.sort((a, b) => a.z - b.z);
+
+  const gimbalCenterWorld = { x: 0, y: 36, z: 0 };
+  if (showGimbal) {
+    drawGimbalRings(ctx, project, wristToWorld, shaftToWorld, gimbalCenterWorld, false);
+  }
+
+  for (const item of renderQueue) {
+    if (item.type === 'line') {
+      ctx.save();
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = item.width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(item.p0.x, item.p0.y);
+      ctx.lineTo(item.p1.x, item.p1.y);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = item.alpha;
+    ctx.fillStyle = item.fill;
+    ctx.strokeStyle = item.stroke;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(item.pts[0].x, item.pts[0].y);
+    for (let i = 1; i < item.pts.length; i++) {
+      ctx.lineTo(item.pts[i].x, item.pts[i].y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Etiquetas flotantes en las puntas de JawDx y JawSx y en el Cuerpo Rectangular
+  const lblJawDx = project(jawDxToWorld({ x: 12, y: 92, z: 0 }));
+  const lblJawSx = project(jawSxToWorld({ x: -12, y: 92, z: 0 }));
+  const lblBodyCenter = project({ x: 0, y: -138, z: -32 });
+  const lblDiscSide   = project({ x: 0, y: -115, z: -94 });
+  const lblTopSide    = project({ x: 0, y: -135, z: 32 });
+  const isLogoPos     = project(wristToWorld({ x: 0, y: 28, z: 12.2 }));
+
+  ctx.save();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 11px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('IS', isLogoPos.x, isLogoPos.y);
+
+  // Etiqueta JawDx
+  ctx.fillStyle = '#b45309';
+  ctx.font = 'bold 11px Segoe UI';
+  ctx.fillText(`JawDx (${round1(jaw_dx)}°)`, lblJawDx.x + 18, lblJawDx.y);
+
+  // Etiqueta JawSx
+  ctx.fillStyle = '#7e22ce';
+  ctx.fillText(`JawSx (${round1(jaw_sx)}°)`, lblJawSx.x - 18, lblJawSx.y);
+
+  // Etiqueta del cuerpo rectangular
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  roundRect(ctx, lblBodyCenter.x - 62, lblBodyCenter.y - 10, 124, 20, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 10px Segoe UI';
+  ctx.fillText('CUERPO PROGRASP', lblBodyCenter.x, lblBodyCenter.y + 3);
+
+  ctx.fillStyle = '#0369a1';
+  ctx.font = 'bold 10px Segoe UI';
+  ctx.fillText('▼ Lado Discos Inf. (D3-D4)', lblDiscSide.x, lblDiscSide.y);
+
+  ctx.fillStyle = '#15803d';
+  ctx.fillText('▲ Lomo Superior (Lado Eje)', lblTopSide.x, lblTopSide.y);
+  ctx.restore();
+
+  if (showGimbal) {
+    drawGimbalRings(ctx, project, wristToWorld, shaftToWorld, gimbalCenterWorld, true);
+  }
+
+  drawPinzaLegend(ctx, W, H);
+}
+
+function drawGimbalRings(ctx, project, wristToWorld, shaftToWorld, center, frontPass) {
+  const R = 74;
+  const steps = 64;
+
+  function drawRing3D(pointGenFn, color, lineWidth) {
+    for (let i = 0; i < steps; i++) {
+      const a0 = (i / steps) * Math.PI * 2;
+      const a1 = ((i + 1) / steps) * Math.PI * 2;
+      const w0 = pointGenFn(a0);
+      const w1 = pointGenFn(a1);
+      const p0 = project(w0);
+      const p1 = project(w1);
+      const isFront = (p0.z + p1.z) * 0.5 >= 0;
+      if (isFront !== frontPass) continue;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isFront ? lineWidth : lineWidth * 0.65;
+      ctx.globalAlpha = isFront ? 0.95 : 0.35;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  drawRing3D(a => {
+    const p = shaftToWorld({ x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R });
+    return add3(center, p);
+  }, '#16a34a', 3.8);
+
+  drawRing3D(a => {
+    const p = shaftToWorld({ x: 0, y: Math.cos(a) * R, z: Math.sin(a) * R });
+    return add3(center, p);
+  }, '#2563eb', 3.8);
+
+  drawRing3D(a => {
+    const p = wristToWorld({ x: Math.cos(a) * R, y: Math.sin(a) * R + 36, z: 0 });
+    return p;
+  }, '#dc2626', 3.8);
+
+  if (frontPass) {
+    const origin = wristToWorld({ x: 0, y: 44, z: 0 });
+    const axisY = wristToWorld({ x: 0, y: 44 + 58, z: 0 });
+    const axisX = wristToWorld({ x: 58, y: 44, z: 0 });
+    const axisZ = wristToWorld({ x: 0, y: 44, z: 58 });
+
+    const pO = project(origin);
+    const pX = project(wristToWorld({ x: 38, y: 44, z: 0 }));
+    const pY = project(wristToWorld({ x: 0, y: 44 + 38, z: 0 }));
+    const pZ = project(wristToWorld({ x: 0, y: 44, z: 38 }));
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(217, 70, 239, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(pO.x, pO.y);
+    ctx.lineTo(pX.x, pX.y);
+    ctx.lineTo(pY.x, pY.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(100, 116, 139, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(pO.x, pO.y);
+    ctx.lineTo(pZ.x, pZ.y);
+    ctx.lineTo(pY.x, pY.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    drawArrow3D(ctx, project(origin), project(axisX), '#dc2626', 'X (JawDx/JawSx)');
+    drawArrow3D(ctx, project(origin), project(axisY), '#16a34a', 'Y (Shaft)');
+    drawArrow3D(ctx, project(origin), project(axisZ), '#2563eb', 'Z (Cara IS)');
+
+    ctx.save();
+    ctx.fillStyle = '#00b4d8';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(pO.x, pO.y, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawArrow3D(ctx, p0, p1, color, label) {
+  const dx = p1.x - p0.x;
+  const dy = p1.y - p0.y;
+  const angle = Math.atan2(dy, dx);
+  const headLen = 9;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y);
+  ctx.lineTo(p1.x, p1.y);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p1.x - headLen * Math.cos(angle - Math.PI / 6), p1.y - headLen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(p1.x - headLen * Math.cos(angle + Math.PI / 6), p1.y - headLen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = 'bold 10px Segoe UI';
+  ctx.fillText(label, p1.x + 5, p1.y + 4);
+  ctx.restore();
+}
+
+function drawPinzaLegend(ctx, W, H) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  roundRect(ctx, 10, H - 52, W - 20, 42, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.stroke();
+
+  ctx.font = '600 11px Segoe UI';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(
+    '📌 Nombres y Rangos de Unity: Shaft [-180°,180°], Wrist [-70°,70°], JawDx [-60°,60°] (punta naranja) y JawSx [-60°,60°] (punta morada).',
+    20, H - 33
+  );
+  ctx.fillStyle = '#0369a1';
+  ctx.fillText(
+    '💡 En Unity, valores positivos (+JawDx y +JawSx) abren cada mandíbula hacia afuera; valores negativos las cierran o inclinan al lado opuesto.',
+    20, H - 16
+  );
+  ctx.restore();
+}
+
+function shadeHexColor(hex, factor) {
+  const num = parseInt(hex.replace('#', ''), 16);
+  let r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+  let g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+  let b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ============================================================================
+// REGISTRO DE MUESTRAS, TABLA Y EXPORTACIÓN CSV / JSON
+// ============================================================================
+function loadSavedSamples() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state.samples = JSON.parse(raw);
+    }
+  } catch (e) {
+    console.warn('No se pudo leer localStorage:', e);
+  }
+  renderSamplesTable();
+}
+
+function persistSamples() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.samples));
+  } catch (e) {
+    console.warn('No se pudo guardar en localStorage:', e);
+  }
+  renderSamplesTable();
+}
+
+function saveCurrentSample() {
+  const category = document.getElementById('sampleCategory').value;
+  const notes = document.getElementById('sampleNotes').value.trim();
+  const { shaft, wrist, jaw_dx, jaw_sx } = state.unity;
+
+  const sample = {
+    id: state.samples.length + 1,
+    timestamp: new Date().toLocaleTimeString(),
+    category,
+    shaft: round1(shaft),
+    wrist: round1(wrist),
+    jaw_dx: round1(jaw_dx),
+    jaw_sx: round1(jaw_sx),
+    d1: round1(state.discs[1]),
+    d2: round1(state.discs[2]),
+    d3: round1(state.discs[3]),
+    d4: round1(state.discs[4]),
+    notes
+  };
+
+  state.samples.push(sample);
+  document.getElementById('sampleNotes').value = '';
+  persistSamples();
+}
+
+function renderSamplesTable() {
+  const tbody = document.getElementById('samplesTableBody');
+  document.getElementById('sampleCount').textContent = state.samples.length;
+
+  if (state.samples.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="12" style="padding:18px; color:var(--text-muted);">
+          Aún no hay muestras guardadas. Ajusta <code>Shaft, Wrist, JawDx, JawSx</code> y los 4 discos y pulsa <strong>"💾 Guardar Muestra Actual"</strong>.
+        </td>
+      </tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.samples.map((s, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><span class="badge">${s.category}</span></td>
+      <td class="val-pinza">${s.shaft}°</td>
+      <td class="val-pinza">${s.wrist}°</td>
+      <td class="val-pinza">${s.jaw_dx}°</td>
+      <td class="val-pinza">${s.jaw_sx}°</td>
+      <td class="val-disco">${s.d1}°</td>
+      <td class="val-disco">${s.d2}°</td>
+      <td class="val-disco">${s.d3}°</td>
+      <td class="val-disco">${s.d4}°</td>
+      <td style="text-align:left; color:#334155;">${s.notes || '-'}</td>
+      <td>
+        <button class="btn btn-sm" onclick="loadSampleIntoViewer(${idx})" title="Ver esta muestra en la pinza 3D y en los discos">👁️ Ver</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteSample(${idx})" title="Eliminar fila">✖</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function loadSampleIntoViewer(idx) {
+  const s = state.samples[idx];
+  if (!s) return;
+  state.linkMode = 'free';
+  document.getElementById('btnModeFree').classList.add('active');
+  document.getElementById('btnModeTheo').classList.remove('active');
+  document.getElementById('btnModeExp').classList.remove('active');
+
+  state.unity = { shaft: s.shaft, wrist: s.wrist, jaw_dx: s.jaw_dx, jaw_sx: s.jaw_sx };
+  state.discs = { 1: s.d1, 2: s.d2, 3: s.d3, 4: s.d4 };
+  updateAllUI();
+}
+
+function deleteSample(idx) {
+  state.samples.splice(idx, 1);
+  persistSamples();
+}
+
+function clearAllSamples() {
+  if (!confirm('¿Seguro que deseas borrar todas las muestras registradas?')) return;
+  state.samples = [];
+  persistSamples();
+}
+
+function loadDemoUnitySamples() {
+  state.samples = [
+    { id: 1, category: 'Home [0,0,0,0]',             shaft: 0,   wrist: 0,   jaw_dx: 0,   jaw_sx: 0,   d1: 0,     d2: 0,   d3: 0,     d4: 0,     notes: 'Home recto con las 4 rayas azules en 0°' },
+    { id: 2, category: 'Shaft (Endo_eje)',           shaft: 90,  wrist: 0,   jaw_dx: 0,   jaw_sx: 0,   d1: -67.5, d2: 0,   d3: 0,     d4: 0,     notes: 'Giro del eje +90°' },
+    { id: 3, category: 'Shaft (Endo_eje)',           shaft: -90, wrist: 0,   jaw_dx: 0,   jaw_sx: 0,   d1: 67.5,  d2: 0,   d3: 0,     d4: 0,     notes: 'Giro del eje -90°' },
+    { id: 4, category: 'Wrist (Endo_muneca)',        shaft: 0,   wrist: -70, jaw_dx: 0,   jaw_sx: 0,   d1: 0,     d2: 56,  d3: 28,    d4: -28,   notes: 'Wrist a -70° (arrastre mitad en D3 y D4)' },
+    { id: 5, category: 'Wrist (Endo_muneca)',        shaft: 0,   wrist: 70,  jaw_dx: 0,   jaw_sx: 0,   d1: 0,     d2: -56, d3: -28,   d4: 28,    notes: 'Wrist a +70°' },
+    { id: 6, category: 'JawDx (Endo_mandibula_dx)',  shaft: 0,   wrist: 0,   jaw_dx: 60,  jaw_sx: 0,   d1: 0,     d2: 0,   d3: -45,   d4: 0,     notes: 'Solo JawDx abierta a +60°' },
+    { id: 7, category: 'JawSx (Endo_mandibula_sx)',  shaft: 0,   wrist: 0,   jaw_dx: 0,   jaw_sx: 60,  d1: 0,     d2: 0,   d3: 0,     d4: -45,   notes: 'Solo JawSx abierta a +60°' },
+    { id: 8, category: 'Ambas Mandibulas',           shaft: 0,   wrist: 0,   jaw_dx: -60, jaw_sx: 60,  d1: 0,     d2: 0,   d3: 45,    d4: -45,   notes: 'Ambas mandíbulas hacia la izquierda' }
+  ];
+  persistSamples();
+  computeCouplingMatrix();
+}
+
+function exportCSV() {
+  if (state.samples.length === 0) {
+    alert('No hay muestras para exportar.');
+    return;
+  }
+  const headers = ['ID', 'Categoria', 'Shaft_deg', 'Wrist_deg', 'JawDx_deg', 'JawSx_deg', 'Disco1_deg', 'Disco2_deg', 'Disco3_deg', 'Disco4_deg', 'Notas'];
+  const rows = state.samples.map((s, i) => [
+    i + 1,
+    `"${s.category}"`,
+    s.shaft, s.wrist, s.jaw_dx, s.jaw_sx,
+    s.d1, s.d2, s.d3, s.d4,
+    `"${(s.notes || '').replace(/"/g, '""')}"`
+  ].join(','));
+
+  const csvContent = [headers.join(','), ...rows].join('\n');
+  downloadBlob(csvContent, 'caracterizacion_pinza_xi_unity.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  const payload = {
+    instrument: 'da Vinci Xi EndoWrist ProGrasp Forceps',
+    unityJointNames: ['Endo_eje (Shaft)', 'Endo_muneca (Wrist)', 'Endo_mandibula_dx (JawDx)', 'Endo_mandibula_sx (JawSx)'],
+    unityRangesDeg: UNITY_LIMITS,
+    zeroReference: '0 deg = Blue line pointing horizontally RIGHT (3 o clock)',
+    ccwPositive: state.ccwPositive,
+    generatedAt: new Date().toISOString(),
+    samples: state.samples,
+    identifiedCouplingMatrix_M: state.expMatrixM,
+    identifiedDecouplerMatrix_Minv: state.expMatrixInv
+  };
+  downloadBlob(JSON.stringify(payload, null, 2), 'caracterizacion_pinza_xi_unity.json', 'application/json');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const list = Array.isArray(data.samples) ? data.samples : (Array.isArray(data) ? data : []);
+      state.samples = list.map((s, i) => ({
+        id: i + 1,
+        category: s.category || 'Importada',
+        shaft: Number(s.shaft ?? s.roll ?? 0),
+        wrist: Number(s.wrist ?? s.pitch ?? 0),
+        jaw_dx: Number(s.jaw_dx ?? s.jaw1 ?? 0),
+        jaw_sx: Number(s.jaw_sx ?? s.jaw2 ?? 0),
+        d1: Number(s.d1 ?? 0),
+        d2: Number(s.d2 ?? 0),
+        d3: Number(s.d3 ?? 0),
+        d4: Number(s.d4 ?? 0),
+        notes: s.notes || ''
+      }));
+      persistSamples();
+      computeCouplingMatrix();
+    } catch (err) {
+      alert('Archivo JSON inválido: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadBlob(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// IDENTIFICACIÓN POR MÍNIMOS CUADRADOS DE LA MATRIZ M Y EL DESACOPLADOR M^-1
+//   [Disco1, Disco2, Disco3, Disco4]^T = M * [Shaft, Wrist, JawDx, JawSx]^T
+// ============================================================================
+function computeCouplingMatrix() {
+  if (state.samples.length < 4) {
+    alert('Se recomiendan al menos 4 muestras independientes (variando Shaft, Wrist, JawDx y JawSx) para resolver el sistema 4x4.');
+    return;
+  }
+
+  const home = state.samples.find(s =>
+    Math.abs(s.shaft) < 0.1 && Math.abs(s.wrist) < 0.1 && Math.abs(s.jaw_dx) < 0.1 && Math.abs(s.jaw_sx) < 0.1
+  ) || { d1: 0, d2: 0, d3: 0, d4: 0 };
+
+  const Q = state.samples.map(s => [s.shaft, s.wrist, s.jaw_dx, s.jaw_sx]);
+  const D = state.samples.map(s => [s.d1 - home.d1, s.d2 - home.d2, s.d3 - home.d3, s.d4 - home.d4]);
+
+  const QtQ = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+  const QtD = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+
+  for (let k = 0; k < Q.length; k++) {
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        QtQ[i][j] += Q[k][i] * Q[k][j];
+        QtD[i][j] += Q[k][i] * D[k][j];
+      }
+    }
+  }
+
+  for (let i = 0; i < 4; i++) QtQ[i][i] += 1e-6;
+
+  const QtQ_inv = invert4x4(QtQ);
+  if (!QtQ_inv) {
+    alert('Las muestras actuales son colineales. Asegúrate de registrar muestras variando Shaft, Wrist, JawDx y JawSx.');
+    return;
+  }
+
+  const M = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+  for (let dof = 0; dof < 4; dof++) {
+    for (let disc = 0; disc < 4; disc++) {
+      let sum = 0;
+      for (let m = 0; m < 4; m++) sum += QtQ_inv[dof][m] * QtD[m][disc];
+      M[disc][dof] = Math.abs(sum) < 1e-3 ? 0 : Number(sum.toFixed(4));
+    }
+  }
+
+  const Minv = invert4x4(M);
+  state.expMatrixM = M;
+  state.expMatrixInv = Minv;
+
+  const dofNames = ['Shaft', 'Wrist', 'JawDx', 'JawSx'];
+  let htmlDirect = `<div style="color:#334155; margin-bottom:6px;">Cada fila indica cuántos grados gira el disco por cada 1° enviado desde Unity (<code>/endowrist_command</code>):</div>`;
+  htmlDirect += `<pre style="color:#0369a1; background:#f1f5f9; border:1px solid #cbd5e1; padding:8px; border-radius:6px; font-weight:700;">`;
+  htmlDirect += `          [   Shaft      Wrist      JawDx      JawSx ]\n`;
+  for (let i = 0; i < 4; i++) {
+    const rowStr = M[i].map(v => v.toFixed(4).padStart(9, ' ')).join(' ');
+    htmlDirect += `Disco ${i + 1} = [ ${rowStr} ]\n`;
+  }
+  htmlDirect += `</pre>`;
+
+  htmlDirect += `<div style="margin-top:8px; color:#1e293b;"><strong>Ecuaciones identificadas (Unity → Discos/Servos):</strong><br>`;
+  for (let i = 0; i < 4; i++) {
+    const terms = [];
+    for (let j = 0; j < 4; j++) {
+      if (Math.abs(M[i][j]) >= 0.005) {
+        const sign = M[i][j] >= 0 ? (terms.length ? '+ ' : '') : '- ';
+        terms.push(`${sign}${Math.abs(M[i][j]).toFixed(3)}·${dofNames[j]}`);
+      }
+    }
+    htmlDirect += `• <code>ΔDisco_${i + 1} = ${terms.length ? terms.join(' ') : '0'}</code><br>`;
+  }
+  htmlDirect += `</div>`;
+  document.getElementById('directMatrixContent').innerHTML = htmlDirect;
+
+  if (Minv) {
+    let htmlInv = `<div style="color:#334155; margin-bottom:6px;">Matriz inversa <strong>M⁻¹</strong> (Discos → Ángulos de Unity para publicar en <code>/current_endowrist_position</code>):</div>`;
+    htmlInv += `<pre style="color:#15803d; background:#f1f5f9; border:1px solid #cbd5e1; padding:8px; border-radius:6px; font-weight:700;">`;
+    htmlInv += `          [  Disco 1    Disco 2    Disco 3    Disco 4 ]\n`;
+    for (let i = 0; i < 4; i++) {
+      const rowStr = Minv[i].map(v => v.toFixed(4).padStart(9, ' ')).join(' ');
+      htmlInv += `${dofNames[i].padEnd(8, ' ')}= [ ${rowStr} ]\n`;
+    }
+    htmlInv += `</pre>`;
+    htmlInv += `<div style="margin-top:8px; color:#475569;">✅ Ya puedes pulsar el botón superior <strong>"🧮 Simular Matriz Experimental"</strong> para mover los discos y ver cómo responden <code>Shaft, Wrist, JawDx, JawSx</code>.</div>`;
+    document.getElementById('inverseMatrixContent').innerHTML = htmlInv;
+  } else {
+    document.getElementById('inverseMatrixContent').innerHTML =
+      `<span style="color:#dc2626;">⚠️ La matriz M todavía no es invertible (falta excitar alguno de los 4 movimientos: Shaft, Wrist, JawDx o JawSx).</span>`;
+  }
+}
+
+function invert4x4(A) {
+  const n = 4;
+  const M = A.map((row, i) => [
+    ...row.map(Number),
+    i === 0 ? 1 : 0,
+    i === 1 ? 1 : 0,
+    i === 2 ? 1 : 0,
+    i === 3 ? 1 : 0
+  ]);
+
+  for (let i = 0; i < n; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < n; k++) {
+      if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+    }
+    if (Math.abs(M[maxRow][i]) < 1e-8) return null;
+    [M[i], M[maxRow]] = [M[maxRow], M[i]];
+
+    const pivot = M[i][i];
+    for (let j = 0; j < 2 * n; j++) M[i][j] /= pivot;
+
+    for (let k = 0; k < n; k++) {
+      if (k !== i) {
+        const factor = M[k][i];
+        for (let j = 0; j < 2 * n; j++) M[k][j] -= factor * M[i][j];
+      }
+    }
+  }
+
+  return M.map(row => row.slice(n, 2 * n));
+}
+</script>
+</body>
+</html>

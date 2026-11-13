@@ -1,0 +1,12 @@
+# ============================================================================
+# Requisitos de Python — Caracterización y Control de Pinza EndoWrist Xi
+# ============================================================================
+# NOTA:
+#   1. Para abrir la aplicación visual 3D (app_caracterizacion_pinza.html)
+#      o ejecutar `python analizar_muestras.py`, NO necesitas instalar nada
+#      (utilizan únicamente el navegador web y la librería estándar de Python).
+#
+#   2. Para conectar por USB al ESP32 con `python control_servos.py`, instala:
+#      pip install -r requirements.txt
+# ============================================================================
+pyserial>=3.5

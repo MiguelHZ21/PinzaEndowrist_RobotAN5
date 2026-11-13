@@ -56,9 +56,16 @@ public class ControlArticular : MonoBehaviour
     [Tooltip("Asigna aquí tu caja de texto para mostrar los avisos de seguridad (no contamina la lista de puntos).")]
     public Text safetyWarningText;
 
+    [Header("Posición Inicial por Defecto (Home)")]
+    [Tooltip("Configuración centralizada Home. Si no está asignada, buscará RobotHomeConfig.Instance.")]
+    public RobotHomeConfig homeConfig;
+
+    [Tooltip("Ángulos articulares por defecto en grados (J1 a J6) para el estado inicial Home.")]
+    public float[] defaultHomeJoints = (float[])RobotHomeConfig.DefaultJoints.Clone();
+
     // --- Estado Interno de Trayectoria ---
 
-    private float[] jointPositions = new float[6];
+    private float[] jointPositions = (float[])RobotHomeConfig.DefaultJoints.Clone();
     private float speed = 10f;
     private float delay = 0f;
     private bool isArticularModeActive = false;
@@ -111,6 +118,15 @@ public class ControlArticular : MonoBehaviour
         if (saveTxtButton != null)
         {
             saveTxtButton.onClick.AddListener(GuardarEnTxt);
+        }
+
+        // Obtener la posición articular Home configurada
+        float[] initialHome = (homeConfig != null) ? homeConfig.GetHomeJoints() :
+                              (RobotHomeConfig.Instance != null ? RobotHomeConfig.Instance.GetHomeJoints() : defaultHomeJoints);
+
+        for (int i = 0; i < jointPositions.Length && i < initialHome.Length; i++)
+        {
+            jointPositions[i] = initialHome[i];
         }
 
         SetSliderLimits(); // Establecer límites para los sliders de articulaciones
@@ -167,7 +183,11 @@ public class ControlArticular : MonoBehaviour
         }
 
         // Suscribirse a eventos de actualización de posiciones articulares
-        jointPositionSubscriber.OnJointPositionsUpdated += UpdateInitialJointPositions;
+        if (jointPositionSubscriber != null)
+        {
+            jointPositionSubscriber.OnJointPositionsUpdated += UpdateInitialJointPositions;
+            jointPositionSubscriber.StartUpdating();
+        }
 
         // Suscribirse a eventos de resultados de cinemática directa
         if (MGD_Subscriber != null)
@@ -180,11 +200,27 @@ public class ControlArticular : MonoBehaviour
             Debug.LogError("MGD_Subscriber no está asignado en el inspector.");
         }
 
-        // Iniciar actualizaciones de posiciones articulares
-        jointPositionSubscriber.StartUpdating();
+        // Determinar postura inicial: usar telemetría real si ya se recibió, de lo contrario la postura Home
+        float[] startPositions = (jointPositionSubscriber != null && jointPositionSubscriber.HasReceivedTelemetry())
+            ? jointPositionSubscriber.GetLastKnownPositions()
+            : jointPositions;
 
-        // FORZAR actualización inicial de los inputs (sliders y campos) en el hilo principal
-        ApplyInitialJointPositionsToUI(jointPositionSubscriber.GetLastKnownPositions());
+        // Actualizar UI inicial con valores Home (o reales si ya llegaron)
+        ApplyInitialJointPositionsToUI(startPositions);
+
+        // Posicionar el robot virtual URDF en la postura Home
+        if (jointStateWriters != null)
+        {
+            for (int i = 0; i < jointStateWriters.Length && i < startPositions.Length; i++)
+            {
+                if (jointStateWriters[i] != null)
+                {
+                    jointStateWriters[i].InterpolationEnabled = false;
+                    jointStateWriters[i].UnlockWriting();
+                    jointStateWriters[i].Write(startPositions[i] * Mathf.Deg2Rad);
+                }
+            }
+        }
     }
 
     // Establecer límites para los sliders de articulaciones
@@ -369,26 +405,74 @@ public class ControlArticular : MonoBehaviour
         if (isArticularModeActive || initialPositions == null)
             return;
 
-        for (int i = 0; i < initialPositions.Length; i++)
+        for (int i = 0; i < initialPositions.Length && i < jointSliders.Length; i++)
         {
             float roundedValue = Mathf.Round(initialPositions[i] * 100f) / 100f; // Redondear a dos decimales
 
             // Usar SetValueWithoutNotify para no disparar OnSliderValueChanged (que bloquearía jointPositionSubscriber al inicio)
-            jointSliders[i].SetValueWithoutNotify(roundedValue);
+            if (jointSliders[i] != null)
+                jointSliders[i].SetValueWithoutNotify(roundedValue);
+
             jointPositions[i] = roundedValue;      // Guardar en el array de posiciones
 
-            jointStateWriters[i].Write(roundedValue * Mathf.Deg2Rad);  // Actualizar URDF
+            if (jointStateWriters != null && jointStateWriters.Length > i && jointStateWriters[i] != null)
+                jointStateWriters[i].Write(roundedValue * Mathf.Deg2Rad);  // Actualizar URDF
 
-            if (jointValueInputs != null && jointValueInputs.Length > i)
+            if (jointValueInputs != null && jointValueInputs.Length > i && jointValueInputs[i] != null)
             {
-                jointValueInputs[i].SetTextWithoutNotify(roundedValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                jointValueInputs[i].text = roundedValue.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
             }
         }
+    }
+
+    /// <summary>
+    /// Refresca los Sliders e InputFields con los valores articulares actuales.
+    /// Garantiza que al abrir la pestaña Articular, las casillas muestren siempre su valor Home.
+    /// </summary>
+    public void RefreshUI()
+    {
+        for (int i = 0; i < jointPositions.Length && i < jointSliders.Length; i++)
+        {
+            if (jointSliders[i] != null)
+                jointSliders[i].SetValueWithoutNotify(jointPositions[i]);
+
+            if (jointValueInputs != null && jointValueInputs.Length > i && jointValueInputs[i] != null)
+            {
+                jointValueInputs[i].text = jointPositions[i].ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+    }
+
+    [ContextMenu("Restablecer Posición Home a Valores de Fábrica")]
+    public void ResetHomeToDefaults()
+    {
+        defaultHomeJoints = (float[])RobotHomeConfig.DefaultJoints.Clone();
+        jointPositions = (float[])RobotHomeConfig.DefaultJoints.Clone();
+        RefreshUI();
+        Debug.Log("[ControlArticular] Valores articulares Home restablecidos a valores de fábrica.");
     }
 
     // Añadir una posición articular a la lista y enviarla a ROS2
     private void AddJointPosition()
     {
+        // Si el usuario escribió directamente en los InputFields, leerlos y actualizar jointPositions
+        if (jointValueInputs != null)
+        {
+            for (int i = 0; i < jointPositions.Length && i < jointValueInputs.Length; i++)
+            {
+                if (jointValueInputs[i] != null && !string.IsNullOrEmpty(jointValueInputs[i].text))
+                {
+                    if (float.TryParse(jointValueInputs[i].text.Replace(',', '.'),
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out float val))
+                    {
+                        if (jointSliders != null && jointSliders.Length > i && jointSliders[i] != null)
+                            val = Mathf.Clamp(val, jointSliders[i].minValue, jointSliders[i].maxValue);
+                        jointPositions[i] = val;
+                    }
+                }
+            }
+        }
         // Verificación de seguridad centralizada
         float[] prevPositions = jointPositionsList.Count > 0 ? jointPositionsList[jointPositionsList.Count - 1] : null;
         string safetyWarning;
@@ -504,6 +588,15 @@ public class ControlArticular : MonoBehaviour
 
     void Update()
     {
+        // Si el panel articular se hace visible y los InputFields están vacíos (porque el panel inició inactivo),
+        // refrescar inmediatamente los textos con los valores de jointPositions.
+        if (!isArticularModeActive && jointValueInputs != null && jointValueInputs.Length > 0 &&
+            jointValueInputs[0] != null && jointValueInputs[0].gameObject.activeInHierarchy &&
+            string.IsNullOrEmpty(jointValueInputs[0].text))
+        {
+            RefreshUI();
+        }
+
         // Actualizar sliders e inputs desde el robot real de forma segura en el hilo principal
         if (hasPendingInitialJoints && pendingInitialJoints != null)
         {
@@ -633,9 +726,18 @@ public class ControlArticular : MonoBehaviour
     {
         if (jointPositionsList.Count == 0)
         {
-            Debug.LogWarning("No hay comandos de articulaciones para enviar.");
+            Debug.LogWarning("[SEND ARTICULAR] ⚠️ No hay comandos de articulaciones para enviar. Agrega al menos un punto.");
             yield break;
         }
+
+        if (ros2CommandSender == null)
+        {
+            Debug.LogError("[SEND ARTICULAR] ❌ Ros2CommandSender no está configurado en el Inspector.");
+            yield break;
+        }
+
+        bool isDelayMode = DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive();
+        Debug.Log($"[SEND ARTICULAR] 🏁 Iniciando envío de {jointPositionsList.Count} puntos articulares al robot y servos (Modo: {(isDelayMode ? "Paso a paso con Delay / MoveJ" : "Continuo / SplinePTP")})...");
 
         // Re-validación de seguridad global antes de enviar al robot
         for (int i = 1; i < jointPositionsList.Count; i++)
@@ -644,7 +746,7 @@ public class ControlArticular : MonoBehaviour
             if (!SafetyRobot.CheckJointJump(jointPositionsList[i], jointPositionsList[i - 1], out safetyWarning))
             {
                 string errorMsg = $"⚠ BLOQUEO DE SEGURIDAD en P{i + 1}: {safetyWarning}";
-                Debug.LogError(errorMsg);
+                Debug.LogError($"[SEND ARTICULAR] ❌ {errorMsg}");
                 if (safetyWarningText != null)
                     safetyWarningText.text = errorMsg;
                 else if (coordinatesDisplay != null)
@@ -657,24 +759,20 @@ public class ControlArticular : MonoBehaviour
         jointPositionSubscriber.StartUpdating();
 
         // Enviar comandos de preparación antes de los JNTPoint()
+        Debug.Log("[SEND ARTICULAR] ⚙️ Enviando comandos de inicialización al robot físico (DragTeachSwitch(0), StopMotion, ResetAllError, StartJOG)...");
         ros2CommandSender.SendCommand("DragTeachSwitch(0)");
-        Debug.Log("Enviado: DragTeachSwitch(0)");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("StopMotion()");
-        Debug.Log("Enviado: StopMotion()");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("ResetAllError()");
-        Debug.Log("Enviado: ResetAllError()");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("StartJOG(0,6,0,100)");
-        Debug.Log("Enviado: StartJOG(0,6,0,100)");
         yield return new WaitForSeconds(0.5f);
 
         ros2CommandSender.SendCommand("StartJOG(0,6,1,100)");
-        Debug.Log("Enviado: StartJOG(0,6,1,100)");
         yield return new WaitForSeconds(0.5f);
 
         // Añadir un breve delay antes de iniciar los comandos principales
@@ -689,6 +787,8 @@ public class ControlArticular : MonoBehaviour
             int startIdx = batch * batchSize;
             int endIdx = Mathf.Min(startIdx + batchSize, jointPositionsList.Count);
 
+            Debug.Log($"[SEND ARTICULAR] 📦 Enviando lote {batch + 1}/{numBatches} (puntos {startIdx + 1} al {endIdx})...");
+
             // Enviar JNTPoint() para definir el lote actual en la memoria del robot
             for (int i = startIdx; i < endIdx; i++)
             {
@@ -699,12 +799,11 @@ public class ControlArticular : MonoBehaviour
                     "JNTPoint({0},{1},{2},{3},{4},{5},{6})",
                     localIndex, jointPos[0], jointPos[1], jointPos[2], jointPos[3], jointPos[4], jointPos[5]);
                 ros2CommandSender.SendCommand(jointCommand);
-                Debug.Log($"Enviado: {jointCommand}");
                 yield return new WaitForSeconds(0.05f); // Breve delay entre definiciones de puntos
             }
 
             // Verificar si el modo delay está activo
-            if (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive())
+            if (isDelayMode)
             {
                 // Modo con delay
                 for (int i = startIdx; i < endIdx; i++)
@@ -716,7 +815,6 @@ public class ControlArticular : MonoBehaviour
                         "MoveJ(JNT{0},{1})", localIndex, currentSpeed);
 
                     ros2CommandSender.SendCommand(moveCommand);
-                    Debug.Log($"Enviado comando de movimiento: {moveCommand}");
 
                     // Publicar posición de la pinza sincronizada con el movimiento de este punto
                     if (endoWristPositionsList.Count > i)
@@ -736,7 +834,7 @@ public class ControlArticular : MonoBehaviour
                         pointDelay = 1f; // Delay por defecto de 1 segundo
                     }
 
-                    Debug.Log($"Posición alcanzada para JNT{localIndex}. Esperando {pointDelay} segundos antes de continuar.");
+                    Debug.Log($"[SEND ARTICULAR] Setpoint JNT{localIndex} alcanzado. Esperando delay configurado de {pointDelay:F1}s.");
                     yield return new WaitForSeconds(pointDelay);
                 }
             }
@@ -744,7 +842,6 @@ public class ControlArticular : MonoBehaviour
             {
                 // Modo sin delay
                 ros2CommandSender.SendCommand("SplineStart()");
-                Debug.Log("Enviado: SplineStart()");
                 yield return new WaitForSeconds(0.05f);
 
                 // Enviar comandos SplinePTP para cada punto en el lote
@@ -756,7 +853,6 @@ public class ControlArticular : MonoBehaviour
                         System.Globalization.CultureInfo.InvariantCulture,
                         "SplinePTP(JNT{0},{1})", localIndex, currentSpeed);
                     ros2CommandSender.SendCommand(splineCommand);
-                    Debug.Log($"Enviado: {splineCommand}");
 
                     // Publicar posición de la pinza sincronizada con el movimiento de este punto
                     if (endoWristPositionsList.Count > i)
@@ -766,13 +862,14 @@ public class ControlArticular : MonoBehaviour
                 }
 
                 ros2CommandSender.SendCommand("SplineEnd()");
-                Debug.Log("Enviado: SplineEnd()");
                 yield return new WaitForSeconds(0.05f);
             }
 
-            // Pausa breve entre lotes para evitar saturación
+            Debug.Log($"[SEND ARTICULAR] ✅ Lote {batch + 1}/{numBatches} ejecutado exitosamente.");
             yield return new WaitForSeconds(0.1f);
         }
+
+        int totalSent = jointPositionsList.Count;
 
         // Limpiar listas y reiniciar estados después de enviar comandos
         jointPositionsList.Clear();
@@ -788,6 +885,8 @@ public class ControlArticular : MonoBehaviour
         jointPositionSubscriber.StartUpdating();
         if (endoWristSubscriber != null)
             endoWristSubscriber.StartUpdating();
+
+        Debug.Log($"[SEND ARTICULAR] 🎉 Trayectoria articular ejecutada completamente ({totalSent} puntos enviados). Sistema listo.");
     }
 
     // Esperar a que el robot alcance la posición objetivo dentro de una tolerancia
@@ -796,6 +895,8 @@ public class ControlArticular : MonoBehaviour
         bool positionReached = false;
         float timeout = 30f; // Tiempo máximo de espera en segundos
         float elapsedTime = 0f;
+        float lastLogTime = -999f;
+        float maxDifference = 999f;
 
         while (!positionReached && elapsedTime < timeout)
         {
@@ -804,45 +905,51 @@ public class ControlArticular : MonoBehaviour
 
             if (currentPositions == null || currentPositions.Length != targetPositions.Length)
             {
-                Debug.LogWarning("No se pudieron obtener las posiciones actuales del robot.");
+                if (elapsedTime - lastLogTime >= 2.0f)
+                {
+                    Debug.LogWarning("[SEND ARTICULAR] Esperando lecturas de telemetría articular...");
+                    lastLogTime = elapsedTime;
+                }
                 yield return new WaitForSeconds(0.1f);
                 elapsedTime += 0.1f;
                 continue;
             }
 
             positionReached = true;
+            maxDifference = 0f;
             for (int i = 0; i < targetPositions.Length; i++)
             {
                 float difference = Mathf.Abs(currentPositions[i] - targetPositions[i]);
+                if (difference > maxDifference)
+                    maxDifference = difference;
+
                 if (difference > tolerance)
                 {
                     positionReached = false;
-                    break;
                 }
             }
 
             if (!positionReached)
             {
-                // Mostrar estado actual de la espera
-                Debug.Log($"Esperando posición. Tiempo transcurrido: {elapsedTime}s");
-                Debug.Log($"Posición actual: {string.Join(",", currentPositions)}");
-                Debug.Log($"Posición objetivo: {string.Join(",", targetPositions)}");
-                Debug.Log($"Diferencia: {string.Join(",", GetDifferences(currentPositions, targetPositions))}");
+                // Diagnóstico periódico cada 2 segundos para evitar spam en consola
+                if (elapsedTime - lastLogTime >= 2.0f)
+                {
+                    Debug.Log($"[SEND ARTICULAR] ⏳ Esperando setpoint (t={elapsedTime:F1}s / {timeout:F0}s) - Error articular máx: {maxDifference:F2}° (tolerancia: ±{tolerance:F1}°)");
+                    lastLogTime = elapsedTime;
+                }
 
-                // Esperar antes de volver a comprobar
                 yield return new WaitForSeconds(0.1f);
                 elapsedTime += 0.1f;
             }
             else
             {
-                // Confirmar que la posición fue alcanzada
-                Debug.Log("Robot ha alcanzado la posición objetivo.");
+                Debug.Log($"[SEND ARTICULAR] ✅ Setpoint articular alcanzado en {elapsedTime:F1}s (error máx: {maxDifference:F3}° <= ±{tolerance:F1}°).");
             }
         }
 
         if (elapsedTime >= timeout)
         {
-            Debug.LogWarning("Tiempo de espera excedido. Continuando con el siguiente comando.");
+            Debug.LogWarning($"[SEND ARTICULAR] ⚠️ Tiempo de espera excedido ({timeout:F0}s). Error remanente máximo: {maxDifference:F2}°. Continuando con siguiente instrucción...");
         }
     }
 

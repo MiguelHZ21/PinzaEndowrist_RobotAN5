@@ -250,29 +250,34 @@ public class recordPanel : MonoBehaviour
         }
         else
         {
-            Debug.LogError("JointPositionSubscriber no está asignado en el Inspector.");
+            Debug.LogError("[SEND RECORD] ❌ JointPositionSubscriber no está asignado en el Inspector.");
             yield break;
         }
 
+        if (ros2CommandSender == null)
+        {
+            Debug.LogError("[SEND RECORD] ❌ Ros2CommandSender no está asignado en el Inspector.");
+            yield break;
+        }
+
+        bool isDelayMode = DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive();
+        Debug.Log($"[SEND RECORD] 🏁 Iniciando envío de {jointCommands.Count} puntos grabados al robot y servos (Modo: {(isDelayMode ? "Paso a paso con Delay / MoveJ" : "Continuo / SplinePTP")})...");
+
         // Enviar los comandos de preparación antes de los JNTPoint()
+        Debug.Log("[SEND RECORD] ⚙️ Enviando comandos de inicialización al robot físico (DragTeachSwitch(0), StopMotion, ResetAllError, StartJOG)...");
         ros2CommandSender.SendCommand("DragTeachSwitch(0)");
-        Debug.Log("Enviado: DragTeachSwitch(0)");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("StopMotion()");
-        Debug.Log("Enviado: StopMotion()");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("ResetAllError()");
-        Debug.Log("Enviado: ResetAllError()");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("StartJOG(0,6,0,100)");
-        Debug.Log("Enviado: StartJOG(0,6,0,100)");
         yield return new WaitForSeconds(0.05f);
 
         ros2CommandSender.SendCommand("StartJOG(0,6,1,100)");
-        Debug.Log("Enviado: StartJOG(0,6,1,100)");
         yield return new WaitForSeconds(0.05f);
 
         // Añadir un delay mínimo antes de enviar el primer comando
@@ -286,6 +291,8 @@ public class recordPanel : MonoBehaviour
             int startIdx = batch * batchSize;
             int endIdx = Mathf.Min(startIdx + batchSize, jointCommands.Count);
 
+            Debug.Log($"[SEND RECORD] 📦 Enviando lote {batch + 1}/{numBatches} (puntos {startIdx + 1} al {endIdx})...");
+
             // Enviar los comandos JNTPoint() para definir los puntos articulares en el lote actual
             for (int i = startIdx; i < endIdx; i++)
             {
@@ -296,12 +303,11 @@ public class recordPanel : MonoBehaviour
                 string modifiedJointCommand = jointCommand.Replace($"JNTPoint({pointIndices[i]}", $"JNTPoint({localIndex}");
 
                 ros2CommandSender.SendCommand(modifiedJointCommand);
-                Debug.Log($"Enviado: {modifiedJointCommand}");
                 yield return new WaitForSeconds(0.05f); // Pequeño delay entre comandos
             }
 
             // Verificar si el modo delay está activo
-            if (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive())
+            if (isDelayMode)
             {
                 // Modo con delay
                 for (int i = startIdx; i < endIdx; i++)
@@ -313,7 +319,6 @@ public class recordPanel : MonoBehaviour
                         "MoveJ(JNT{0},{1})", localIndex, currentSpeed);
 
                     ros2CommandSender.SendCommand(moveCommand);
-                    Debug.Log($"Enviado comando de movimiento: {moveCommand}");
 
                     // Publicar posición de la pinza sincronizada con el movimiento de este punto
                     if (endoWristPositionsList.Count > i)
@@ -333,16 +338,14 @@ public class recordPanel : MonoBehaviour
                         pointDelay = 1f; // Delay por defecto de 1 segundo
                     }
 
-                    Debug.Log($"Posición alcanzada para JNT{localIndex}. Esperando {pointDelay} segundos antes de continuar.");
+                    Debug.Log($"[SEND RECORD] Setpoint JNT{localIndex} alcanzado. Delay configurado: {pointDelay:F1}s.");
                     yield return new WaitForSeconds(pointDelay);
                 }
             }
             else
             {
                 // Modo sin delay
-                // Enviar el comando SplineStart
                 ros2CommandSender.SendCommand("SplineStart()");
-                Debug.Log("Enviado: SplineStart()");
                 yield return new WaitForSeconds(0.05f);
 
                 // Enviar los comandos SplinePTP para cada punto añadido con su velocidad específica
@@ -354,7 +357,6 @@ public class recordPanel : MonoBehaviour
                         System.Globalization.CultureInfo.InvariantCulture,
                         "SplinePTP(JNT{0},{1})", localIndex, currentSpeed);
                     ros2CommandSender.SendCommand(splineCommand);
-                    Debug.Log($"Enviado: {splineCommand}");
 
                     // Publicar posición de la pinza sincronizada con el movimiento de este punto
                     if (endoWristPositionsList.Count > i)
@@ -365,21 +367,22 @@ public class recordPanel : MonoBehaviour
 
                 // Enviar el comando SplineEnd
                 ros2CommandSender.SendCommand("SplineEnd()");
-                Debug.Log("Enviado: SplineEnd()");
             }
 
-            // Pausa breve entre lotes para evitar saturación
+            Debug.Log($"[SEND RECORD] ✅ Lote {batch + 1}/{numBatches} ejecutado exitosamente.");
             yield return new WaitForSeconds(0.1f);
         }
+
+        int totalSent = jointCommands.Count;
 
         // Reactivar suscripción de pinza tras finalizar el envío
         if (endoWristSubscriber != null)
             endoWristSubscriber.StartUpdating();
 
-        // **********************************************************************
         // Limpieza de todos los vectores y el texto tras el envío
-        // **********************************************************************
         LimpiarTodo();
+
+        Debug.Log($"[SEND RECORD] 🎉 Secuencia grabada completada exitosamente ({totalSent} puntos ejecutados).");
     }
 
     // Método para limpiar todo después de enviar
@@ -399,8 +402,6 @@ public class recordPanel : MonoBehaviour
 
         // Limpiar el grabarDisplay
         grabarDisplay.text = "";
-
-        Debug.Log("Se han vaciado todos los vectores y limpiado el grabarDisplay tras el envío.");
     }
 
     // Corrutina para esperar a que el robot alcance la posición objetivo
@@ -409,6 +410,8 @@ public class recordPanel : MonoBehaviour
         bool positionReached = false;
         float timeout = 30f; // Tiempo máximo de espera en segundos
         float elapsedTime = 0f;
+        float lastLogTime = -999f;
+        float maxDifference = 999f;
 
         while (!positionReached && elapsedTime < timeout)
         {
@@ -417,45 +420,50 @@ public class recordPanel : MonoBehaviour
 
             if (currentPositions == null || currentPositions.Length != targetPositions.Length)
             {
-                Debug.LogWarning("No se pudieron obtener las posiciones actuales del robot.");
+                if (elapsedTime - lastLogTime >= 2.0f)
+                {
+                    Debug.LogWarning("[SEND RECORD] Esperando lecturas de telemetría articular...");
+                    lastLogTime = elapsedTime;
+                }
                 yield return new WaitForSeconds(0.1f);
                 elapsedTime += 0.1f;
                 continue;
             }
 
             positionReached = true;
+            maxDifference = 0f;
             for (int i = 0; i < targetPositions.Length; i++)
             {
                 float difference = Mathf.Abs(currentPositions[i] - targetPositions[i]);
+                if (difference > maxDifference)
+                    maxDifference = difference;
+
                 if (difference > tolerance)
                 {
                     positionReached = false;
-                    break;
                 }
             }
 
             if (!positionReached)
             {
-                // Imprimir las posiciones actuales y objetivo
-                Debug.Log($"Esperando posición. Tiempo transcurrido: {elapsedTime}s");
-                Debug.Log($"Posición actual: {string.Join(",", currentPositions)}");
-                Debug.Log($"Posición objetivo: {string.Join(",", targetPositions)}");
-                Debug.Log($"Diferencia: {string.Join(",", GetDifferences(currentPositions, targetPositions))}");
+                if (elapsedTime - lastLogTime >= 2.0f)
+                {
+                    Debug.Log($"[SEND RECORD] ⏳ Esperando setpoint grabado (t={elapsedTime:F1}s / {timeout:F0}s) - Error articular máx: {maxDifference:F2}° (tolerancia: ±{tolerance:F1}°)");
+                    lastLogTime = elapsedTime;
+                }
 
-                // Esperar un breve momento antes de volver a comprobar
                 yield return new WaitForSeconds(0.1f);
                 elapsedTime += 0.1f;
             }
             else
             {
-                // Posición alcanzada
-                Debug.Log("Robot ha alcanzado la posición objetivo.");
+                Debug.Log($"[SEND RECORD] ✅ Setpoint alcanzado en {elapsedTime:F1}s (error máx: {maxDifference:F3}° <= ±{tolerance:F1}°).");
             }
         }
 
         if (elapsedTime >= timeout)
         {
-            Debug.LogWarning("Tiempo de espera excedido. Continuando con el siguiente comando.");
+            Debug.LogWarning($"[SEND RECORD] ⚠️ Tiempo de espera excedido ({timeout:F0}s). Error remanente: {maxDifference:F2}°. Continuando con siguiente comando...");
         }
     }
 

@@ -45,12 +45,22 @@ public class Sendtxt : MonoBehaviour
     void Start()
     {
         // Conectar con el servidor ROSBridge
-        rosSocket = new RosSocket(new RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol("ws://localhost:9090"));
+        var wsProtocol = new RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol("ws://localhost:9090");
+        wsProtocol.OnConnected += (s, e) =>
+        {
+            UnityEngine.Debug.Log("[SEND TXT] ✅ Conectado exitosamente con ROSBridge (ws://localhost:9090).");
+        };
+        wsProtocol.OnClosed += (s, e) =>
+        {
+            UnityEngine.Debug.LogWarning("[SEND TXT] ⚠️ Conexión perdida con ROSBridge.");
+        };
+
+        rosSocket = new RosSocket(wsProtocol);
 
         // Anunciar los tópicos en ROS2
         rosSocket.Advertise<RosString>(filePathTopic);
         rosSocket.Advertise<RosString>(previewPathTopic);
-        UnityEngine.Debug.Log("Conectado y tópicos anunciados: " + filePathTopic + ", " + previewPathTopic);
+        UnityEngine.Debug.Log("[SEND TXT] Tópicos anunciados: " + filePathTopic + ", " + previewPathTopic);
 
         // Asignar la función al botón de cargar archivo
         if (loadTxtButton != null)
@@ -151,7 +161,7 @@ public class Sendtxt : MonoBehaviour
             string validationError;
             if (!SafetyRobot.ValidateTxtFile(selectedFilePath, out validationError))
             {
-                UnityEngine.Debug.LogError("[SafetyRobot] " + validationError);
+                UnityEngine.Debug.LogError("[SEND TXT SAFETY] ❌ " + validationError);
                 if (safetyWarningText != null)
                     safetyWarningText.text = validationError;
                 return;
@@ -164,13 +174,13 @@ public class Sendtxt : MonoBehaviour
 
             RosString message = new RosString { data = selectedFilePath };
             rosSocket.Publish(filePathTopic, message);
-            UnityEngine.Debug.Log("Ruta del archivo publicada en el tópico: " + filePathTopic);
+            UnityEngine.Debug.Log($"[SEND TXT] 🚀 Archivo de trayectoria publicado al robot real en '{filePathTopic}': {selectedFilePath}");
             if (safetyWarningText != null)
                 safetyWarningText.text = "✅ Archivo enviado al robot.";
         }
         else
         {
-            UnityEngine.Debug.Log("No hay archivo seleccionado. Por favor, selecciona un archivo .txt antes de enviar.");
+            UnityEngine.Debug.LogWarning("[SEND TXT] ⚠️ No hay archivo seleccionado. Selecciona un archivo .txt antes de enviar.");
         }
     }
 
@@ -182,22 +192,21 @@ public class Sendtxt : MonoBehaviour
             string validationError;
             if (!SafetyRobot.ValidateTxtFile(selectedFilePath, out validationError))
             {
-                UnityEngine.Debug.LogError("[SafetyRobot] " + validationError);
+                UnityEngine.Debug.LogError("[SEND TXT SAFETY] ❌ " + validationError);
                 if (safetyWarningText != null)
                     safetyWarningText.text = validationError;
                 return;
             }
             RosString message = new RosString { data = selectedFilePath };
             rosSocket.Publish(previewPathTopic, message);
-            UnityEngine.Debug.Log("Ruta del archivo enviada para PREVIEW: " + previewPathTopic);
+            UnityEngine.Debug.Log($"[SEND TXT PREVIEW] 🎬 Archivo enviado para PREVIEW virtual en '{previewPathTopic}': {selectedFilePath}");
             if (safetyWarningText != null)
                 safetyWarningText.text = "✅ Preview enviado.";
         }
         else
         {
-            UnityEngine.Debug.Log("No hay archivo seleccionado para reproducir.");
+            UnityEngine.Debug.LogWarning("[SEND TXT PREVIEW] ⚠️ No hay archivo seleccionado para reproducir preview.");
         }
-
     }
 
     // Cerrar la conexión al destruir el objeto

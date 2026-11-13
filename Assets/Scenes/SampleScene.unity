@@ -225,7 +225,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 90.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -391,7 +391,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 20085484}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -624,7 +624,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -120.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -1760,6 +1760,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &62423828
@@ -2102,7 +2103,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 0.00
 --- !u!222 &82615105
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3001,7 +3002,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 175.29
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -5181,7 +5182,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -90.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -5255,6 +5256,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &246506873
@@ -5568,7 +5570,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 279032901}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -7313,7 +7315,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -499.33
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -11423,7 +11425,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -150.00
 --- !u!222 &583365677
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11542,6 +11544,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &596936522
@@ -12936,6 +12939,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &651876847
@@ -13144,7 +13148,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -90.00
 --- !u!222 &662027345
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13300,7 +13304,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -120.00
 --- !u!222 &664273856
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13608,7 +13612,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 681965310}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -14288,7 +14292,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 763710668}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -14393,7 +14397,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -102.00
 --- !u!222 &767405689
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15226,7 +15230,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 808951790}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -16224,14 +16228,14 @@ RectTransform:
   m_GameObject: {fileID: 932361724}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.7314, y: 1.7314, z: 1.7314}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1543912539}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -110, y: 220}
+  m_AnchoredPosition: {x: 100.9, y: 415}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &932980331
@@ -17119,6 +17123,7 @@ MonoBehaviour:
   textValueWrist: {fileID: 0}
   textValueJawDx: {fileID: 0}
   textValueJawSx: {fileID: 0}
+  endoWristSubscriber: {fileID: 0}
 --- !u!1 &1001921290
 GameObject:
   m_ObjectHideFlags: 0
@@ -17362,7 +17367,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1008762336}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -18583,7 +18588,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 120.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -19440,7 +19445,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -120.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -19647,7 +19652,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1088683228}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -19898,7 +19903,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1116745255}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -20677,6 +20682,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &1157028694
@@ -20723,7 +20729,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1157028694}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -20984,7 +20990,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -120.00
 --- !u!222 &1191177424
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -21773,7 +21779,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 120.00
 --- !u!222 &1254043017
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -22305,6 +22311,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &1281115020
@@ -22785,7 +22792,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 175.29
 --- !u!222 &1302041326
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -23265,7 +23272,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -102.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -23533,7 +23540,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 0.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -24401,7 +24408,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 0.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -25933,6 +25940,7 @@ MonoBehaviour:
   inverseInputTopic: /input_cartesian_position
   directaInputTopic: /input_joint_position
   endoWristCommandTopic: /endowrist_command
+  ikStatusTopic: /ik_status
   stopCommandButton: {fileID: 1484678298}
   duplicateStopCommandButton: {fileID: 681639979}
   modeManualPanel: {fileID: 2098383275}
@@ -25992,6 +26000,14 @@ MonoBehaviour:
   - {fileID: 1575901371}
   - {fileID: 221820830}
   safetyWarningText: {fileID: 932361725}
+  homeConfig: {fileID: 0}
+  defaultHomeCartesian:
+  - -499.33
+  - -102
+  - 175.29
+  - -150
+  - 0
+  - 90
 --- !u!114 &1490393092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26054,6 +26070,14 @@ MonoBehaviour:
   - {fileID: 1575901371}
   - {fileID: 221820830}
   safetyWarningText: {fileID: 932361725}
+  homeConfig: {fileID: 0}
+  defaultHomeJoints:
+  - 0
+  - -120
+  - 120
+  - -120
+  - -90
+  - 0
 --- !u!114 &1490393094
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28268,7 +28292,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: -150.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
@@ -28463,7 +28487,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1604739388}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -30113,7 +30137,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 0.00
 --- !u!222 &1720086696
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -30530,7 +30554,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1738700807}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -30834,7 +30858,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: -499.33
 --- !u!222 &1747663766
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -32182,7 +32206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7416603654438955843, guid: 40784a85377759c55b1e3c23fc4a8cb6, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7416603654438955843, guid: 40784a85377759c55b1e3c23fc4a8cb6, type: 3}
       propertyPath: m_AnchorMin.x
@@ -32302,7 +32326,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7416603655575421304, guid: 40784a85377759c55b1e3c23fc4a8cb6, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -34156,7 +34180,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 0.00
 --- !u!222 &1949981554
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -34393,7 +34417,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1973365385}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -35986,6 +36010,7 @@ MonoBehaviour:
   manualButtonImage: {fileID: 78991410}
   autoButtonImage: {fileID: 578263174}
   cartesianWriter: {fileID: 1490393091}
+  controlArticular: {fileID: 0}
   jointPositionSubscriber: {fileID: 2058056365}
   endoWristPanel: {fileID: 976717862}
 --- !u!1 &2038501975
@@ -36780,7 +36805,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2058056362}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: da09a9c6778312a88801f6b693ea9303, type: 3}
   m_Name: 
@@ -37373,7 +37398,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 
+  m_Text: 90.00
 --- !u!222 &2079192723
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -38538,7 +38563,7 @@ MonoBehaviour:
   m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
   m_CustomCaretColor: 0
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
-  m_Text: 
+  m_Text: 0.00
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
