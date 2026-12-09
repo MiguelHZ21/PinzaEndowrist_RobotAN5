@@ -1,0 +1,33 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Robot DaVinci Xi.\relax }}{16}{figure.caption.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Pinza EndoWrist Xi.\relax }}{17}{figure.caption.2}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Muñeca EndoWrist Xi referencia 471093.\relax }}{17}{figure.caption.3}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Cuatro posturas representativas en vista isométrica. \relax }}{18}{figure.caption.4}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Kit de investigación Da Vinci}}{18}{figure.caption.5}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Plataforma de investigación telerobótica.}}{19}{figure.caption.6}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Arquitectura del sistema experimental.\relax }}{20}{figure.caption.7}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Prueba del control del robot AN5.\relax }}{21}{figure.caption.8}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Vista de la plataforma para control de robot colaborativo.\relax }}{21}{figure.caption.8}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Vista del robot colaborativo AN5 con acople de pinza EndoWrist S.\relax }}{22}{figure.caption.9}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Acople diseñado para adaptar la pinza EndoWrist S al robot colaborativo AN5.\relax }}{22}{figure.caption.9}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Vista del robot UR3 con el acople de la pinza EndoWrist Xi.\relax }}{22}{figure.caption.10}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Modelo CAD de la Base del Modulo - Vista A.\relax }}{29}{figure.caption.12}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Modelo CAD de la Base del Modulo - Vista B.\relax }}{29}{figure.caption.12}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Modelo Impreso de la Base del Modulo.\relax }}{29}{figure.caption.13}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Modelo CAD de la Cubierta Inferior del Modulo - Vista A.\relax }}{30}{figure.caption.14}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Modelo CAD de la Cubierta Inferior del Modulo - Vista B.\relax }}{30}{figure.caption.14}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Modelo Impreso de la Cubierta Inferior del Modulo.\relax }}{30}{figure.caption.15}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Modelo CAD del Soporte de Acople de la EndoWrist Xi - Vista A.\relax }}{31}{figure.caption.16}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Modelo CAD del Soporte de Acople de la EndoWrist Xi - Vista B.\relax }}{31}{figure.caption.16}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Modelo Impreso del Soporte de Acople de la EndoWrist Xi.\relax }}{31}{figure.caption.17}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi - Vista A.\relax }}{32}{figure.caption.18}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi- Vista B.\relax }}{32}{figure.caption.18}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Modelo Impreso del Acople de Transmisión Motor–EndoWrist Xi.\relax }}{32}{figure.caption.19}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Modelo CAD del Soporte Principal de Integración con el AN5 - Vista A.\relax }}{33}{figure.caption.20}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Modelo CAD del Soporte Principal de Integración con el AN5- Vista B.\relax }}{33}{figure.caption.20}%
+\contentsline {figure}{\numberline {27}{\ignorespaces Modelo Impreso del Soporte Principal de Integración con el AN5.\relax }}{34}{figure.caption.21}%
+\contentsline {figure}{\numberline {28}{\ignorespaces Conexión eléctrica y de comunicación entre el PC (ROS 2), la tarjeta maestra y los cuatro servomotores.\relax }}{38}{figure.caption.22}%
+\contentsline {figure}{\numberline {29}{\ignorespaces Jerarquía de control y retroalimentación de posición de la pinza EndoWrist Xi.\relax }}{39}{figure.caption.23}%
+\contentsline {figure}{\numberline {30}{\ignorespaces Aplicación de caracterización cinemática de la pinza EndoWrist Xi con las 21 muestras experimentales y las matrices calculadas $M$ y $M^{-1}$.\relax }}{42}{figure.caption.25}%
+\contentsline {figure}{\numberline {31}{\ignorespaces Arquitectura general de tres capas de la plataforma de control.\relax }}{43}{figure.caption.26}%
+\contentsline {figure}{\numberline {32}{\ignorespaces Flujo general de ejecución de una trayectoria en la plataforma.\relax }}{53}{figure.caption.30}%

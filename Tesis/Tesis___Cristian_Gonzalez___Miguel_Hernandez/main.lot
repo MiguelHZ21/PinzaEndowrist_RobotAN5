@@ -1,0 +1,11 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {table}{\numberline {1}{\ignorespaces Comparación de precisión absoluta entre los sistemas Da Vinci Si y Da Vinci Xi.\relax }}{23}{table.caption.11}%
+\contentsline {table}{\numberline {2}{\ignorespaces Comparación de propuestas para el accionamiento de instrumentos EndoWrist\relax }}{25}{table.2}%
+\contentsline {table}{\numberline {3}{\ignorespaces Comparación de los Servomotores.\relax }}{37}{table.3}%
+\contentsline {table}{\numberline {4}{\ignorespaces Asignación de discos de la pinza EndoWrist Xi, rangos articulares y centro de los servomotores.\relax }}{39}{table.caption.24}%
+\contentsline {table}{\numberline {5}{\ignorespaces Tópicos de comunicación en ROS 2 entre Unity 3D, los nodos de Python y los controladores.\relax }}{45}{table.5}%
+\contentsline {table}{\numberline {6}{\ignorespaces Parámetros Denavit-Hartenberg del robot AN5 (FR5) con la herramienta terminal y límites articulares usados por el software.\relax }}{47}{table.caption.27}%
+\contentsline {table}{\numberline {7}{\ignorespaces Comparación entre la plataforma base (MATLAB) y la plataforma desarrollada.\relax }}{49}{table.7}%
+\contentsline {table}{\numberline {8}{\ignorespaces Columnas de los archivos TXT de trayectoria.\relax }}{50}{table.caption.28}%
+\contentsline {table}{\numberline {9}{\ignorespaces Política de ejecución de trayectorias (aplica igual a archivos articulares y cartesianos).\relax }}{50}{table.caption.29}%
+\contentsline {table}{\numberline {10}{\ignorespaces Comprobación cinemática frente a telemetría real del robot AN5.\relax }}{54}{table.caption.31}%

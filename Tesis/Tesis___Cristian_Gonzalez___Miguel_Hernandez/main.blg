@@ -1,0 +1,53 @@
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: ieeetr.bst
+Database file #1: bibtex.bib
+Warning--entry type for "REFERENCIA20" isn't style-file defined
+--line 252 of file bibtex.bib
+Warning--entry type for "REFERENCIA21" isn't style-file defined
+--line 262 of file bibtex.bib
+Warning--entry type for "REFERENCIA24" isn't style-file defined
+--line 290 of file bibtex.bib
+You've used 29 entries,
+            1876 wiz_defined-function locations,
+            670 strings with 10000 characters,
+and the built_in function-call counts, 7482 in all, are:
+= -- 714
+> -- 344
+< -- 0
++ -- 127
+- -- 98
+* -- 537
+:= -- 1074
+add.period$ -- 37
+call.type$ -- 29
+change.case$ -- 29
+chr.to.int$ -- 0
+cite$ -- 29
+duplicate$ -- 353
+empty$ -- 699
+format.name$ -- 98
+if$ -- 1822
+int.to.chr$ -- 0
+int.to.str$ -- 29
+missing$ -- 20
+newline$ -- 98
+num.names$ -- 28
+pop$ -- 113
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 266
+stack$ -- 0
+substring$ -- 408
+swap$ -- 146
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 0
+while$ -- 66
+width$ -- 31
+write$ -- 286
+(There were 3 warnings)

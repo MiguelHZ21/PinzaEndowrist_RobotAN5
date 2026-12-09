@@ -1,0 +1,71 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{AGRADECIMIENTOS.}{3}{Doc-Start}%
+\contentsline {section}{RESUMEN.}{5}{Doc-Start}%
+\contentsline {section}{ABSTRACT.}{6}{Doc-Start}%
+\contentsline {section}{\numberline {1}INTRODUCCIÓN.}{11}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Contexto y Estado Actual de la Robótica Quirúrgica.}{11}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.1}Estado Actual de la Robótica.}{11}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.2}Cirugía Asistida por Robot.}{11}{subsubsection.1.1.2}%
+\contentsline {subsubsection}{\numberline {1.1.3}Plataformas Comerciales de Cirugía Robótica.}{12}{subsubsection.1.1.3}%
+\contentsline {subsubsection}{\numberline {1.1.4}Plataformas Experimentales para Investigación en Robótica Quirúrgica.}{13}{subsubsection.1.1.4}%
+\contentsline {subsection}{\numberline {1.2}Organización del Documento.}{13}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Planteamiento del problema.}{14}{subsection.1.3}%
+\contentsline {subsubsection}{\numberline {1.3.1}Contexto del Problema.}{14}{subsubsection.1.3.1}%
+\contentsline {subsubsection}{\numberline {1.3.2}Pregunta de investigación.}{14}{subsubsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.4}Objetivos.}{15}{subsection.1.4}%
+\contentsline {subsubsection}{\numberline {1.4.1}Objetivo General.}{15}{subsubsection.1.4.1}%
+\contentsline {subsubsection}{\numberline {1.4.2}Objetivos Específicos.}{15}{subsubsection.1.4.2}%
+\contentsline {section}{\numberline {2}ESTADO DEL ARTE.}{16}{section.2}%
+\contentsline {section}{\numberline {3}METODOLOGÍA.}{26}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Diseño del Módulo de Motorización.}{26}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Criterios Generales de Diseño.}{26}{subsubsection.3.1.1}%
+\contentsline {paragraph}{\numberline {3.1.1.1}Orientación de la Pinza con Respecto al Robot Colaborativo.\\}{26}{paragraph.3.1.1.1}%
+\contentsline {paragraph}{\numberline {3.1.1.2}Características Generales de Diseño.\\}{27}{paragraph.3.1.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.2}Componentes del Módulo de Motorización.}{28}{subsubsection.3.1.2}%
+\contentsline {paragraph}{\numberline {3.1.2.1}Modelo CAD de la Base del Módulo de Motorización.}{28}{paragraph.3.1.2.1}%
+\contentsline {paragraph}{\numberline {3.1.2.2}Modelo CAD de la Cubierta Inferior del módulo de Motorización.}{29}{paragraph.3.1.2.2}%
+\contentsline {paragraph}{\numberline {3.1.2.3}Modelo CAD del Soporte de Acople de la EndoWrist Xi.}{30}{paragraph.3.1.2.3}%
+\contentsline {paragraph}{\numberline {3.1.2.4}Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi.}{31}{paragraph.3.1.2.4}%
+\contentsline {paragraph}{\numberline {3.1.2.5}Modelo CAD del Soporte Principal de Integración con el AN5.}{32}{paragraph.3.1.2.5}%
+\contentsline {subsection}{\numberline {3.2}Motorización de la Pinza EndoWrist Xi.}{34}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Selección de Servomotores y Sistema de Transmisión.}{35}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Integración Electrónica con la Tarjeta Maestra.}{37}{subsubsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.3}Implementación del Sistema de Control de la Pinza.}{38}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Arquitectura del Sistema de Control.}{38}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Control de Posición de los Servomotores.}{39}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Lectura y Retroalimentación de la Posición de los Servomotores.}{40}{subsubsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.4}Ensamblaje y Validación del Módulo de Motorización.}{40}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Ensamblaje del Módulo de Motorización.}{40}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Verificación Mecánica del Sistema de Adaptación.}{41}{subsubsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.3}Pruebas Iniciales de Accionamiento de la Pinza EndoWrist Xi.}{41}{subsubsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.5}Desarrollo de la Plataforma de Control.}{42}{subsection.3.5}%
+\contentsline {subsubsection}{\numberline {3.5.1}Arquitectura de la Plataforma de Control.}{42}{subsubsection.3.5.1}%
+\contentsline {subsubsection}{\numberline {3.5.2}Desarrollo del Entorno Virtual en Unity.}{43}{subsubsection.3.5.2}%
+\contentsline {paragraph}{\numberline {3.5.2.1}Modelado del Robot Colaborativo AN5.}{43}{paragraph.3.5.2.1}%
+\contentsline {paragraph}{\numberline {3.5.2.2}Modelado de la Pinza EndoWrist Xi.}{43}{paragraph.3.5.2.2}%
+\contentsline {paragraph}{\numberline {3.5.2.3}Desarrollo de la Interfaz Gráfica.}{44}{paragraph.3.5.2.3}%
+\contentsline {paragraph}{\numberline {3.5.2.4}Implementación del Sistema de Manipulación.}{44}{paragraph.3.5.2.4}%
+\contentsline {subsubsection}{\numberline {3.5.3}Comunicación entre Unity y ROS.}{45}{subsubsection.3.5.3}%
+\contentsline {subsubsection}{\numberline {3.5.4}Control de la Pinza EndoWrist Xi.}{46}{subsubsection.3.5.4}%
+\contentsline {paragraph}{\numberline {3.5.4.1}Conversión de Movimientos de Unity a Posiciones de los Servomotores.}{46}{paragraph.3.5.4.1}%
+\contentsline {paragraph}{\numberline {3.5.4.2}Calibración Cinemática de la EndoWrist Xi.}{46}{paragraph.3.5.4.2}%
+\contentsline {paragraph}{\numberline {3.5.4.3}Control de los Grados de Libertad de la Pinza.}{46}{paragraph.3.5.4.3}%
+\contentsline {subsubsection}{\numberline {3.5.5}Control del Robot Colaborativo AN5.}{47}{subsubsection.3.5.5}%
+\contentsline {paragraph}{\numberline {3.5.5.1}Control Cinemático del Robot.}{47}{paragraph.3.5.5.1}%
+\contentsline {paragraph}{\numberline {3.5.5.2}Comunicación con el Controlador del AN5.}{48}{paragraph.3.5.5.2}%
+\contentsline {paragraph}{\numberline {3.5.5.3}Diferencias con la Plataforma Base.}{49}{paragraph.3.5.5.3}%
+\contentsline {subsubsection}{\numberline {3.5.6}Ejecución de Trayectorias.}{49}{subsubsection.3.5.6}%
+\contentsline {paragraph}{\numberline {3.5.6.1}Formatos de Archivo.}{49}{paragraph.3.5.6.1}%
+\contentsline {paragraph}{\numberline {3.5.6.2}Política de Ejecución.}{50}{paragraph.3.5.6.2}%
+\contentsline {paragraph}{\numberline {3.5.6.3}Ejecución Articular.}{51}{paragraph.3.5.6.3}%
+\contentsline {paragraph}{\numberline {3.5.6.4}Ejecución Cartesiana.}{51}{paragraph.3.5.6.4}%
+\contentsline {paragraph}{\numberline {3.5.6.5}Estados y Manejo de Fallos.}{52}{paragraph.3.5.6.5}%
+\contentsline {subsubsection}{\numberline {3.5.7}Planificación de Trayectorias.}{52}{subsubsection.3.5.7}%
+\contentsline {paragraph}{\numberline {3.5.7.1}Definición de Puntos de Referencia.}{52}{paragraph.3.5.7.1}%
+\contentsline {paragraph}{\numberline {3.5.7.2}Trayectorias del Simulador de Planificación Quirúrgica.}{52}{paragraph.3.5.7.2}%
+\contentsline {subsubsection}{\numberline {3.5.8}Resumen del Flujo de Software de Integración.}{52}{subsubsection.3.5.8}%
+\contentsline {subsection}{\numberline {3.6}Diseño del Entorno de Validación.}{53}{subsection.3.6}%
+\contentsline {subsubsection}{\numberline {3.6.1}Configuración Física del Entorno.}{53}{subsubsection.3.6.1}%
+\contentsline {subsubsection}{\numberline {3.6.2}Registro de Datos Experimentales.}{53}{subsubsection.3.6.2}%
+\contentsline {paragraph}{\numberline {3.6.2.1}Comprobación de la cinemática directa e inversa con telemetría real.}{53}{paragraph.3.6.2.1}%
+\contentsline {section}{\numberline {4}CONDICIONES DE ENTREGA.}{55}{section.4}%

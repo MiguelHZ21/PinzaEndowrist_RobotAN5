@@ -1,0 +1,263 @@
+%\usepackage{graphicx}
+\section{ESTADO DEL ARTE.}
+
+La integración de instrumentos EndoWrist con robots colaborativos representa una línea activa de investigación en cirugía robótica mínimamente invasiva, que busca ampliar las capacidades de manipulación con respecto a los instrumentos laparoscópicos convencionales\cite{REFERENCIA4}. Los cirujanos pueden realizar suturas con una habilidad y precisión, gracias a este sistema que combina la precisión de la tecnología robótica con la destreza de la pinza EndoWrist. El cirujano y el robot trabajan mejor juntos, lo que mejora las capacidades del equipo médico al integrar esta pinza en un entorno cooperativo. Este sistema en el ámbito de la investigación, busca procedimientos más seguros y eficientes, lo que podría mejorar los resultados clínicos y la experiencia del paciente.
+
+En la Figura \ref{fig:111-label} se muestra el sistema quirúrgico robótico Da Vinci, uno de los más utilizados en cirugía asistida por robot. Este sistema combina el control del cirujano con brazos robóticos de alta precisión, lo que facilita la realización de procedimientos complejos mediante técnicas mínimamente invasivas. 
+Desde una consola, el cirujano controla los instrumentos, que ingresan al cuerpo del paciente a través de pequeñas incisiones. Gracias a la precisión del sistema y a la experiencia del cirujano, es posible ejecutar movimientos finos y estables, reducir el traumatismo en los tejidos y favorecer una recuperación más rápida. En conjunto, esta integración entre robótica y control humano ha marcado un avance importante en la cirugía moderna.
+
+\begin{figure}[H]
+\centering
+    \includegraphics[width=0.6\linewidth]{imagenes/robot_davinci.jpg}
+    \caption{Robot DaVinci Xi.}
+    \label{fig:111-label}
+\end{figure}
+
+En la Figura  \ref{fig:112-label} se muestra la pinza EndoWrist Xi, una herramienta clave del sistema quirúrgico robótico Da Vinci. Esta pinza tiene componentes mecánicos y electrónicos que pueden reproducir con increíble precisión los movimientos y destrezas de las manos humanas. La base de la pinza cuenta con motores que accionan los mecanismos internos, lo que permite controlar la posición y orientación con una precisión milimétrica. La parte distal de la herramienta consiste en dos brazos articulados que pueden pinzar, girar y flexionar como los dedos de una mano. 
+Este aumento de capacidad de movimiento y precisión, posibilita que el cirujano, a través del sistema robótico, ejecute suturas, disecciones y otras tareas delicadas con una exactitud y destreza, superando las limitaciones de la cirugía convencional.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{imagenes/endowrist.png}
+    \caption{Pinza EndoWrist Xi.}
+    \label{fig:112-label}
+\end{figure}
+
+El instrumento EndoWrist Xi tiene una gran versatilidad dado que existen múltiples geometrías de punta dentro de la categoría se encuentran EndoWrist monopolar cautery instruments, EndoWrist bipolar cautery instruments, EndoWrist clip appliers, EndoWrist needle drivers, EndoWrist graspers,
+EndoWrist scissors, Specialty instruments, Ultrasonic energy instrument, Suction irrigation, Vessel Sealer Extend,
+SynchroSeal\cite{REFERENCIA16}. Esta variedad responde a requisitos distintos de cinemática de agarre, superficie de contacto, capacidad de tracción y estabilidad durante la manipulación, permitiendo seleccionar la punta según la tarea quirúrgica específica. En este trabajo de grado se utilizará la referencia 471093 (ProGrasp forceps) como instrumento base. En la Figura \ref{fig:113-label} se puede ver esta referencia. Este modelo se escogió por su configuración orientada a sujeción firme y controlada, adecuada para los ensayos de agarre y validación del mecanismo propuesto.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{imagenes/pinza_xi.png}
+    \caption{Muñeca  EndoWrist Xi referencia 471093.}
+    \label{fig:113-label}
+\end{figure}
+
+Un elemento diferenciador del ecosistema Da Vinci es el uso de instrumentos EndoWrist, cuya punta “muñeca” proporciona 7 grados de libertad, superando el rango típico de instrumentos laparoscópicos estándar\cite{REFERENCIA17}. Esta capacidad se logra mediante un mecanismo interno, comúnmente descrito como accionamiento por cables en la sección distal, lo que permite transmitir movimientos desde actuadores ubicados en la base hacia articulaciones compactas en la punta. Estas características se traducen en mejor orientación de la herramienta, sutura más natural y manipulación precisa de tejido bajo visión endoscópica. En la Figura \ref{fig:114-label} se puede observar cuatro posturas representativas del extremo efector del sistema
+robótico da Vinci, vistas desde una perspectiva isométrica. Cada subfigura (a), (b), (c) y (d) representa
+una configuración específica de los ángulos de cabeceo, balanceo y rotación del efector final. Esta
+ilustración nos permite visualizar distintas orientaciones del instrumento quirúrgico, las cuales fueron evaluadas para medir y modelar las fuerzas de agarre en el estudio presentado.
+\vspace{2cm}
+ \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{imagenes/grip.png}
+    \caption{ Cuatro posturas representativas en vista isométrica. }
+    \label{fig:114-label}
+\end{figure}
+%------- no se que pasa con el codigo pendiente aqui en correciones
+
+A continuación, se describen algunos trabajos relacionados con el tema que vamos a abordar en esta investigación:\\
+
+Desde la perspectiva de investigación, se ha mantenido un interés constante en reutilizar y adaptar instrumentación del sistema da Vinci dentro de plataformas experimentales orientadas a teleoperación, desarrollo de controladores y estudio de la interacción herramienta–tejido. Una línea representativa es el uso de kits o plataformas de investigación basadas en Da Vinci como el research kit, que ofrecen acceso a interfaces de control y a variables cinemáticas del sistema, lo que facilita su integración con entornos como ROS y acelera la validación de nuevas estrategias de control y supervisión\cite{REFERENCIA18}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{imagenes/kit_davinci.png}
+    \caption[Kit de investigación Da Vinci]{Kit de investigación Da Vinci \cite{REFERENCIA19}.}
+    \label{fig:115-label}
+    
+\end{figure}
+
+Los autores parten de que existen muchos frameworks abiertos (como ROS), pero muy pocas plataformas telerobóticas “abiertas de verdad”, es decir, que permitan modificar todos los niveles del control, incluyendo control de bajo nivel. Ellos argumentan que usar un Da Vinci comercial con interfaces “solo lectura” sirve para ciertos estudios (p. ej., evaluación de habilidades), pero no permite proponer nuevos algoritmos de control (autonomía parcial, nuevos esquemas de servo, etc.).
+La solución propuesta es un sistema “open-source mechatronics” que combina:
+\begin{itemize}
+\item Hardware mecánico propietario (los manipuladores del Da Vinci de primera generación),
+\item Electrónica y firmware abiertos (FPGA + amplificadores + bus IEEE-1394a),
+\item Software abierto en Linux, organizado por capas, con puentes hacia ROS.
+\end{itemize}
+
+En la Figura \ref{fig:116-label} se presenta el diagrama general de la arquitectura del Da Vinci Research Kit (dVRK) como plataforma de investigación de enfoque open-source. El esquema muestra la separación por capas del sistema mencionadas anteriormente.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{imagenes/kit_opensource.png}
+    \caption[Plataforma de investigación telerobótica.]{Plataforma de investigación telerobótica: Hardware mecánico proporcionado por el Sistema Quirúrgico Da Vinci.\cite{REFERENCIA18}}
+    \label{fig:116-label}
+\end{figure}
+
+\vspace{3cm}
+Aunque el Da Vinci Research Kit (dVRK) representa una plataforma muy valiosa para investigación al ofrecer acceso a una arquitectura abierta de control y facilitar pruebas de teleoperación, su adopción sigue estando limitada por el costo. Esto se debe a que el kit se apoya en hardware robótico especializado (manipuladores, instrumentación y componentes mecatrónicos de alta precisión) y requiere además infraestructura, mantenimiento y personal con experiencia para su integración y operación. En consecuencia, aun con su enfoque open-source, el dVRK continúa siendo una solución más accesible que un sistema clínico, pero todavía costosa para muchos laboratorios, especialmente en entornos académicos con recursos restringidos.
+
+Por otra parte, existe un trabajo que representa una visión similar al desarrollo planteado para la Universidad del Cauca, en el cual se presenta una plataforma robótica integral y de código abierto orientada a facilitar la investigación en cirugía laparoscópica autónoma \cite{REFERENCIA22}. La propuesta busca superar las limitaciones de los sistemas comerciales cerrados, como el Da Vinci Research Kit, que restringen el acceso a ciertos niveles de hardware y software. En contraste, la plataforma planteada ofrece mayor flexibilidad para el desarrollo e integración de nuevos algoritmos de control, percepción y autonomía en cirugía robótica.
+
+El sistema utilizo dos manipuladores industriales UR5e, uno destinado al instrumento quirúrgico y otro al endoscopio. La teleoperación se realiza mediante un dispositivo háptico Force Dimension Lambda.7 y un visor de realidad virtual Meta Quest, mientras que la percepción tridimensional se obtiene con un endoscopio estereoscópico TIPCAM1 S 3D. En las Figuras \ref{fig:sistema} (a) y \ref{fig:sistema} (b) se presenta la arquitectura general del sistema y la geometría de Centro Remoto de Movimiento (RCM).
+
+\begin{figure}[H]
+\centering
+    \begin{subfigure}{0.25\linewidth}
+    \centering
+        \includegraphics[width=0.8\linewidth]{imagenes/realv.png}
+        \caption{Vista del sistema propuesto}
+    \end{subfigure}
+    \hspace{0.01\linewidth}
+    \begin{subfigure}{0.25\linewidth}
+    \centering
+        \includegraphics[width=0.8\linewidth]{imagenes/rcm.png}
+        \caption{Geometría RCM: control de velocidad de la punta esférico (cabeceo, guiñada, balanceo, traslación) y cartesiano, con todos los vectores en el sistema de referencia base del robot.}
+    \end{subfigure}
+\caption{Arquitectura del sistema experimental.}
+\label{fig:sistema}
+\end{figure}
+\vspace{3cm}
+El sistema incorpora un controlador cinemático de Centro Remoto de Movimiento (RCM) independiente del hardware, basado en una solución analítica en forma cerrada que permite imponer la restricción del trocar y generar trayectorias suaves en el espacio cartesiano.
+
+A nivel de software, la plataforma se basa en Robot Operating System (ROS) con una arquitectura desacoplada mediante ZeroMQ, una biblioteca de mensajería asíncrona de alto rendimiento que permite la comunicación eficiente entre procesos distribuidos mediante el intercambio de mensajes sin necesidad de un servidor central. Esto facilita separar el control en tiempo real de la inferencia de modelos de inteligencia artificial y la implementación de tareas autónomas.
+
+El sistema fue validado en tareas de manipulación intestinal en escenarios de tejido fantasma, ex vivo e in vivo porcino, obteniendo una precisión submilimétrica donde el error del Centro Remoto de Movimiento (RCM) fue inferior a 0.08 mm. Este resultado indica que el sistema mantiene con alta exactitud el punto de pivote alrededor del cual se realizan los movimientos, condición fundamental en procedimientos laparoscópicos. Asimismo, se alcanzaron tasas de éxito cercanas al 85\% en políticas de autonomía supervisada, lo que evidencia el potencial del sistema para aplicaciones semi-autónomas en robótica quirúrgica.
+
+En trabajos de investigación realizados en la Universidad del Cauca, se creó una plataforma de simulación y manipulación para el robot colaborativo AN5, basada en Robot Operating System (ROS) y un entorno gráfico desarrollado en Unity. Esta plataforma permitió la planificación y ejecución de trayectorias tanto sobre un modelo virtual como sobre el robot físico, manteniendo la sincronización entre ambos mediante una arquitectura de comunicación basada en publicación y suscripción de mensajes. Gracias a esta arquitectura, fue posible visualizar, programar y controlar el robot desde un entorno unificado, constituyéndose como una base para el desarrollo de aplicaciones experimentales en robótica colaborativa y robótica quirúrgica.\cite{REFERENCIA24}
+
+En las Figuras \ref{fig:120-label} y \ref{fig:121-label} se presenta la plataforma de simulación y manipulación desarrollada, la cual permite la planificación y ejecución de trayectorias tanto en el entorno virtual como sobre el robot colaborativo AN5.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.35\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/robot5.png}
+        \caption{Prueba del control del robot AN5.}
+        \label{fig:120-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.55\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/robot6.png}
+        \caption{Vista de la plataforma para control de robot colaborativo.}
+        \label{fig:121-label}
+    \end{minipage}
+\end{figure}
+
+Tomando como base esta plataforma, posteriormente se desarrolló una investigación orientada a la implementación de una plataforma experimental para la ejecución de trayectorias de sutura robótica mediante la adaptación de una pinza EndoWrist S al robot colaborativo AN5. Para ello se diseñó un sistema de acople mecánico y motorización externa de la herramienta, el cual fue integrado con la plataforma previamente desarrollada para coordinar los movimientos entre el robot y la pinza. Asimismo, se implementó un protocolo para la ejecución y registro de ensayos experimentales, validando el funcionamiento del sistema en un entorno de laboratorio(sin alcance clínico) mediante la evaluación de parámetros como la precisión, la estabilidad y la sincronización entre el robot y la herramienta.\cite{REFERENCIA21}
+
+
+En la Figura \ref{fig:117-label} y \ref{fig:118-label} se puede ver la pinza EndoWrist acoplada al robot colaborativo AN5, esta pinza es de una versión EndoWrist S 420190.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/pinza_acople.png}
+        \caption{Vista del robot colaborativo AN5 con acople de pinza EndoWrist S.}
+        \label{fig:117-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/acople.png}
+        \caption{Acople diseñado para adaptar la pinza EndoWrist S al robot colaborativo AN5.}
+        \label{fig:118-label}
+    \end{minipage}
+\end{figure}
+
+En otro trabajo presentado en la Universidad de Malaga, se desarrolló un sistema de acoplamiento y control para que un instrumento EndoWrist (Intuitive Surgical Sunnyvale) se pueda acoplar y manejar junto con el brazo robótico UR3  (Universal Robots). El proyecto pretendía incorporar este nuevo sistema para que el equipo de investigación de Robótica Médica realizara investigaciones. En la Figura \ref{fig:119-label} se puede ver este sistema.\cite{REFERENCIA20}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/robot_malaga.png}
+    \caption{Vista del robot UR3 con el acople de la pinza EndoWrist Xi.}
+    \label{fig:119-label}
+\end{figure}
+
+
+
+Los trabajos realizados en ambas universidades comparten una filosofía de arquitectura similar para la integración de instrumentos quirúrgicos EndoWrist con un sistema robótico externo. En ambos casos se propone la motorización de los discos proximales del instrumento y su control mediante actuadores externos para permitir la ejecución de tareas experimentales de manipulación y sutura. Sin embargo, a pesar de las diferencias en la generación del instrumento utilizado, dado que uno emplea una versión EndoWrist S, mientras que el otro trabaja con una versión EndoWrist Xi, tecnológicamente más avanzada, ambos sistemas presentan una limitación común relacionada con la ausencia de retroalimentación en el control del acople.
+
+
+
+\vspace{0.3cm}
+\textbf{Comparación pinza EndoWrist Si y EndoWrist Xi}
+\vspace{0.3cm}
+
+Un estudio realizado en la Universidad de Vanderbilt analiza la precisión absoluta de los sistemas robóticos quirúrgicos \textit{Da Vinci Xi} y \textit{Da Vinci Si}.\cite{REFERENCIA23} El trabajo destaca que, aunque los sistemas teleoperados actuales requieren principalmente precisión en movimientos diferenciales para el cirujano, las aplicaciones emergentes como la automatización de tareas quirúrgicas y la cirugía guiada por imagen demandan una alta precisión absoluta en la localización del instrumento.
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+ & \begin{tabular}{c}Si Active\\Nominal\end{tabular} 
+ & \begin{tabular}{c}Si Active\\Calibrated\end{tabular} 
+ & \begin{tabular}{c}Si Full\\Nominal\end{tabular} 
+ & \begin{tabular}{c}Si Full\\Calibrated\end{tabular} 
+ & \begin{tabular}{c}Xi Active\\Nominal\end{tabular} 
+ & \begin{tabular}{c}Xi Active\\Calibrated\end{tabular} 
+ & \begin{tabular}{c}Xi Full\\Nominal\end{tabular} 
+ & \begin{tabular}{c}Xi Full\\Calibrated\end{tabular} \\ 
+\hline
+$\mu$ (mm) & 1.64 & 0.78 & 140.86 & 4.94 & 1.86 & 1.05 & 2.09 & 0.97 \\ 
+\hline
+$\sigma$ (mm) & 0.27 & 0.19 & 23.10 & 1.47 & 0.28 & 0.15 & 0.31 & 0.14 \\ 
+\hline
+\end{tabular}
+}
+\caption{Comparación de precisión absoluta entre los sistemas Da Vinci Si y Da Vinci Xi.}
+\label{tab:davinci_accuracy}
+\end{table}
+
+A continuación, se presentan los principales hallazgos del estudio:
+
+\begin{enumerate}
+
+\item \textbf{Comparación de precisión entre los sistemas Xi y Si}
+
+\begin{itemize}
+
+\item \textbf{Da Vinci Si:} El sistema mantiene una buena precisión únicamente cuando las articulaciones de configuración (\textit{setup joints}) permanecen fijas. Sin embargo, al incluirlas dentro del modelo cinemático completo del manipulador, la precisión se reduce notablemente, alcanzando un error nominal aproximado de \textbf{140.86 mm}.
+
+\item \textbf{Da Vinci Xi:} Este sistema presenta una mejora significativa en la precisión de su configuración base. El error nominal de la cadena cinemática completa fue de \textbf{2.09 mm}, lo que evidencia un avance en la integración precisa de articulaciones activas y pasivas dentro del modelo cinemático.
+
+\item \textbf{Calibración:} Tras aplicar un proceso de calibración, el sistema \textit{Da Vinci Xi} alcanzó un error inferior a \textbf{0.97 mm}, logrando así una precisión submilimétrica.
+
+\end{itemize}
+
+\vspace{0.3cm}
+
+\item \textbf{Reducción de la necesidad de sistemas de seguimiento externo}
+
+En el sistema \textit{Da Vinci Si}, la limitada precisión de las articulaciones de configuración hacía necesario el uso de sistemas de seguimiento óptico externos para estimar con mayor exactitud la posición del brazo robótico, estrategia conocida como \textit{seguimiento híbrido}.
+
+El estudio concluye que la precisión alcanzada por el sistema \textit{Da Vinci Xi} permite prescindir de estos sistemas externos, simplificando el flujo de trabajo quirúrgico y reduciendo la complejidad y el costo de la infraestructura requerida.
+
+\end{enumerate}
+En este contexto, los avances en precisión cinemática y calibración observados en sistemas como el \textit{Da Vinci Xi} evidencian la importancia de contar con mediciones confiables del estado del instrumento para garantizar un control preciso del sistema robótico. Aunque estos sistemas comerciales alcanzan precisiones sub milimétricas y reducen la necesidad de sistemas de seguimiento externos, en plataformas experimentales o de investigación aún existe la necesidad de implementar mecanismos que permitan conocer con exactitud la posición y estado del instrumento.
+
+\vspace{0.3cm}
+Con el propósito de identificar con claridad el vacío que el presente proyecto busca llenar, se presenta a continuación una síntesis estructurada de los trabajos más directamente relacionados, comparando sus características técnicas fundamentales frente a la propuesta que aquí se plantea.
+La tabla 2 resume las características técnicas de ambos trabajos frente al sistema desarrollado en este trabajo, permitiendo visualizar de manera estructurada las similitudes, diferencias y la contribución diferencial que se busca aportar.
+
+
+\begin{longtable}{|p{3.3cm}|p{3.9cm}|p{3.9cm}|p{3.9cm}|}
+\hline
+\textbf{Característica} & \textbf{Hoyos \& Villota \cite{REFERENCIA20} U. del Cauca} & \textbf{Torralba \cite{REFERENCIA21} U. de Málaga} & \textbf{Proyecto propuesto} \\ 
+\hline
+\endfirsthead
+
+\hline
+\textbf{Característica} & \textbf{Hoyos \& Villota \cite{REFERENCIA20} U. del Cauca} & \textbf{Torralba \cite{REFERENCIA21} U. de Málaga} & \textbf{Proyecto propuesto} \\ 
+\hline
+\endhead
+
+Instrumento & EndoWrist S (ref. 420190) & EndoWrist Xi (Monopolar Curved Scissors, 8 mm) & EndoWrist Xi (ref. 471093, ProGrasp forceps) \\ \hline
+
+Robot & AN5 (colaborativo) & UR3 (Universal Robots) & AN5 (colaborativo) \\ \hline
+
+GDL accionados & Roll, Pitch, Yaw, apertura/cierre (4 GDL) & Roll, Pitch, Yaw, apertura/cierre (4 GDL) & Roll, Pitch, Yaw, apertura/cierre (4 GDL) \\ \hline
+
+Tipo de actuadores & Cuatro servomotores MG996R controlados en lazo abierto mediante una tarjeta Pololu Mini Maestro que genera señales PWM & Cuatro motores DC Micro Metal 50:1. Son accionados mediante una placa DFRobot Quad DC Motor Driver Shield acoplada al Arduino & Cuatro servomotores de bus serie con encoder de 12 bits (4096 pasos), comandados desde ROS 2 por una tarjeta maestra ESP32 sobre un bus TTL en cascada \\ \hline
+
+Arquitectura de control & Basada en ROS 2 Humble. Utiliza un esquema de coordinación posicional determinista (lazo abierto) & Arduino + ROS + MATLAB (lazo abierto) & Lazo cerrado con retroalimentación de posición \\ \hline
+
+Retroalimentación & Ausente & Ausente & Sensores de posición (lazo cerrado) \\ \hline
+
+Interfaz de usuario & Plataforma integrada que combina una GUI en MATLAB para planificación de trayectorias con una interfaz en Unity que permite cargar y ejecutar scripts de forma visual & Panel de control gráfico en MATLAB diseñado para la teleoperación manual & Entorno virtual en Unity 3D (paneles articular, cartesiano, grabación, TXT y pinza) conectado a ROS 2, con supervisión de alarmas y estado de cada trayectoria \\ \hline
+
+Validación experimental & Trayectorias de sutura en laboratorio & Verificación funcional de movimientos & Pruebas de precisión, estabilidad y fuerza de agarre \\ \hline
+
+Alcance clínico & No (laboratorio) & No (laboratorio) & No (laboratorio) \\ \hline
+
+Limitación principal & Sin retroalimentación de posición & Sin retroalimentación; material PLA inadecuado en transmisión; par insuficiente & Por determinar experimentalmente \\ \hline
+
+\caption{Comparación de propuestas para el accionamiento de instrumentos EndoWrist}
+\end{longtable}
+
+
+Por esta razón, se plantea la necesidad de desarrollar un acople instrumentado para la retroalimentación, capaz de medir de forma precisa el estado del instrumento (pinza EndoWrist) y cerrar el lazo de control. La incorporación de sensores de posición a los actuadores de la pinza, permitiría mejorar la precisión de los movimientos, compensar errores mecánicos y habilitar estrategias de control más avanzadas. De esta manera, sería posible contar con una plataforma basada en un instrumento EndoWrist Xi que permita realizar movimientos más controlados y estables, contribuyendo al desarrollo de plataformas experimentales más robustas para la investigación en manipulación y sutura robótica.

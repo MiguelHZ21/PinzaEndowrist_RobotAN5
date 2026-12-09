@@ -1,0 +1,986 @@
+\section{METODOLOGÍA.}
+\subsection{Diseño del Módulo de Motorización.}
+\subsubsection{Criterios Generales de Diseño.}
+Antes del diseño de cada uno de los componentes mecánicos que conforman el sistema de adaptación de la pinza EndoWrist Xi al robot colaborativo AN5, se establecieron una serie de criterios de diseño orientados a garantizar la funcionalidad, estabilidad mecánica y facilidad de integración del conjunto. Estos criterios permitieron definir la arquitectura general del sistema y sirvieron como base para el desarrollo de cada una de las piezas presentadas en las siguientes secciones.
+
+\paragraph{Orientación de la Pinza con Respecto al Robot Colaborativo.\\}
+Uno de los principales criterios considerados durante el diseño del sistema de adaptación fue la orientación de la pinza EndoWrist Xi con respecto al efector final del robot colaborativo AN5, debido a su influencia en la facilidad de control de los movimientos de la herramienta durante las pruebas experimentales. A partir de este criterio, se decidió instalar la herramienta de forma paralela y concentrica al eje de la última articulación del manipulador, de manera que su eje longitudinal quedara orientado hacia la superficie de trabajo. Esta configuración permitió establecer una correspondencia más directa entre los movimientos cartesianos del AN5 y los desplazamientos de la herramienta dentro del espacio de trabajo.
+
+\begin{itemize}
+
+\item \textbf{Facilidad de control de los movimientos de la herramienta.}
+
+La orientación paralela permite controlar de manera más directa los desplazamientos de la EndoWrist Xi en las diferentes direcciones del plano de trabajo. Ya que movimientos de la herramienta como: norte a sur o de oeste a este pueden realizarse principalmente mediante desplazamientos lineales del robot, sin requerir cambios significativos en la orientación del manipulador. Esto facilita la programación y el control de las trayectorias, especialmente durante la ejecución de movimientos repetitivos.
+
+\item \textbf{Reducción de Movimientos Rotacionales Innecesarios.}
+
+Una orientación perpendicular de la pinza respecto al robot implicaría que determinados desplazamientos de la herramienta sobre la superficie de trabajo requirieran modificaciones en la orientación del manipulador. Esto introduciría movimientos rotacionales adicionales para alcanzar determinadas direcciones de desplazamiento. En cambio, la configuración paralela permite realizar estos movimientos principalmente mediante traslaciones, reduciendo la necesidad de emplear movimientos de rotación para orientar la herramienta durante su desplazamiento.
+
+\item \textbf{Correspondencia entre el Movimiento del Robot y el Movimiento de la Pinza.}
+
+La disposición seleccionada facilita la interpretación de los movimientos del robot respecto a la herramienta. Los desplazamientos realizados por el AN5 en determinadas direcciones se traducen de manera más intuitiva en desplazamientos de la EndoWrist Xi, lo que simplifica la definición de trayectorias y permite establecer una relación más directa entre el espacio cartesiano del robot y el movimiento requerido en la herramienta.
+
+\item \textbf{Facilidad para la Alineación del acople de la Pinza con el Último Eje del Robot.}
+
+La configuración paralela facilita la alineación de la pinza EndoWrist Xi con respecto a la última articulación del robot colaborativo AN5. En esta disposición, el eje longitudinal de la pinza se mantiene paralelo al eje de la última articulación, mientras que, espacialmente, el centro de esta articulación se hace coincidir con el centro geométrico de la pinza. Esta configuración permite establecer una relación geométrica más directa entre el eje de movimiento del robot y la herramienta, facilitando su posicionamiento en el montaje asi reduciendo posibles desplazamientos o desalineaciones durante la ejecución de los movimientos.
+
+
+\end{itemize}
+
+\paragraph{Características Generales de Diseño.\\}
+Con el fin de garantizar la funcionalidad, facilidad de integración y mantenimiento del sistema de adaptación, todas las piezas mecánicas fueron diseñadas siguiendo una serie de características comunes. Estas permitieron desarrollar un sistema robusto, modular y compatible tanto con la pinza EndoWrist Xi como con el robot colaborativo AN5.
+\begin{itemize}
+    \item \textbf{Diseño Modular y Desmontable.}
+    
+    Las piezas del sistema fueron diseñadas bajo una arquitectura modular, permitiendo que cada componente pudiera ensamblarse y desmontarse de forma independiente mediante uniones mecánicas. Para ello, el diseño se dividió en diferentes módulos funcionales, incluyendo el alojamiento de los servomotores, los mecanismos de transmisión, el sistema de acople con la pinza y la estructura de integración con el robot colaborativo. Esta organización facilita la fabricación, el ensamblaje y la validación individual de cada subsistema antes de realizar la integración completa. Además, permite efectuar labores de mantenimiento, reemplazo de componentes o futuras modificaciones sin afectar el resto del sistema, posibilitando incluso el retiro de la pinza EndoWrist Xi sin necesidad de desensamblar completamente el módulo de motorización.
+
+    \item \textbf{Conservación de la Geometría Original de la EndoWrist Xi.}
+    
+    Debido al alto costo y la complejidad mecánica de la pinza EndoWrist Xi, durante el diseño del sistema se estableció como criterio fundamental evitar cualquier modificación permanente sobre la herramienta. Por esta razón, todas las piezas fueron desarrolladas para aprovechar las interfaces mecánicas originales tanto de la pinza como de los servomotores, permitiendo la unión entre los componentes mediante acoples geométricos sin alterar su estructura de fábrica. Este enfoque preserva las características originales de la EndoWrist Xi, facilita su desmontaje y reutilización en futuras investigaciones, tambien reduce el riesgo de posibles daños asociados a procesos de mecanizado o modificaciones irreversibles.
+
+\item \textbf{Integración con el Robot colaborativo AN5.}
+
+    Las piezas fueron diseñadas para integrarse con el robot colaborativo AN5 mediante una interfaz mecánica compatible con la geometría de su efector final, permitiendo instalar y retirar el sistema de adaptación sin realizar modificaciones sobre la estructura original del manipulador. Asimismo, el diseño del conjunto permite desmontar la pinza EndoWrist Xi de manera independiente, sin la necesidad de desensamblar por comleto el sistema de adaptación. Esta característica ayuda a simplificar las labores de mantenimiento, inspección o sustitución de la herramienta.
+
+     \item \textbf{Alineación de los Mecanismos de Transmisión.}
+
+    El diseño de las piezas buscó garantizar la correcta alineación entre los ejes de salida de los servomotores y los rotores de accionamiento de la pinza EndoWrist Xi. Esta característica minimiza esfuerzos mecánicos indeseados, reduce el desgaste de los componentes de transmisión y asegura una transferencia eficiente del movimiento, contribuyendo a mejorar la precisión y estabilidad del sistema durante su operación.
+
+    \item \textbf{Fabricación Mediante Impresión 3D.}
+
+    Todas las piezas del sistema de adaptación fueron diseñadas para ser fabricadas mediante impresión 3D, debido a la flexibilidad que ofrece esta tecnología para el desarrollo de prototipos funcionales con geometrías complejas y tiempos de fabricación reducidos. Esta técnica permitió realizar múltiples iteraciones de diseño durante el desarrollo del proyecto, facilitando la validación y el ajuste dimensional de cada componente hasta obtener un correcto acople entre el módulo de motorización, la pinza EndoWrist Xi y el robot colaborativo AN5.
+
+Además, la fabricación aditiva permitió integrar en una misma pieza diferentes elementos funcionales, como alojamientos para componentes, puntos de fijación, canales para el cableado y superficies de acople, reduciendo el número de componentes necesarios para el ensamblaje del sistema. Asimismo, esta tecnología disminuyó los costos de fabricación y permitió reemplazar o modificar cualquier pieza de forma rápida en caso de ser necesario durante el proceso de diseño y validación.
+
+\end{itemize}
+\subsubsection{Componentes del Módulo de Motorización.}
+Una vez establecidos los criterios generales de diseño del sistema de adaptación y las características comunes de los componentes mecánicos, se procede a describir cada una de las piezas desarrolladas mediante modelado CAD, indicando su función, características geométricas y aporte al funcionamiento del sistema.
+\paragraph{Modelo CAD de la Base del Módulo de Motorización.}
+La base del módulo de motorización corresponde a la estructura principal del sistema de adaptación, encargada de alojar los cuatro servomotores XL330-M288-T responsables del accionamiento de la pinza EndoWrist Xi. En las Figuras \ref{fig:139-label} y \ref{fig:122-label} se presenta el modelo CAD de la pieza, cuyo propósito principal es alojar y proteger los actuadores mediante una carcasa, proporcionando además la rigidez estructural necesaria para mantener su posición y garantizar la estabilidad del sistema durante su funcionamiento.
+
+La pieza incorpora los orificios de fijación correspondientes a cada servomotor, permitiendo su montaje mediante tornillos pasantes y tuercas, lo que garantiza una unión firme y evita desplazamientos durante la transmisión del movimiento. Asimismo, dispone de cuatro aberturas alineadas con los ejes de salida de los motores, las cuales permiten el paso de los mecanismos de acoplamiento encargados de transmitir el movimiento hacia los rodamientos de accionamiento de la pinza EndoWrist Xi.
+
+Adicionalmente, la base integra cuatro puntos de fijación ubicados en sus esquinas, destinados a su unión con las demás piezas impresas en 3D que conforman el sistema de adaptación. Las paredes laterales de la estructura conforman la carcasa del módulo de motorización y sirven como superficie de apoyo para una cubierta superior desmontable, permitiendo proteger los actuadores y facilitar el acceso a los componentes internos durante labores de mantenimiento o ajustes del sistema.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/base_motor.png}
+        \caption{Modelo CAD de la Base del Modulo - Vista A.}
+        \label{fig:139-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/base_motor.png}
+        \caption{Modelo CAD de la Base del Modulo - Vista B.}
+        \label{fig:122-label}
+    \end{minipage}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/base_motor.png}
+    \caption{Modelo Impreso de la Base del Modulo.}
+    \label{fig:138-label}
+\end{figure}
+
+\paragraph{Modelo CAD de la Cubierta Inferior del módulo de Motorización.}
+La cubierta inferior del módulo de motorización fue diseñada para cerrar el alojamiento de los servomotores y proteger los componentes internos del sistema de adaptación. En las Figuras  \ref{fig:123-label} y \ref{fig:124-label} se presenta el modelo CAD de la pieza, cuya geometría complementa la base del módulo de motorización, conformando una carcasa que protege los actuadores y organiza el cableado del sistema
+
+La pieza incorpora dos grupos de cuatro orificios de fijación, cada uno con una función específica dentro del ensamblaje. Los cuatro orificios ubicados en la zona central de la cubierta coinciden con los correspondientes a la base del módulo de motorización. Estos permiten unir mediante tornillos la base de los servomotores, la cubierta inferior y el elemento de acople de la EndoWrist Xi, conformando un conjunto rígido y desmontable.
+
+Por otra parte, los cuatro orificios adicionales ubicados en las pestañas laterales de la cubierta permiten fijar el módulo de motorización al elemento superior de montaje conectado al efector final del AN5. Mediante estos puntos de fijación, la cubierta inferior queda integrada al elemento de montaje del robot, contribuyendo a la rigidez y estabilidad del conjunto durante el funcionamiento de los servomotores y las pruebas experimentales. 
+
+Adicionalmente, la cubierta dispone de una abertura rectangular destinada a la salida del cableado de los servomotores, permitiendo una distribución ordenada de las conexiones eléctricas y evitando interferencias con los mecanismos internos del sistema.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/tapa_base.png}
+        \caption{Modelo CAD de la Cubierta Inferior del Modulo - Vista A.}
+        \label{fig:123-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/tapa_base.png}
+        \caption{Modelo CAD de la Cubierta Inferior del Modulo - Vista B.}
+        \label{fig:124-label}
+    \end{minipage}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/tapa_base.png}
+    \caption{Modelo Impreso de la Cubierta Inferior del Modulo.}
+    \label{fig:137-label}
+\end{figure}
+\paragraph{Modelo CAD del Soporte de Acople de la EndoWrist Xi.}
+El soporte de acople de la EndoWrist Xi fue diseñado como la interfaz mecánica entre el módulo de motorización y la pinza laparoscópica, permitiendo posicionar ambos elementos de forma precisa para garantizar la correcta alineación del sistema de transmisión. En las Figuras  \ref{fig:125-label} y \ref{fig:126-label} se presenta el modelo CAD de la pieza, cuya geometría fue desarrollada para mantener la posición relativa entre la base del módulo de motorización y la EndoWrist Xi, facilitando posteriormente su integración con el resto de la estructura de soporte.
+
+La pieza incorpora cuatro orificios de fijación ubicados en las mismas posiciones que los de la base del módulo de motorización, permitiendo ensamblar ambas piezas mediante tornillos y conformar una estructura alineada. Asimismo, dispone de dos pestañas de acople diseñadas para interactuar con el mecanismo de fijación propio de la pinza EndoWrist Xi, permitiendo su montaje y asegurando su posicionamiento sin modificar la geometría original del instrumento.
+
+La zona central de la pieza permanece abierta con el fin de proporcionar el espacio necesario para el paso de los mecanismos de transmisión que conectan los servomotores con los rotores de accionamiento de la pinza. Esta configuración permite alojar los acoples de diferentes dimensiones utilizados en la transmisión del movimiento, evitando interferencias mecánicas y facilitando el ensamblaje del sistema.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/superior_base.png}
+        \caption{Modelo CAD del Soporte de Acople de la EndoWrist Xi - Vista A.}
+        \label{fig:125-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/superior_base.png}
+        \caption{Modelo CAD del Soporte de Acople de la EndoWrist Xi - Vista B.}
+        \label{fig:126-label}
+    \end{minipage}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/superior_base.png}
+    \caption{Modelo Impreso del Soporte de Acople de la EndoWrist Xi.}
+    \label{fig:136-label}
+\end{figure}
+
+\paragraph{Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi.}
+El acople de transmisión motor–EndoWrist Xi fue diseñado para transmitir el movimiento de rotación generado por los servomotores hacia los rotores de accionamiento de la pinza laparoscópica. En las Figuras  \ref{fig:127-label} y \ref{fig:128-label} se presenta el modelo CAD de la pieza, la cual constituye el elemento de unión mecánica entre cada actuador y la herramienta, permitiendo transferir el par de giro sin modificar la interfaz original de ninguno de los dos componentes.
+
+En uno de sus extremos, el acople incorpora cuatro pines cilíndricos que se acoplan directamente con los orificios presentes en el disco de salida del servomotor XL330-M288-T, garantizando la transmisión del movimiento de forma precisa y manteniendo la alineación entre ambos elementos. En el extremo opuesto, la pieza dispone de dos salientes prismáticos que reproducen la geometría de acoplamiento del rotor de la pinza EndoWrist Xi, permitiendo transmitir el movimiento hacia los mecanismos internos de la herramienta mediante un acople directo.
+
+Debido a la disposición espacial de los actuadores dentro del módulo de motorización, se diseñaron dos variantes de esta pieza. Tres de los acoples presentan la misma longitud, correspondiente a los motores ubicados al mismo nivel dentro de la estructura, mientras que el cuarto posee una longitud mayor para compensar la posición elevada del actuador restante, garantizando que los cuatro mecanismos de transmisión mantengan una correcta alineación con los rotores de la pinza.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/rueda1.png}
+        \caption{Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi - Vista A.}
+        \label{fig:127-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/rueda2.png}
+        \caption{Modelo CAD del Acople de Transmisión Motor–EndoWrist Xi- Vista B.}
+        \label{fig:128-label}
+    \end{minipage}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/rueda1.png}
+    \caption{Modelo Impreso del Acople de Transmisión Motor–EndoWrist Xi.}
+    \label{fig:135-label}
+\end{figure}
+
+\paragraph{Modelo CAD del Soporte Principal de Integración con el AN5.}
+El soporte de integración con el robot AN5 constituye uno de los elementos estructurales encargados de conectar el sistema de adaptación de la pinza EndoWrist Xi con el efector final del robot colaborativo. En las Figuras \ref{fig:129-label} y \ref{fig:130-label} se presenta el modelo CAD de la pieza, diseñada para proporcionar una unión rígida entre el módulo de motorización, la herramienta y el efector final del manipulador.
+
+La pieza incorpora cuatro orificios de fijación ubicados en las prolongaciones laterales de su perímetro, los cuales permiten realizar la unión mediante tornillos con la cubierta inferior del módulo de motorización. De esta manera, ambas piezas conforman el sistema de cierre y sujeción del conjunto, permitiendo mantener el módulo de motorización y la EndoWrist Xi en una posición estable durante la operación.
+
+En la zona central de la pieza se incorpora una geometría rectangular sobresaliente, cuya función principal es actuar como elemento de posicionamiento y restricción mecánica de la EndoWrist Xi. Esta geometría se introduce en la zona correspondiente de la herramienta, limitando desplazamientos relativos y evitando que la pinza se desplace o gire respecto al soporte durante el funcionamiento. De esta manera, además de la fijación proporcionada mediante los tornillos, se establece una referencia geométrica que contribuye al correcto posicionamiento de la herramienta dentro del sistema de adaptación.
+
+Por otra parte, en la cara posterior del soporte integra una interfaz circular diseñada para reproducir la geometría de montaje del efector final del robot colaborativo AN5,  incorporando los cuatro orificios de fijación requeridos para su montaje. Esta configuración permite realizar el montaje del sistema de adaptación directamente sobre el efector final del manipulador mediante tornillos, sin requerir modificaciones permanentes en la estructura original del robot.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/sostenedor.png}
+        \caption{Modelo CAD del Soporte Principal de Integración con el AN5 - Vista A.}
+        \label{fig:129-label}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{imagenes/sostenedor.png}
+        \caption{Modelo CAD del Soporte Principal de Integración con el  AN5- Vista B.}
+        \label{fig:130-label}
+    \end{minipage}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{imagenes/sostenedor.png}
+    \caption{Modelo Impreso del Soporte Principal de Integración con el AN5.}
+    \label{fig:134-label}
+\end{figure}
+
+
+\subsection{Motorización de la Pinza EndoWrist Xi.}
+La motorización de la pinza laparoscópica EndoWrist Xi se implementó mediante un conjunto de servomotores independientes, encargados de accionar los movimientos seleccionados de la herramienta. El diseño se orientó a garantizar una capacidad de actuación adecuada para los requerimientos de movimiento de la pinza, así como una operación estable y repetible durante la ejecución de las trayectorias. Asimismo, se consideró la integración mecánica entre los actuadores y el mecanismo de accionamiento de la EndoWrist, procurando mantener una transmisión precisa y una sujeción adecuada de la herramienta.
+
+Para definir los actuadores empleados en la implementación, se establecieron una serie de criterios de selección relacionados con las características de funcionamiento requeridas por la herramienta y con las condiciones de integración de la plataforma desarrollada. Estos criterios comprenden aspectos de desempeño, características físicas, compatibilidad mecánica y electrónica, requerimientos eléctricos y costo. De esta manera, la selección no se limitó únicamente a la capacidad de movimiento del actuador, sino que también consideró las condiciones necesarias para su incorporación al sistema de motorización y control.
+
+En este sentido, los servomotores seleccionados para la motorización de la EndoWrist Xi deben cumplir con los siguientes requerimientos:
+
+\begin{itemize}
+    \item \textbf{Torque:} El servomotor debe proporcionar un torque suficiente para accionar los mecanismos de la herramienta y superar las cargas asociadas a su movimiento, garantizando un funcionamiento adecuado sin operar de manera permanente en condiciones de máxima exigencia.
+
+    \item \textbf{Velocidad de operación:} El servomotor debe proporcionar una velocidad de movimiento adecuada para ejecutar los desplazamientos requeridos por la EndoWrist Xi y permitir la realización de las trayectorias establecidas para las pruebas experimentales.
+
+    \item \textbf{Resolución de posicionamiento:} El servomotor debe disponer de una resolución suficiente para controlar con precisión la posición angular del actuador, permitiendo reproducir los movimientos de la herramienta con el nivel de precisión requerido.
+
+    \item \textbf{Repetibilidad:} El servomotor debe ser capaz de alcanzar de manera consistente las posiciones solicitadas, de modo que los movimientos de la EndoWrist puedan reproducirse bajo condiciones similares durante las diferentes pruebas.
+
+    \item \textbf{Dimensiones:} El tamaño del servomotor debe ser compatible con el espacio disponible en la estructura de adaptación, permitiendo su integración sin interferir con los demás componentes del sistema.
+
+    \item \textbf{Peso:} Se debe considerar una masa reducida del actuador para evitar un incremento innecesario de la carga sobre la estructura y facilitar la integración del sistema de motorización.
+
+    \item \textbf{Interfaz de control y comunicación:} El servomotor debe permitir su integración con la arquitectura electrónica desarrollada, proporcionando mecanismos de control adecuados para establecer y modificar su posición y movimiento desde el sistema de control.
+
+    \item \textbf{Compatibilidad mecánica:} El actuador debe poder integrarse con el sistema de transmisión diseñado para transferir el movimiento hacia los mecanismos de accionamiento de la EndoWrist Xi.
+
+    \item \textbf{Consumo y requerimientos eléctricos:} El actuador debe presentar requerimientos de alimentación compatibles con la arquitectura electrónica disponible y un consumo que pueda ser soportado por la fuente de alimentación y los dispositivos de control seleccionados.
+
+    \item \textbf{Costo:} El precio del actuador debe ser considerado como un criterio de selección, buscando una relación adecuada entre sus prestaciones y el costo de adquisición. Este aspecto es especialmente relevante debido al carácter experimental de la plataforma y a la necesidad de mantener una solución económicamente accesible.
+\end{itemize}
+\subsubsection{Selección de Servomotores y Sistema de Transmisión.}
+A partir de los requerimientos definidos para la motorización de la EndoWrist Xi, se identificaron tres servomotores como posibles alternativas para el sistema de actuación. Estos fueron seleccionados para realizar una comparación de sus principales características técnicas y determinar cuál se adapta mejor a las condiciones de la plataforma desarrollada. En la Tabla~\ref{tab:comparacion_servomotores} se presentan las especificaciones de los servomotores evaluados.
+
+\begin{longtable}{|p{3.2cm}|p{3.9cm}|p{3.9cm}|p{3.9cm}|}
+\hline
+\textbf {Criterio} &
+\textbf{TowerPro MG996R} &
+\textbf{DYNAMIXEL XW430-T333-R} &
+\textbf{DYNAMIXEL XL330-M288-T} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Criterio} &
+\textbf{TowerPro MG996R} &
+\textbf{DYNAMIXEL XW430-T333-R} &
+\textbf{DYNAMIXEL XL330-M288-T} \\
+\hline
+\endhead
+
+\multicolumn{1}{|l|}{\textbf{Imagen}} &
+\multicolumn{1}{c|}{\includegraphics[width=25mm]{imagenes/mg.png}} &
+\multicolumn{1}{c|}{\includegraphics[width=25mm]{imagenes/xw.png}} &
+\multicolumn{1}{c|}{\includegraphics[width=25mm]{imagenes/xl.png}} \\ \hline
+
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Torque de \\ pérdida (stall)\end{tabular}} &
+\begin{tabular}[c]{@{}c@{}}
+9.4 kg$\cdot$cm (4.8 V) /\\
+11 kg$\cdot$cm (6.0 V)
+\end{tabular} &
+3.1 N$\cdot$m &
+0.52 N$\cdot$m \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Torque \\ 
+pérdida (stall)\end{tabular}} &
+0.92 N$\cdot$m* &
+3.1 N$\cdot$m* &
+0.52 N$\cdot$m* \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Torque \\ nominal / \\ continuo\end{tabular}} &
+0.92 N$\cdot$m* &
+0.62 N$\cdot$m* &
+0.10 N$\cdot$m* \\
+\hline
+
+\textbf{Velocidad} &
+\begin{tabular}[c]{@{}c@{}}
+0.19 s/60° (4.8 V) /\\
+0.15 s/60° (6.0 V)
+\end{tabular} &
+31 RPM &
+103 RPM \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Resolución de \\ posicionamiento\end{tabular}} &
+\begin{tabular}[c]{@{}c@{}}
+1 $\mu$s de banda
+muerta
+\end{tabular} &
+4096 pasos &
+4096 pasos \\
+\hline
+
+\textbf{Dimensiones} &
+40.7$\times$19.7$\times$42.9 mm &
+28.5$\times$46.5$\times$34 mm &
+20$\times$34$\times$26 mm \\
+\hline
+
+\textbf{Peso} &
+55 g &
+96 g &
+18 g \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Voltaje de \\ operación\end{tabular}} &
+4.8--6.6 V &
+12 V &
+5 V \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Corriente en \\ reposo\end{tabular}} &
+10 mA &
+40 mA &
+17 mA \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Corriente de \\ perdida\end{tabular}} &
+1.4 A &
+3.1 A &
+1.47 A \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Tipo de \\ engranaje\end{tabular}} &
+Metálico &
+Metálico &
+Metálico \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Modos de \\ operación\end{tabular}} &
+\begin{tabular}[t]{@{}l@{}}
+- Control de posición: \\
+mediante PWM
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+- Control de posición\\
+mediante: velocidad,\\
+corriente o PWM\\
+- Control de velocidad\\
+mediante: corriente o\\
+PWM.\\
+- Control de torque\\
+mediante: corriente\\
+- Control de corriente:\\
+mediante corriente
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+- Control de posición\\
+mediante: velocidad,\\
+corriente o PWM\\
+- Control de velocidad\\
+mediante: corriente o\\
+PWM.\\
+- Control de torque\\
+mediante: corriente\\
+- Control de corriente:\\
+mediante corriente
+\end{tabular} \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Interfaz de \\ comunicación\end{tabular}} &
+PWM &
+RS-485 &
+\begin{tabular}[t]{@{}l@{}}
+TTL, SBUS, iBUS,\\
+RC PWM
+\end{tabular} \\
+\hline
+
+\textbf{Baudrate} &
+No aplica &
+9.6 kbps--4.5 Mbps &
+9.6 kbps--4 Mbps \\
+\hline
+
+\textbf{Protección} &
+CE y RoHS &
+IP68 &
+No especificada \\
+\hline
+
+\textbf{Costo indicado} &
+USD 5.95 &
+USD 885.39 &
+USD 27.49 \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Aplicacion \\Principal\end{tabular}} &
+Modelismo RC &
+Robótica &
+\begin{tabular}[t]{@{}l@{}}
+Robótica /\\
+aplicaciones RC
+\end{tabular} \\
+\hline
+
+\textbf{\begin{tabular}[c]{@{}l@{}}Compatibilidad \\con  el sistema \\de control\end{tabular}} &
+\begin{tabular}[c]{@{}l@{}}
+Alta si se\\
+utiliza PWM
+\end{tabular} &
+\begin{tabular}[c]{@{}l@{}}
+Alta, mediante\\
+RS-485
+\end{tabular} &
+\begin{tabular}[c]{@{}l@{}}
+Alta, mediante\\
+TTL/PWM\\
+y protocolos RC
+\end{tabular} \\
+\hline
+
+\caption{Comparación de los Servomotores.}
+\label{tab:comparacion_servomotores}
+\end{longtable}
+A partir de la comparación de los tres servomotores considerados, se seleccionó el DYNAMIXEL XL330-M288-T para la motorización de la EndoWrist Xi. Aunque el DYNAMIXEL XW430-T333-R presenta una mayor capacidad de torque, sus dimensiones, peso, requerimientos de alimentación y costo resultan menos favorables para las condiciones de integración de la plataforma desarrollada. Por su parte, el TowerPro MG996R presenta un menor costo y una capacidad de torque superior a la del XL330-M288-T; sin embargo, sus prestaciones de resolución, comunicación y modos de control son más limitadas, lo que restringe las posibilidades de control y supervisión del actuador.\\
+
+El DYNAMIXEL XL330-M288-T presentó un compromiso adecuado entre las características requeridas para la aplicación. Su reducido tamaño de $20\times34\times26$ mm y su masa de 18 g facilitan su integración dentro de la estructura de adaptación y reducen la carga adicional sobre el sistema. Asimismo, dispone de una resolución de 4096 pasos y diferentes modos de operación, incluyendo control de posición, velocidad, corriente, posición basada en corriente y PWM, lo que permite una mayor flexibilidad para la implementación del sistema de control. Su velocidad de 103 RPM también resulta favorable para la ejecución de las trayectorias establecidas durante las pruebas experimentales.\\
+
+Adicionalmente, el torque de pérdida de 0.52 N$\cdot$m y el torque nominal estimado de 0.10 N$\cdot$m fueron considerados suficientes de acuerdo con los requerimientos de torque determinados para el mecanismo de la EndoWrist Xi. Por estas razones, el XL330-M288-T fue seleccionado como el actuador para el sistema de motorización.
+
+
+
+\subsubsection{Integración Electrónica con la Tarjeta Maestra.}
+El accionamiento de los cuatro servomotores que gobiernan los discos de la pinza EndoWrist Xi se gestiona mediante una tarjeta controladora maestra dedicada (ESP32), desacoplada del controlador industrial del robot AN5. La tarjeta se conecta al computador principal (Ubuntu 22.04 con ROS 2 Humble) a través de un enlace USB serie UART (\code{/dev/ttyUSB0} a $115200$ baudios) y hacia los cuatro servomotores mediante un bus serie TTL semidúplex en topología en cascada (\textit{daisy-chain}) de tres hilos (alimentación DC, GND y datos), como se ilustra en la Figura~\ref{fig:diagrama_electrico_tesis}.
+
+\pendiente{Unificar en el documento la referencia del servomotor entre las secciones de selección (donde se describe el DYNAMIXEL XL330-M288-T a 5\,V) y la implementación actual: el nodo de ROS 2 \code{Main_node/ST3215_kinematics.py} y el firmware del ESP32 operan con servomotores de bus serie ST3215 a 12\,V (ambos con resolución de 4096 pasos y conexión TTL en cascada).}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[hw, fill=green!15, draw=green!60!black, minimum width=4.4cm] (esp) {\textbf{Tarjeta maestra (ESP32)}\\Controlador del bus serie\\(firmware C++/Arduino)};
+  \node[ros, minimum width=4.4cm, above=1.7cm of esp] (pc) {\textbf{Estación ROS 2 Humble}\\\code{ST3215_kinematics.py}};
+  \node[hw, fill=red!10, draw=red!60!black, minimum width=3.0cm, left=2.3cm of esp] (psu) {\textbf{Fuente DC}\\Alimentación de\\servomotores};
+  \node[hw, minimum width=3.0cm, right=2.8cm of esp, yshift=2.2cm] (s1) {\textbf{Servo ID 1}\\Disco 1 (\code{shaft})};
+  \node[hw, minimum width=3.0cm, below=0.5cm of s1] (s2) {\textbf{Servo ID 2}\\Disco 2 (\code{wrist})};
+  \node[hw, minimum width=3.0cm, below=0.5cm of s2] (s3) {\textbf{Servo ID 3}\\Disco 3 (\code{jaw_dx})};
+  \node[hw, minimum width=3.0cm, below=0.5cm of s3] (s4) {\textbf{Servo ID 4}\\Disco 4 (\code{jaw_sx})};
+
+  \draw[arr, line width=1.3pt, red!70!black] (psu) -- node[lbl, above=3pt] {VCC / GND} (esp);
+  \draw[darr, blue!70!black] (pc) -- node[lbl, right=4pt] {USB UART, 115200 baudios\\\code{/dev/ttyUSB0}} (esp);
+  \coordinate (bus) at ($(esp.east)+(1.2,0)$);
+  \draw[darr, orange!80!black] (esp.east) -- (bus) |- (s1.west);
+  \draw[darr, orange!80!black] (s1.south) -- (s2.north);
+  \draw[darr, orange!80!black] (s2.south) -- (s3.north);
+  \draw[darr, orange!80!black] (s3.south) -- (s4.north);
+  \node[lbl, text=orange!80!black, below=0.45cm of esp] {\textbf{Bus serie TTL en cascada} (VCC, GND, datos)\\hacia los cuatro servomotores};
+\end{tikzpicture}
+\caption{Conexión eléctrica y de comunicación entre el PC (ROS 2), la tarjeta maestra y los cuatro servomotores.}\label{fig:diagrama_electrico_tesis}
+\end{figure}
+
+El protocolo de comunicación serie entre la estación de trabajo y la tarjeta maestra opera mediante dos canales de texto plano:
+\begin{enumerate}
+    \item \textbf{Envío de consignas de posición (PC $\rightarrow$ tarjeta maestra):} una línea por consigna con los cuatro servomotores,
+\begin{lstlisting}
+<id1>/<ang1>/<tiempo>;<id2>/<ang2>/<tiempo>;<id3>/<ang3>/<tiempo>;<id4>/<ang4>/<tiempo>\n
+\end{lstlisting}
+    donde \code{id} $\in \{1, 2, 3, 4\}$ identifica a cada servomotor, \code{ang} es el ángulo absoluto objetivo en grados ($0.0\gr$ a $360.0\gr$, con centro neutro en $180.0\gr$, equivalente al paso $2048$ de $4095$) y \code{tiempo} es la duración del movimiento en segundos ($2.0$\,s por defecto).
+    \item \textbf{Recepción de telemetría (tarjeta maestra $\rightarrow$ PC, a 40\,Hz):}
+\begin{lstlisting}
+[ID:1] Obj:180.00* | Pos:180.00* (2048p) | [ID:2] Obj:180.00* | Pos:180.00* (2048p) ...
+\end{lstlisting}
+    A partir de esta trama, el nodo de Python extrae con una expresión regular (\code{STREAM_PATTERN}) la posición angular medida (\code{Pos}) por el sensor interno de cada actuador.
+\end{enumerate}
+
+\subsection{Implementación del Sistema de Control de la Pinza.}
+\subsubsection{Arquitectura del Sistema de Control.}
+El sistema de control de la pinza EndoWrist Xi se organizó en tres niveles jerárquicos (Figura~\ref{fig:jerarquia_pinza_tesis}):
+\begin{enumerate}
+    \item \textbf{Nivel de cinemática y acoplamiento en ROS 2 (\code{ST3215_kinematics.py}):} se suscribe a las consignas angulares enviadas desde Unity o desde el gestor de trayectorias en el tópico \code{/endowrist_command} (\code{shaft,wrist,jaw_dx,jaw_sx} en grados), verifica que estén dentro de los límites mecánicos de la pinza y aplica la matriz experimental de acoplamiento $M$ ($4\times 4$) para calcular el ángulo que debe girar cada disco. Admite dos modos (opción \code{--modo-cinematica}: \code{experimental} con la matriz $M$, o \code{directo} con relación 1:1) y un modo de simulación sin hardware (\code{--mock}).
+    \item \textbf{Nivel de enlace y coordinación en la tarjeta maestra:} recibe las posiciones objetivo por USB serie, convierte los grados a pasos de 12 bits ($0\dots 4095$), los transmite por el bus TTL y lee cíclicamente la posición actual de cada motor.
+    \item \textbf{Nivel de control local en cada servomotor:} el controlador interno de cada actuador cierra el lazo de posición y velocidad sobre su sensor magnético de 12 bits.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[unity, minimum width=3.4cm] (u3d) {\textbf{Interfaz Unity 3D}\\Panel EndoWrist\\(sliders en grados)};
+  \node[ros, minimum width=3.6cm, right=4.1cm of u3d] (rosn) {\textbf{Nodo ROS 2}\\\code{ST3215_kinematics.py}\\(matrices $M$ y $M^{-1}$)};
+  \node[hw, minimum width=3.2cm, right=1.6cm of rosn] (esp32) {\textbf{Tarjeta maestra}\\(puente UART/TTL)};
+  \node[hw, minimum width=3.2cm, below=1.8cm of esp32] (servos) {\textbf{4 servomotores}\\(lazo de posición\\local)};
+  \node[blk, fill=orange!15, minimum width=3.6cm, below=1.8cm of rosn] (pinza) {\textbf{Pinza EndoWrist Xi}\\(discos 1 a 4)};
+
+  \draw[arr] ([yshift=5pt]u3d.east) -- node[lbl, above=3pt, font=\scriptsize] {consigna\\\code{/endowrist_command}} ([yshift=5pt]rosn.west);
+  \draw[arr] ([yshift=-5pt]rosn.west) -- node[lbl, below=3pt, font=\scriptsize] {posición real\\\code{/current_endowrist_position}} ([yshift=-5pt]u3d.east);
+  \draw[darr] (rosn) -- node[lbl, above=2pt, font=\scriptsize] {USB 115200} (esp32);
+  \draw[darr] (esp32) -- node[lbl, right=3pt, font=\scriptsize] {bus TTL} (servos);
+  \draw[arr] (servos) -- node[lbl, above=2pt, font=\scriptsize] {acoples 1:1} (pinza);
+\end{tikzpicture}
+\caption{Jerarquía de control y retroalimentación de posición de la pinza EndoWrist Xi.}\label{fig:jerarquia_pinza_tesis}
+\end{figure}
+
+\subsubsection{Control de Posición de los Servomotores.}
+En la pinza EndoWrist Xi (modelo ProGrasp 471093), las guayas internas que accionan la muñeca (\code{wrist}) y las dos mandíbulas (\code{jaw_dx} y \code{jaw_sx}) pasan por poleas acopladas a lo largo del eje principal (\code{shaft}). Debido a este acoplamiento mecánico interno, mover un grado de libertad en la punta requiere el giro coordinado de varios discos en la base.
+
+La asignación de los cuatro discos activos y sus rangos de operación se resume en la Tabla~\ref{tab:mapeo_servos_tesis}. Todos los servomotores tienen su posición neutral calibrada en $\theta_{\text{offset},i} = 180.0\gr$ (paso digital $2048$ de un rango de 12 bits, $0\dots 4095$).
+
+\begin{table}[H]
+\centering
+\caption{Asignación de discos de la pinza EndoWrist Xi, rangos articulares y centro de los servomotores.}\label{tab:mapeo_servos_tesis}
+\small
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|>{\raggedright\arraybackslash}p{3.3cm}|c|}
+\hline
+\textbf{Servo} & \textbf{Articulación (objeto en Unity)} & \textbf{Rango} & \textbf{Disco en la pinza} & \textbf{Centro (paso)} \\ \hline
+1 & \code{shaft} (\code{Endo_eje}) & $[-180\gr, +180\gr]$ & Disco 1 (sup. derecho) & $180\gr$ (2048) \\ \hline
+2 & \code{wrist} (\code{Endo_muneca}) & $[-70\gr, +70\gr]$ & Disco 2 (central) & $180\gr$ (2048) \\ \hline
+3 & \code{jaw_dx} (\code{Endo_mandibula_dx}) & $[-60\gr, +60\gr]$ & Disco 3 (inf. izquierdo) & $180\gr$ (2048) \\ \hline
+4 & \code{jaw_sx} (\code{Endo_mandibula_sx}) & $[-60\gr, +60\gr]$ & Disco 4 (inf. derecho) & $180\gr$ (2048) \\ \hline
+\end{tabularx}
+\end{table}
+
+Mediante una caracterización experimental de $21$ muestras medidas sobre la pinza física, se obtuvo la \textbf{matriz de acoplamiento directo $M$} ($4\times 4$) implementada en \code{ST3215_kinematics.py}. Esta matriz transforma los cuatro ángulos deseados $\vec{q}_{\text{pinza}} = [q_{\text{shaft}}, q_{\text{wrist}}, q_{\text{jaw\_dx}}, q_{\text{jaw\_sx}}]^T$ en las variaciones angulares $\Delta\vec{\theta}_{\text{disco}} = [\Delta\theta_1, \Delta\theta_2, \Delta\theta_3, \Delta\theta_4]^T$ que debe girar cada disco respecto a su centro:
+\begin{equation}
+\begin{bmatrix}
+\Delta\theta_1 \\
+\Delta\theta_2 \\
+\Delta\theta_3 \\
+\Delta\theta_4
+\end{bmatrix}
+=
+\underbrace{\begin{bmatrix}
+-0.7493 &  0.3402 & -2.4566 & -2.6937 \\
+-0.1125 &  0.7002 &  0.8756 &  0.8767 \\
+ 0.1683 & -0.3614 & -0.9533 &  0.0338 \\
+-0.1506 &  0.3401 & -2.5779 & -3.4899
+\end{bmatrix}}_{M}
+\begin{bmatrix}
+q_{\text{shaft}} \\
+q_{\text{wrist}} \\
+q_{\text{jaw\_dx}} \\
+q_{\text{jaw\_sx}}
+\end{bmatrix}
+\label{eq:matriz_m_tesis}
+\end{equation}
+
+El ángulo absoluto enviado a cada servomotor se obtiene sumando el offset central de $180.0\gr$ y saturando al rango $[0.0\gr, 360.0\gr]$:
+\begin{equation}
+\theta_{\text{servo},i} = \max\left(0.0\gr,\; \min\left(360.0\gr,\; 180.0\gr + \Delta\theta_i\right)\right), \quad i \in \{1, 2, 3, 4\}
+\end{equation}
+
+\subsubsection{Lectura y Retroalimentación de la Posición de los Servomotores.}
+Para reconstruir en tiempo real los cuatro ángulos de la punta de la pinza a partir de las posiciones medidas por los servomotores ($\Delta\theta_{i,\text{med}} = \theta_{\text{servo},i,\text{med}} - 180.0\gr$), el método \code{servos_a_pinza()} de \code{ST3215_kinematics.py} aplica la \textbf{matriz desacopladora inversa $M^{-1}$}:
+\begin{equation}
+\begin{bmatrix}
+q_{\text{shaft,real}} \\
+q_{\text{wrist,real}} \\
+q_{\text{jaw\_dx,real}} \\
+q_{\text{jaw\_sx,real}}
+\end{bmatrix}
+=
+\underbrace{\begin{bmatrix}
+-1.4854 &  0.5259 &  0.8314 &  1.2867 \\
+-0.2358 &  1.5076 &  0.4639 &  0.5652 \\
+-0.1670 & -0.4622 & -1.0502 &  0.0026 \\
+ 0.1645 &  0.4656 &  0.7851 & -0.2889
+\end{bmatrix}}_{M^{-1}}
+\begin{bmatrix}
+\Delta\theta_{1,\text{med}} \\
+\Delta\theta_{2,\text{med}} \\
+\Delta\theta_{3,\text{med}} \\
+\Delta\theta_{4,\text{med}}
+\end{bmatrix}
+\label{eq:matriz_minv_tesis}
+\end{equation}
+
+Los ángulos resultantes se publican a $30$\,Hz en el tópico \code{/current_endowrist_position} (\code{shaft,wrist,jaw_dx,jaw_sx}). Este tópico actualiza la pinza virtual en Unity (\code{EndoWristSubscriber.cs}) y permite que el nodo principal (\code{Run_node.py}) y el ejecutor cartesiano (\code{MoveL.py}) confirmen que la pinza física llegó a su consigna en los puntos de sincronización de una trayectoria.
+
+\subsection{Ensamblaje y Validación del Módulo de Motorización.}
+\subsubsection{Ensamblaje del Módulo de Motorización.}
+El ensamblaje de los componentes impresos en 3D con los actuadores y la pinza se llevó a cabo siguiendo este orden:
+\begin{enumerate}
+    \item \textbf{Montaje de los servomotores en la base:} se alojaron los cuatro servomotores en las cavidades de la base impresa en 3D y se aseguraron mediante tornillos pasantes y tuercas, verificando que los cuatro discos de salida quedaran centrados en las aberturas circulares frontales.
+    \item \textbf{Ruteo del bus en cascada y cierre de la cubierta inferior:} se conectaron los cables de tres hilos en cascada entre los cuatro motores, guiando la salida principal por la abertura rectangular de la cubierta inferior hacia la tarjeta controladora.
+    \item \textbf{Colocación de los acoples de transmisión:} se montaron los cuatro acoples sobre los ejes de los motores, instalando el acople de mayor longitud en el motor ubicado en el nivel elevado de la base para igualar el plano de contacto con los rotores de la pinza.
+    \item \textbf{Unión del soporte de acople y montaje en la brida del AN5:} se unieron la base de motores, la cubierta inferior y el soporte de acople de la EndoWrist Xi mediante los cuatro tornillos centrales, y se fijó el soporte principal a la brida del robot colaborativo AN5.
+    \item \textbf{Inserción de la pinza EndoWrist Xi:} se deslizó la carcasa de la pinza sobre el soporte de acople hasta encajar el saliente rectangular de restricción y las dos pestañas laterales de sujeción.
+\end{enumerate}
+
+\begin{marcaplaceholder}
+\textbf{Fotografías del ensamblaje físico del módulo:}\\
+Insertar fotografía del módulo de motorización ensamblado y acoplado a la brida del robot AN5 en el laboratorio.
+\end{marcaplaceholder}
+
+\subsubsection{Verificación Mecánica del Sistema de Adaptación.}
+Una vez ensamblado el conjunto sobre el efector final del robot AN5, se verificaron tres condiciones mecánicas:
+\begin{itemize}
+    \item \textbf{Alineación coaxial con el eje $J_6$:} al rotar la última articulación del robot ($J_6$), el eje longitudinal de la cánula de la pinza se mantiene concéntrico y sin cabeceo excéntrico.
+    \item \textbf{Sujeción sin juego torsional:} la geometría rectangular central del soporte principal y las pestañas laterales impiden desplazamientos relativos entre la carcasa de la pinza y los cuatro acoples cuando los motores ejercen torque.
+    \item \textbf{Margen de carga útil:} la masa total del módulo impreso en 3D junto con los cuatro servomotores, el cableado y la pinza EndoWrist Xi se mantiene por debajo de $1.5$\,kg, con amplio margen respecto a los $5.0$\,kg de capacidad nominal del robot AN5.
+\end{itemize}
+
+\subsubsection{Pruebas Iniciales de Accionamiento de la Pinza EndoWrist Xi.}
+Para calibrar el cero mecánico y caracterizar el acoplamiento entre los cuatro discos antes de ejecutar trayectorias completas con el robot, se realizaron pruebas de accionamiento con la interfaz web \code{app_caracterizacion_pinza.html} y el script \code{probar_pinza.py}:
+\begin{enumerate}
+    \item \textbf{Calibración del centro neutro ($180.0\gr$):} se enviaron los cuatro servomotores a su posición central de $180.0\gr$ (paso $2048$) antes de acoplar la pinza con el eje recto, la muñeca en $0\gr$ y ambas mandíbulas cerradas en $0\gr$.
+    \item \textbf{Caracterización experimental de 21 posturas:} se midieron los ángulos de giro requeridos en los cuatro discos para movimientos individuales de apertura y cierre de mandíbulas ($\pm 60\gr$), flexión de muñeca ($\pm 70\gr$), rotación del eje y combinaciones de muñeca con mandíbulas (Figura~\ref{fig:caracterizacion_pinza_tesis}). A partir de ellas se calcularon las matrices $M$ y $M^{-1}$ integradas en \code{ST3215_kinematics.py}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{imagenes/caracterizacion_pinza.jpg}
+    \caption{Aplicación de caracterización cinemática de la pinza EndoWrist Xi con las 21 muestras experimentales y las matrices calculadas $M$ y $M^{-1}$.}
+    \label{fig:caracterizacion_pinza_tesis}
+\end{figure}
+
+\subsection{Desarrollo de la Plataforma de Control.}
+\subsubsection{Arquitectura de la Plataforma de Control.}
+La plataforma de control integra la interfaz gráfica en \textbf{Unity 3D}, el middleware de comunicación y cálculo cinemático en \textbf{ROS 2 Humble} y los controladores físicos del robot \textbf{AN5 (FAIRINO FR5)} y de la pinza \textbf{EndoWrist Xi}, organizados en tres capas (Figura~\ref{fig:arquitectura_completa_tesis}):
+\begin{itemize}
+    \item \textbf{Capa 1 -- Interfaz gráfica y entorno virtual (Unity 3D):} representación tridimensional del robot AN5 y de la pinza a partir de sus modelos URDF; paneles de operación (Articular, Cartesiano, Record, TXT y EndoWrist); cinemática directa local (\code{MGD_Node.cs}); validación de seguridad (\code{SafetyRobot.cs}) y el enlace con ROS 2 (\code{Ros2CommandSender.cs}).
+    \item \textbf{Capa 2 -- Middleware y nodos de cálculo (ROS 2 Humble):} el puente \code{rosbridge_server} (WebSocket, puerto \code{9090}); el nodo principal \code{Run_node.py}, que integra la cinemática analítica (\code{fr5_kinematics.py}) y el gestor de trayectorias (\code{fr5_trajectory_manager.py}); el ejecutor cartesiano \code{MoveL.py}; el nodo de la pinza \code{ST3215_kinematics.py}; el nodo de telemetría y puente de comandos \code{publisher_subscriber.py}, y el servidor de comandos en C++ \code{fr_ros2} (\code{ros2_cmd_server}).
+    \item \textbf{Capa 3 -- Hardware:} el controlador del robot AN5 (Ethernet, IP \code{192.168.58.2}: puerto XML-RPC \code{20003} para telemetría y alarmas, y puerto TCP \code{8080} para comandos de movimiento) y la tarjeta maestra conectada por USB serie que controla los cuatro servomotores de la pinza.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[unity, minimum width=3.5cm, minimum height=1.6cm] (ui) {\textbf{Paneles}\\Articular, Cartesiano,\\Record, TXT, EndoWrist};
+\node[unity, minimum width=3.5cm, minimum height=1.6cm, right=0.7cm of ui] (twin) {\textbf{Modelo virtual}\\AN5 + EndoWrist Xi\\\code{MGD_Node.cs}};
+\node[safe, minimum width=3.5cm, minimum height=1.6cm, right=0.7cm of twin] (saf) {\code{SafetyRobot.cs}\\límites y saltos};
+\node[unity, minimum width=3.5cm, minimum height=1.6cm, right=0.7cm of saf] (snd) {\code{Ros2CommandSender.cs}\\comandos y estados};
+
+\node[ros, minimum width=3.5cm, minimum height=1.6cm, below=2.3cm of ui] (ik) {\code{Run_node.py}\\\code{fr5_kinematics.py}\\\code{fr5_trajectory_manager.py}};
+\node[ros, minimum width=3.5cm, minimum height=1.6cm, below=2.3cm of twin] (bridge) {\code{rosbridge_server}\\WebSocket :9090};
+\node[ros, minimum width=3.5cm, minimum height=1.6cm, below=2.3cm of saf] (drv) {\code{publisher_subscriber.py}\\\code{MoveL.py}};
+\node[ros, minimum width=3.5cm, minimum height=1.6cm, below=2.3cm of snd] (srv) {\code{fr_ros2}\\\code{ros2_cmd_server}};
+
+\node[hw, minimum width=3.5cm, minimum height=1.4cm, below=2.0cm of ik] (esp) {\code{ST3215_kinematics.py}\\tarjeta maestra\\4 servomotores};
+\node[hw, minimum width=3.5cm, minimum height=1.4cm, below=2.0cm of srv] (rob) {\textbf{Controlador FR5}\\IP \code{192.168.58.2}};
+
+\draw[arr] (ui) -- (twin);
+\draw[arr] (twin) -- (saf);
+\draw[arr] (saf) -- (snd);
+\draw[darr] (snd.south) -- ++(0,-1.1) -| node[lbl, pos=0.25, above=1pt] {ROS\# (WebSocket)} (bridge.north);
+\draw[darr] (bridge) -- (ik);
+\draw[darr] (bridge) -- (drv);
+\draw[arr] (drv) -- (srv);
+\draw[darr] (ik) -- node[lbl, right=3pt] {\code{/endowrist_command}} (esp);
+\draw[darr] (srv) -- node[lbl, right=3pt] {TCP :8080} (rob);
+\draw[arr] (rob.west) -| node[lbl, pos=0.75, left=3pt] {XML-RPC :20003} (drv.south);
+
+\begin{scope}[on background layer]
+\node[draw, dashed, rounded corners, fill=blue!3, fit=(ui)(twin)(saf)(snd), inner sep=8pt,
+  label={[font=\scriptsize\bfseries, blue!50!black, anchor=south west]north west:Capa 1 -- Interfaz y entorno virtual (Unity 3D)}] {};
+\node[draw, dashed, rounded corners, fill=orange!4, fit=(ik)(bridge)(drv)(srv), inner sep=8pt,
+  label={[font=\scriptsize\bfseries, orange!60!black, anchor=south west]north west:Capa 2 -- Middleware ROS 2 Humble (Main\_node y ros2\_ws)}] {};
+\node[draw, dashed, rounded corners, fill=green!4, fit=(esp)(rob), inner sep=8pt,
+  label={[font=\scriptsize\bfseries, green!40!black, anchor=south west]north west:Capa 3 -- Controladores y actuadores físicos}] {};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Arquitectura general de tres capas de la plataforma de control.}\label{fig:arquitectura_completa_tesis}
+\end{figure}
+
+En todo el sistema se adoptaron las siguientes convenciones de unidades: milímetros (mm) para posiciones cartesianas $(X, Y, Z)$; grados ($\gr$) para orientaciones RPY $(r_x, r_y, r_z)$ y para los ángulos articulares del robot ($J_1\dots J_6$) y de la pinza (\code{shaft}, \code{wrist}, \code{jaw_dx}, \code{jaw_sx}); segundos (s) para los tiempos de espera (\textit{delay}) y porcentaje ($1\dots 100\%$) para la velocidad de movimiento.
+
+\subsubsection{Desarrollo del Entorno Virtual en Unity.}
+\paragraph{Modelado del Robot Colaborativo AN5.}
+El modelo tridimensional del manipulador en Unity se construyó importando el archivo \code{fr5v6.urdf}, que define la cadena cinemática serie formada por \code{base_link} y los seis eslabones móviles \code{j1_Link} a \code{j6_Link}. Cada articulación cuenta con un componente \code{JointStateWriter.cs} que aplica la rotación correspondiente a cada eslabón y conserva el último ángulo comandado en grados (\code{GetCommandedDegrees()}). Para que la simulación nunca arranque con valores vacíos ni en una postura singular, la clase \code{RobotHomeConfig.cs} fija por defecto la configuración Home del robot, la misma que usa el nodo de Python (\code{HOME_JOINTS_DEG}):
+\begin{align}
+\vec{q}_{\text{home}} &= [-90.00\gr,\; -120.00\gr,\; 120.00\gr,\; -120.00\gr,\; -90.00\gr,\; 0.00\gr] \\
+\vec{p}_{\text{home}} &= [-102.10\,\text{mm},\; 499.34\,\text{mm},\; 175.29\,\text{mm},\; -150.00\gr,\; 0.00\gr,\; 0.00\gr]
+\end{align}
+
+\paragraph{Modelado de la Pinza EndoWrist Xi.}
+En el extremo del último eslabón del robot virtual (\code{j6_Link}) se ensambló el modelo tridimensional \code{endo_wrist}, con su vástago coaxial al eje $z_6$. Los cuatro grados de libertad de la herramienta se controlan mediante cuatro instancias de \code{JointStateWriter.cs} que reciben sus consignas directamente en grados:
+\begin{itemize}
+    \item \code{Endo_eje} (\code{shaft}): rotación del eje principal sobre su eje local $X$ ($[-180.0\gr, +180.0\gr]$).
+    \item \code{Endo_muneca} (\code{wrist}): cabeceo de la muñeca sobre el eje $Z$ ($[-70.0\gr, +70.0\gr]$).
+    \item \code{Endo_mandibula_dx} (\code{jaw_dx}) y \code{Endo_mandibula_sx} (\code{jaw_sx}): rotación independiente de las mandíbulas derecha e izquierda sobre el eje $Z$ ($[-60.0\gr, +60.0\gr]$).
+\end{itemize}
+
+\paragraph{Desarrollo de la Interfaz Gráfica.}
+La interfaz de usuario, desarrollada sobre el Canvas de Unity (\code{BotonPanel.cs}), organiza la operación en paneles especializados:
+\begin{itemize}
+    \item \textbf{Paneles de modo de movimiento:} \textit{Articular} (\code{ControlArticular.cs}), \textit{Cartesiano} (\code{CartesianStateWriterNew.cs}), \textit{Record} (\code{Record_Panel.cs}), \textit{TXT} (\code{Sendtxt.cs}) y el panel de la pinza \textit{EndoWrist} (\code{ControlPinza.cs}).
+    \item \textbf{Botones \textit{Remove} y \textit{Reset}:} \textit{Remove} elimina únicamente el último punto programado y regresa el modelo virtual, los campos numéricos y la semilla de cinemática inversa a la postura del punto anterior. \textit{Reset} borra la trayectoria en memoria y sincroniza el robot virtual con la postura real del robot físico (si hay telemetría en \code{/current_joint_position}) o conserva la postura actual del robot virtual (si se trabaja desconectado).
+    \item \textbf{Retardos y parada:} \code{DelayModeController.cs} permite asociar un tiempo de espera en segundos a cada punto. El botón general \textit{Stop} (\code{TriggerEmergencyStopAndReset()}) cancela las corrutinas de los paneles y envía \code{SplineEnd()}, \code{StopMotion()} y \code{ResetAllError()} al controlador; el nodo principal detecta el \code{StopMotion()} y cancela la trayectoria en curso.
+    \item \textbf{Sistema de cuatro cámaras:} tres cámaras de vista general y lateral (teclas \code{1}, \code{2} y \code{3}) y una cuarta anclada a la pinza (tecla \code{4}, \code{endo_wrist/Camera}), desplazables con \code{WASD} y orientables con \code{IJKL}. Para no cambiar de cámara al digitar números en los campos de texto, \code{Observador.cs} y \code{CameraOrbitPoint.cs} deshabilitan los atajos mientras un \code{InputField} tiene el foco (\code{EstaEscribiendoEnCaja()}).
+\end{itemize}
+
+\begin{marcaplaceholder}
+\textbf{Captura de la interfaz gráfica en Unity 3D:}\\
+Insertar captura de pantalla de la escena en Unity mostrando el robot AN5 con la pinza EndoWrist Xi, los paneles de control (Articular/Cartesiano/EndoWrist) y la vista de la cámara 4 en la pinza.
+\end{marcaplaceholder}
+
+\paragraph{Implementación del Sistema de Manipulación.}
+El sistema de manipulación en Unity opera en dos etapas para proteger al operador y al equipo físico:
+\begin{enumerate}
+    \item \textbf{Edición y previsualización virtual (sliders y botón \textit{Add}):} mientras el usuario ajusta ángulos o coordenadas y agrega puntos, la lectura de telemetría física se pausa (\code{StopUpdating()}) y los cambios se aplican solo sobre el robot y la pinza virtuales.
+    \item \textbf{Validación y ejecución física (botón \textit{Send}):} \code{SafetyRobot.cs} verifica que entre dos puntos consecutivos no se supere un salto articular de $45.0\gr$, un desplazamiento cartesiano de $250.0$\,mm ni un cambio de orientación de $45.0\gr$ (con distancia angular corta en $[-180\gr, +180\gr]$ para no bloquear cruces por $\pm 180\gr$). Si la trayectoria es válida, el panel escribe un archivo de envío (\code{Envio_Articular.txt}, \code{Envio_Cartesiano.txt} o \code{Envio_Record.txt}) y lo entrega al nodo principal por \code{/input_cartesian_path}. Desde ese momento la ejecución en el robot la realiza el gestor de trayectorias de Python con las mismas reglas que un archivo TXT, y el panel espera el resultado en \code{/trajectory_state}: al completarse borra los puntos; si la trayectoria se rechaza o aborta, los conserva y muestra el motivo.
+\end{enumerate}
+
+\subsubsection{Comunicación entre Unity y ROS.}
+El intercambio de mensajes entre Unity 3D y ROS 2 Humble se realiza mediante el puente WebSocket \code{rosbridge_server} (puerto \code{9090}) y la librería ROS\# (\code{RosSharp}). Como los callbacks de ROS\# se ejecutan en hilos secundarios y Unity solo permite modificar la interfaz, los objetos del URDF o iniciar corrutinas desde el hilo principal, los scripts de recepción guardan los datos en variables internas (por ejemplo \code{hasNewIkResult}, \code{hasPendingMGD} o la cola de eventos de \code{/trajectory_state}) que se consumen en el hilo principal (\code{Update()} o corrutinas).
+
+La Tabla~\ref{tab:topicos_ros2_tesis} describe los tópicos de ROS 2 de la plataforma. Todos emplean mensajes \code{std_msgs/String} con perfil QoS \code{RELIABLE} y durabilidad \code{VOLATILE}.
+
+\begin{small}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{8.0cm}|}
+\caption{Tópicos de comunicación en ROS 2 entre Unity 3D, los nodos de Python y los controladores.}\label{tab:topicos_ros2_tesis}\\
+\hline
+\textbf{Tópico} & \textbf{Origen $\rightarrow$ destino} & \textbf{Contenido y función} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tópico} & \textbf{Origen $\rightarrow$ destino} & \textbf{Contenido y función} \\ \hline
+\endhead
+\code{/input_cartesian_position} & Unity $\rightarrow$ \code{Run_node.py} & Pose objetivo \code{x,y,z,rx,ry,rz} (mm, $\gr$) con la semilla articular \code{j1..j6}; también los comandos \code{POP_SEED} y \code{RESET_SEED}. \\ \hline
+\code{/output_joint_position} & \code{Run_node.py} $\rightarrow$ Unity & Solución de cinemática inversa \code{j1..j6} en grados (o \code{NaN} si no hay solución). \\ \hline
+\code{/input_joint_position} & Unity $\rightarrow$ \code{MGD_Node.cs} & Ángulos \code{j1..j6} para calcular la cinemática directa. \\ \hline
+\code{/output_cartesian_position} & \code{MGD_Node.cs} $\rightarrow$ Unity & Pose cartesiana \code{x,y,z,rx,ry,rz} en mm y grados. \\ \hline
+\code{/current_joint_position} & \code{publisher_subscriber.py} $\rightarrow$ todos & Ángulos articulares reales del robot en grados a 50\,Hz. \\ \hline
+\code{/current_cartesian_position} & \code{publisher_subscriber.py} $\rightarrow$ Unity & Pose real del TCP reportada por el controlador ($\approx 17$\,Hz). \\ \hline
+\code{/robot_error_code} & \code{publisher_subscriber.py} $\rightarrow$ \code{Run_node.py}, \code{MoveL.py} & Alarma activa del controlador \code{maincode,subcode} (\code{0,0} = sin alarma) a 2\,Hz. \\ \hline
+\code{/api_command} & Unity, \code{Run_node.py} $\rightarrow$ \code{publisher_subscriber.py} & Comandos para el servicio \code{/FR_ROS_API_service} (\code{JNTPoint}, \code{MoveJ}, \code{SplineStart}, \code{SplinePTP}, \code{SplineEnd}, \code{StopMotion}, \code{ResetAllError}, etc.). \\ \hline
+\code{/api_command_result} & \code{publisher_subscriber.py} $\rightarrow$ \code{Run_node.py}, Unity & Resultado de cada comando: \code{OK|cmd|res|} o \code{FAIL|cmd|res|maincode,subcode}. \\ \hline
+\code{/input_cartesian_path} & Unity $\rightarrow$ \code{Run_node.py} & Ruta de un archivo TXT de trayectoria para ejecutarlo en el robot físico. \\ \hline
+\code{/trajectory_state} & \code{Run_node.py} $\rightarrow$ Unity & Estado de la trayectoria: \code{ESTADO|ruta|detalle} con \code{RUNNING}, \code{DONE}, \code{ABORTED}, \code{REJECTED} o \code{STOPPED}. \\ \hline
+\code{/input_cartesian_path_preview} & Unity $\rightarrow$ \code{Run_node.py} & Ruta de un archivo TXT para reproducirlo solo en Unity (\textit{Preview}). \\ \hline
+\code{/preview_joint_position} & \code{Run_node.py} $\rightarrow$ Unity & Diez valores (\code{j1..j6}, \code{shaft}, \code{wrist}, \code{jaw_dx}, \code{jaw_sx}) durante el \textit{Preview}. \\ \hline
+\code{/ik_status} & \code{Run_node.py}, \code{MoveL.py} $\rightarrow$ Unity & Mensajes de diagnóstico: soluciones IK, avisos, validaciones y errores. \\ \hline
+\code{/endowrist_command} & Unity, \code{Run_node.py}, \code{MoveL.py} $\rightarrow$ \code{ST3215} & Consigna de la pinza \code{shaft,wrist,jaw_dx,jaw_sx} en grados. \\ \hline
+\code{/current_endowrist_position} & \code{ST3215} $\rightarrow$ Unity, \code{Run_node.py}, \code{MoveL.py} & Posición real de la pinza calculada con $M^{-1}$ a 30\,Hz. \\ \hline
+\end{longtable}
+\end{small}
+
+\subsubsection{Control de la Pinza EndoWrist Xi.}
+\paragraph{Conversión de Movimientos de Unity a Posiciones de los Servomotores.}
+En el panel EndoWrist de Unity (\code{ControlPinza.cs}), cada slider ajusta uno de los cuatro grados de libertad de la herramienta, centrados en $0.0\gr$: rotación del eje (\code{shaft}) en $[-180\gr, +180\gr]$, flexión de muñeca (\code{wrist}) en $[-70\gr, +70\gr]$ y apertura/cierre de las mandíbulas (\code{jaw_dx}, \code{jaw_sx}) en $[-60\gr, +60\gr]$. Cuando un punto se ejecuta, Unity o el gestor de trayectorias publica estos cuatro valores en \code{/endowrist_command}, y el nodo \code{ST3215_kinematics.py} los convierte a posiciones absolutas de servomotor ($[0\gr, 360\gr]$) mediante la ecuación~\eqref{eq:matriz_m_tesis}.
+
+\paragraph{Calibración Cinemática de la EndoWrist Xi.}
+Como los cables internos de la muñeca y de las mandíbulas recorren el interior del vástago y se enrollan en los cuatro tambores traseros, un giro puro del eje (\code{shaft}) o una inclinación pura de la muñeca (\code{wrist}) arrastra las guayas de las mandíbulas si los demás discos permanecen fijos. La matriz experimental $M$ (ecuación~\eqref{eq:matriz_m_tesis}) compensa ese arrastre: ante una consigna de flexión de muñeca pura de $+1.0\gr$, la segunda columna de $M$ ordena simultáneamente $+0.3402\gr$ en el disco 1, $+0.7002\gr$ en el disco 2, $-0.3614\gr$ en el disco 3 y $+0.3401\gr$ en el disco 4, de modo que las mandíbulas conservan su ángulo mientras la muñeca se inclina.
+
+\paragraph{Control de los Grados de Libertad de la Pinza.}
+A partir de la matriz $M$, la plataforma comanda de forma desacoplada tres tipos de maniobras en la punta del instrumento:
+\begin{itemize}
+    \item \textbf{Rotación axial del vástago (\code{shaft}):} giro del instrumento alrededor de su eje longitudinal.
+    \item \textbf{Orientación de la muñeca distal (\code{wrist}):} inclinación positiva o negativa de la horquilla distal.
+    \item \textbf{Apertura, cierre y guiado de mandíbulas (\code{jaw_dx} y \code{jaw_sx}):} con $(0, 0, 0, 0)$ la pinza está cerrada y con valores \textbf{positivos e iguales} se abre de forma simétrica (por ejemplo, $(0, 0, +25\gr, +25\gr)$). Con signos opuestos ambas mandíbulas se desvían hacia el mismo lado (guiñada o \textit{yaw}); en la vista frontal del instrumento, $(0, 0, 30\gr, -30\gr)$ inclina la pinza cerrada a la derecha y $(0, 0, -30\gr, 30\gr)$ a la izquierda, y combinando ambos efectos, $(0, 0, 40\gr, -10\gr)$ y $(0, 0, -10\gr, 40\gr)$ la inclinan abierta. Esta es la convención con la que se midió la matriz $M$ en la caracterización de la pinza física; el modelo 3D de Unity, cuyas mandíbulas tenían el sentido contrario, se ajustó en \code{JointStateWriter.cs} para seguirla, y el simulador de planificación exporta la pinza abierta con este mismo signo.
+\end{itemize}
+
+Por el acoplamiento de la matriz $M$, abrir las mandíbulas exige girar ampliamente los discos 1 y 4: con \code{shaft} $=$ \code{wrist} $= 0$ la apertura simétrica máxima que cabe en el rango de los servos ($180\gr \pm 180\gr$) es de $29.7\gr$ por mandíbula, y es menor cuando el eje o la muñeca están girados. Si un servo se saturara por separado, la pinza real no quedaría simplemente menos abierta, sino con el eje y la muñeca desplazados (por ejemplo, una apertura de $35\gr$ por mandíbula dejaba el eje desplazado unos $41\gr$ y la muñeca unos $18\gr$). Por ello, \code{ST3215_kinematics.py} reduce únicamente la apertura de ambas mandíbulas hasta la postura alcanzable, conservando exactos el eje y la muñeca, y lo informa; el gestor de trayectorias avisa al validar un archivo qué filas se verán afectadas. El simulador de planificación exporta la pinza abierta con $25\gr$ por mandíbula, valor que deja margen para los giros del eje.
+
+\subsubsection{Control del Robot Colaborativo AN5.}
+\paragraph{Control Cinemático del Robot.}
+En la plataforma base anterior, la cinemática inversa dependía de un script en MATLAB (\code{fr5_ik.m}) con un algoritmo numérico iterativo y semilla fija $[0, -90, 90, -90, -90, 90]\gr$. Ese método solo encontraba una de las ocho configuraciones posibles del brazo, no encadenaba la solución del punto anterior y podía no converger (devolviendo \code{NaN}).
+
+En este proyecto se reemplazó MATLAB por el módulo en Python \code{fr5_kinematics.py}, que resuelve la cinemática directa y la \textbf{cinemática inversa analítica en forma cerrada}. Desarrollando el archivo \code{fr5v6.urdf} eslabón por eslabón, el manipulador sigue la transformación de Denavit-Hartenberg clásica $T_i = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i)$ con los parámetros de la Tabla~\ref{tab:dh_fr5_tesis}. Los mismos valores se programaron en el nodo local \code{MGD_Node.cs} de Unity ($a_3 = -0.39501$\,m y $d_4 = 0.10210$\,m), de modo que la cinemática directa de Unity y la de Python coinciden exactamente.
+
+\begin{table}[H]
+\centering
+\caption{Parámetros Denavit-Hartenberg del robot AN5 (FR5) con la herramienta terminal y límites articulares usados por el software.}\label{tab:dh_fr5_tesis}
+\small
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Junta $i$} & \textbf{$\theta_i$} & \textbf{$d_i$ (m)} & \textbf{$a_i$ (m)} & \textbf{$\alpha_i$ (rad)} & \textbf{Límites articulares} \\ \hline
+1 & $q_1$ & $0.15200$ & $0.00000$ & $+\pi/2$ & $[-179\gr, +179\gr]$ \\ \hline
+2 & $q_2$ & $0.00000$ & $-0.42500$ & $0$ & $[-265\gr, +85\gr]$ \\ \hline
+3 & $q_3$ & $0.00000$ & $-0.39501$ & $0$ & $[-162\gr, +162\gr]$ \\ \hline
+4 & $q_4$ & $0.10210$ & $0.00000$ & $+\pi/2$ & $[-265\gr, +85\gr]$ \\ \hline
+5 & $q_5$ & $0.10200$ & $0.00000$ & $-\pi/2$ & $[-179\gr, +179\gr]$ \\ \hline
+6 & $q_6$ & $0.45700$ & $0.00000$ & $0$ & $[-179\gr, +179\gr]$ \\ \hline
+\end{tabular}
+\end{table}
+
+Dada una pose cartesiana objetivo del TCP $(x, y, z, r_x, r_y, r_z)$ con matriz de rotación de ejes fijos $R = R_z(r_z) R_y(r_y) R_x(r_x)$, el algoritmo obtiene primero la posición del origen del marco 5 restando el offset axial $d_6$ sobre el eje de aproximación $\vec{a}$ ($\vec{p}_{05} = \vec{p} - d_6 \vec{a}$) y calcula de forma cerrada las $8$ ramas geométricas ($2$ de hombro $\times$ $2$ de muñeca $\times$ $2$ de codo), junto con sus variantes equivalentes por $\pm 360\gr$ dentro de los límites de $J_2$ y $J_4$.
+
+Para seleccionar la solución entre todas las ramas válidas, la función \code{ik_mejor()} evalúa la distancia ponderada respecto a una semilla articular $\vec{q}_{\text{semilla}}$:
+\begin{equation}
+C(\vec{q}) = \sqrt{\sum_{i=1}^{6} w_i \left(q_i - q_{\text{semilla},i}\right)^2}, \quad \vec{w} = [6,\; 5,\; 4,\; 3,\; 2,\; 1]
+\end{equation}
+y descarta cualquier solución que exija un salto mayor a $\Delta q_{\max} = 90.0\gr$ (\code{--salto-max}) en alguna articulación. En el modo Cartesiano interactivo la semilla se encadena automáticamente:
+\begin{itemize}
+    \item Al iniciar, la semilla es la postura real del robot (si está conectado) o la configuración Home $\vec{q}_{\text{home}}$ definida en \code{RobotHomeConfig.cs}.
+    \item Cada vez que se presiona \textit{Add}, la solución obtenida se envía como semilla (\code{x,y,z,rx,ry,rz,j1..j6}) para el siguiente punto.
+    \item \textit{Remove} devuelve la semilla a la solución del punto anterior (\code{POP_SEED}).
+    \item \textit{Reset} toma como semilla la postura actual del robot físico o, sin conexión, la del robot virtual (\code{RESET_SEED}).
+\end{itemize}
+
+\paragraph{Comunicación con el Controlador del AN5.}
+El enlace con el controlador FAIRINO (IP \code{192.168.58.2}) se divide en dos canales dentro del workspace \code{ros2_ws}:
+\begin{enumerate}
+    \item \textbf{Telemetría y alarmas (\code{publisher_subscriber.py}, XML-RPC puerto \code{20003}):} un hilo dedicado, independiente del ejecutor de ROS 2, lee las articulaciones cada $20$\,ms (\code{GetActualJointPosDegree}), la pose del TCP uno de cada tres ciclos (\code{GetActualTCPPose}) y el código de alarma cada $0.5$\,s (\code{GetRobotErrorCode}). Cada llamada usa un transporte con tiempos de espera cortos ($50$\,ms de respuesta y reintento inmediato por una conexión nueva), porque una llamada XML-RPC sin tiempo de espera podía bloquear la lectura durante más de un segundo. Las lecturas se validan antes de publicarse (código de retorno $0$, seis valores finitos dentro de $\pm 360\gr$ y descarte de respuestas vacías).
+    \item \textbf{Comandos de movimiento (\code{fr_ros2}, TCP puerto \code{8080}):} el servicio \code{/FR_ROS_API_service} traduce instrucciones como \code{JNTPoint}, \code{MoveJ}, \code{MoveL}, \code{SplineStart}, \code{SplinePTP}, \code{SplineEnd}, \code{DragTeachSwitch}, \code{ResetAllError} y \code{StopMotion} a tramas TCP. \code{publisher_subscriber.py} reenvía al servicio los comandos publicados en \code{/api_command} y publica el resultado de cada uno en \code{/api_command_result}.
+\end{enumerate}
+
+Durante las pruebas físicas se corrigieron tres problemas del servidor \code{ROS_API.cpp}:
+\begin{itemize}
+    \item \textbf{Lectura de respuestas:} el método \code{_send_data_factory_callback()} original esperaba $30$\,ms y hacía una única lectura de $128$ bytes, por lo que mezclaba respuestas atrasadas y producía los errores \code{-1012} (trama incompleta) y \code{-1092}/\code{-1074} (error de cinemática). Ahora vacía el socket antes de cada envío, acumula la respuesta en un buffer de $512$ bytes y espera hasta $3$\,s la trama cuyo contador coincide con el del comando enviado.
+    \item \textbf{Suavizado por punto:} \code{MoveJ} y \code{MoveL} aceptan un tercer argumento opcional de \textit{blend} (\code{MoveJ(JNT1,10,80)} en ms o \code{MoveL(JNT1,10,8)} en mm). El valor $0$ frena exactamente en el punto sin bloquear el servicio; $-1$ corresponde al movimiento bloqueante de la API FAIRINO y no se utiliza.
+    \item \textbf{Comandos innecesarios:} se eliminaron los \code{StartJOG} y \code{StopMotion} que los scripts base enviaban al inicio de cada trayectoria y que provocaban un brinco de $J_6$.
+\end{itemize}
+
+Una consecuencia importante es que el código de respuesta \code{0} no prueba que el controlador haya rechazado el movimiento: \code{ROS_API.cpp} también lo devuelve cuando la respuesta tarda más de $3$\,s, aunque la trama ya se haya enviado. Por eso la plataforma \textbf{no reenvía} un comando que devuelve \code{0} (lo duplicaría) y solo considera fallo real una alarma activa en \code{/robot_error_code}, un rechazo explícito (\code{-1}) o la caída del servicio.
+
+\paragraph{Diferencias con la Plataforma Base.}
+La Tabla~\ref{tab:base_vs_actual_tesis} resume cómo cambió la comunicación y el envío de movimientos respecto al proyecto base desarrollado en MATLAB.
+
+\begin{small}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{5.9cm}|>{\raggedright\arraybackslash}p{6.8cm}|}
+\caption{Comparación entre la plataforma base (MATLAB) y la plataforma desarrollada.}\label{tab:base_vs_actual_tesis}\\
+\hline
+\textbf{Aspecto} & \textbf{Plataforma base} & \textbf{Plataforma desarrollada} \\ \hline
+\endfirsthead
+\hline
+\textbf{Aspecto} & \textbf{Plataforma base} & \textbf{Plataforma desarrollada} \\ \hline
+\endhead
+Cinemática inversa & Numérica (MATLAB), semilla fija, una sola rama. & Analítica cerrada en Python, 8 ramas, semilla encadenada. \\ \hline
+Trayectoria articular & \code{SplineStart}/\code{SplinePTP}/\code{SplineEnd} sin delay; \code{MoveJ} con espera de $0.5\gr$ (sin tiempo límite) con delay. & Spline continuo; los puntos con delay se validan a $\pm 2\gr$ con tiempo prudente y ventana de $5$\,s. \\ \hline
+Trayectoria cartesiana & \code{MoveL} punto a punto con espera de $1\gr$ en cada punto. & \code{MoveL} continuo con suavizado adaptativo; validación $\pm 2\gr$ solo en los puntos con delay. \\ \hline
+Formato articular & Archivo con pose cartesiana que se convertía con IK. & Archivo con las juntas $J_1\dots J_6$ en grados, sin IK. \\ \hline
+Respuestas del driver & No se revisaban (fire-and-forget). & Confirmación de cada comando en \code{/api_command_result}; control de flujo de un comando a la vez. \\ \hline
+Alarmas & No se leían. & \code{GetRobotErrorCode} a 2\,Hz; abortan la trayectoria y detienen el robot. \\ \hline
+Telemetría & Temporizador de ROS sin tiempo de espera, con registro por mensaje. & Hilo propio con tiempos de espera, reintentos y validación de lecturas. \\ \hline
+Pinza & No existía. & Sincronizada por telemetría durante el movimiento y confirmada en aperturas y cierres. \\ \hline
+\end{longtable}
+\end{small}
+
+\subsubsection{Ejecución de Trayectorias.}
+\paragraph{Formatos de Archivo.}
+Todas las trayectorias (archivos guardados desde los paneles, archivos cargados en el panel TXT y archivos exportados por el simulador de planificación quirúrgica) usan un encabezado en la primera línea y filas de $8$ o $12$ columnas separadas por comas (Tabla~\ref{tab:columnas_txt_tesis}). Existen dos formatos:
+\begin{itemize}
+    \item \textbf{\code{articular}:} las seis primeras columnas son los ángulos $J_1\dots J_6$ en grados. Se ejecutan tal cual, sin cinemática inversa, de modo que el robot recibe exactamente las juntas que se programaron o planificaron (por ejemplo, las que respetan el punto de fulcro en el simulador quirúrgico). La pose cartesiana se calcula con la cinemática directa solo para las validaciones de seguridad. Lo generan los paneles Articular (\code{ArticularPoints.txt}) y Record (\code{RecordPoints.txt}) y el simulador de planificación (\code{ArticularPoints_<fecha>.txt}).
+    \item \textbf{\code{cartesiano}:} las seis primeras columnas son la pose $X, Y, Z, r_x, r_y, r_z$; el gestor obtiene las juntas con la cinemática inversa encadenada. Lo generan el panel Cartesiano (\code{CartesianoPoints.txt}) y el simulador (\code{CartesianPoints_<fecha>.txt}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Columnas de los archivos TXT de trayectoria.}\label{tab:columnas_txt_tesis}
+\small
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{4.2cm}|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Columnas} & \textbf{Campo} & \textbf{Unidad} & \textbf{Descripción} \\ \hline
+1 -- 6 & \code{J1..J6} (articular) o \code{X,Y,Z,Rx,Ry,Rz} (cartesiano) & $\gr$ / mm, $\gr$ & Juntas del robot, o posición del TCP respecto a la base y orientación RPY de ejes fijos ($R = R_z R_y R_x$). \\ \hline
+7 & \code{speed} & \% ($1\dots 100$) & Velocidad del movimiento hacia el punto. \\ \hline
+8 & \code{delay} & s & Tiempo de espera en el punto; si es mayor que $0$ el punto se valida (Tabla~\ref{tab:politica_ejecucion_tesis}). \\ \hline
+9 -- 12 & \code{shaft, wrist, jaw_dx, jaw_sx} & $\gr$ & Consignas de los cuatro grados de libertad de la pinza (opcionales). \\ \hline
+\end{tabularx}
+\end{table}
+
+Antes de mover el robot, \code{fr5_trajectory_manager.py} valida el archivo completo y lo rechaza (indicando la fila y el motivo) si alguna fila incumple: velocidad entre $1$ y $100$\%, delay no negativo, límites articulares de la Tabla~\ref{tab:dh_fr5_tesis}, caja de trabajo $X, Y \in [-850, 850]$\,mm y $Z \in [-250, 850]$\,mm, protección de muñeca $r_x \in [-180\gr, -20\gr] \cup [20\gr, 180\gr]$, combinación permitida de $J_4$ y $J_5$, salto articular máximo de $45\gr$ entre filas y, en archivos cartesianos, salto máximo de $250$\,mm y $45\gr$ de orientación. Se ejecutan \textbf{todos} los puntos del archivo, sin reducción: solo se omite el envío de un punto que está a menos de $0.02\gr$ del anterior, para no crear segmentos de longitud nula.
+
+\paragraph{Política de Ejecución.}
+La ejecución distingue los puntos sin delay, donde se confía en el lazo interno del controlador, de los puntos con delay, donde el operador pide certeza de postura antes de continuar (Tabla~\ref{tab:politica_ejecucion_tesis}).
+
+\begin{table}[H]
+\centering
+\caption{Política de ejecución de trayectorias (aplica igual a archivos articulares y cartesianos).}\label{tab:politica_ejecucion_tesis}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.4cm}|}
+\hline
+\textbf{Escenario} & \textbf{Comportamiento} & \textbf{Detiene o aborta} \\ \hline
+1. Sin delay & Envío continuo sin verificar el error de llegada (spline en articular, \code{MoveL} suavizado en cartesiano). & Alarma del controlador, rechazo \code{-1}, caída del servicio o \textit{Stop}. \\ \hline
+2. Con delay & Parada completa en el punto; con el robot en reposo se exige error articular $\le 2.0\gr$ (y de la pinza $\le 2.5\gr$). Si no se cumple, se vigila durante $5.0$\,s; si entra en tolerancia, se ejecuta el delay y se continúa. & Lo anterior y no cumplir la tolerancia tras $5.0$\,s (se envía \code{StopMotion()}). \\ \hline
+3. Combinado & Tramos sin delay continuos y sin verificación; cada punto con delay aplica la regla 2. & Lo anterior, solo en los puntos con delay. \\ \hline
+4. Larga sin delay (opcional) & Con \code{--particionar-largas}, más de $200$ puntos sin delay se dividen en cuatro partes con un delay de $0.2$\,s en cada corte, validado con la regla 2. Desactivada por defecto. & Igual que la regla 2 en los cortes. \\ \hline
+\end{tabularx}
+\end{table}
+
+Además de los puntos con delay, el movimiento se corta (el robot se detiene en el punto) en el último punto, en los vértices donde dos filas consecutivas repiten la misma postura ($\Delta q \le 0.001\gr$) y, en modo con pinza, en las aperturas y cierres de mandíbulas y en los movimientos de la pinza con el robot quieto. Esos cortes no se validan a $\pm 2\gr$ salvo que el punto tenga delay.
+
+Para no bloquear nunca el sistema, cada espera tiene un tiempo prudente calculado con la duración estimada del tramo:
+\begin{equation}
+t_{\text{est}} = \frac{\sum_k \max_i |\Delta q_{i,k}|}{v\% \cdot 180\gr/\text{s}}, \qquad t_{\text{prudente}} = \max\left(8\,\text{s},\; 3\,t_{\text{est}} + 4\,\text{s}\right)
+\end{equation}
+En los tramos sin delay, el fin del tramo se declara cuando el robot llega a menos de $2\gr$ del punto o queda en reposo; mientras la telemetría muestre movimiento no se da por terminado (con un tope de seguridad de $\max(30\,\text{s}, 10\,t_{\text{est}} + 10\,\text{s})$).
+
+\paragraph{Ejecución Articular.}
+El gestor (\code{fr5_trajectory_manager.py}) ejecuta una trayectoria articular de la siguiente forma:
+\begin{enumerate}
+    \item \textbf{Preparación:} envía \code{DragTeachSwitch(0)} y \code{ResetAllError()} y espera a leer el controlador sin alarma (\code{0,0}) durante un máximo de $3$\,s. Si la alarma persiste, la trayectoria se rechaza sin mover el robot.
+    \item \textbf{Aproximación:} si el robot está a más de $1\gr$ del primer punto, se aproxima con un \code{MoveJ} de suavizado nulo.
+    \item \textbf{Tramos spline:} entre cortes consecutivos envía \code{SplineStart()}, luego \code{JNTPoint} y \code{SplinePTP} por cada punto y finalmente \code{SplineEnd()}, de modo que el controlador traza una sola curva continua por todos los puntos del tramo, como en el proyecto base. Un tramo de un solo punto se envía con \code{MoveJ}. Los puntos se registran en cinco posiciones de memoria rotativas (\code{JNT1}\dots\code{JNT5}), lo cual es seguro porque el driver copia las juntas en el momento del \code{SplinePTP}.
+    \item \textbf{Control de flujo:} cada comando se publica en \code{/api_command} y se espera su resultado en \code{/api_command_result} (máximo $4$\,s) antes de enviar el siguiente. Así nunca se acumulan mensajes en las colas de ROS. Si el puente no publica resultados, los comandos se envían con pausas fijas de $30$\,ms.
+    \item \textbf{Pinza:} durante un spline, un hilo auxiliar publica la consigna de la pinza de cada punto cuando la telemetría muestra que el robot pasa por él. En los cortes de pinza, la consigna se envía con el robot ya detenido y se confirma la llegada de los servos.
+\end{enumerate}
+
+\paragraph{Ejecución Cartesiana.}
+La trayectoria cartesiana la ejecuta \code{MoveL.py}, lanzado por el gestor como proceso independiente; el código de salida y el archivo \code{movel_status.txt} informan el resultado y el motivo exacto a Unity. Para cada punto se registra la solución de la cinemática inversa de Python con \code{JNTPoint} y se envía \code{MoveL(JNTk, vel, blend)}: el controlador traza la recta cartesiana sin calcular su propia cinemática inversa, lo que evitó los saltos de rama y el error \code{-1074}. Para que el movimiento continuo no presente micro saltos se aplican tres medidas:
+\begin{itemize}
+    \item \textbf{Puntos sobre la recta:} un punto intermedio que ya está sobre la recta entre sus vecinos (posición a menos de $0.25$\,mm, orientación a menos de $0.25\gr$ y pinza a menos de $1\gr$ de la interpolación) no genera un \code{MoveL} propio. La trayectoria es la misma, pero el tramo resultante es lo bastante largo para que el controlador pueda suavizar la esquina (longitud máxima de $60$\,mm).
+    \item \textbf{Suavizado adaptativo:} el radio de \textit{blend} de cada punto es $\min(8\,\text{mm},\; 0.45 \cdot \ell_{\min})$, donde $\ell_{\min}$ es el tramo vecino más corto; en los cortes y en los puntos con delay vale $0$.
+    \item \textbf{Cola limitada:} se mantienen como máximo dos \code{MoveL} pendientes en el controlador. Un punto se da por pasado cuando el robot está muy cerca de él o cuando alcanzó su máxima cercanía y empieza a alejarse; este criterio funciona también en las reversas de la trayectoria.
+\end{itemize}
+
+\paragraph{Estados y Manejo de Fallos.}
+El nodo principal ejecuta una sola trayectoria a la vez en un hilo propio y publica su estado en \code{/trajectory_state}: \code{RUNNING} al aceptarla y, al terminar, \code{DONE}, \code{ABORTED} (alarma, rechazo o tolerancia incumplida en un delay; el robot se detiene con \code{StopMotion()}), \code{REJECTED} (archivo inválido, controlador en alarma o trayectoria ya en curso) o \code{STOPPED} (botón \textit{Stop}). El detalle indica el punto y el motivo. Cualquier error interno inesperado también termina con un estado y, si ya se había enviado movimiento, detiene el robot.
+
+\subsubsection{Planificación de Trayectorias.}
+\paragraph{Definición de Puntos de Referencia.}
+La plataforma permite definir puntos de referencia (\textit{waypoints}) de cuatro maneras:
+\begin{enumerate}
+    \item \textbf{Modo Articular (\code{ControlArticular.cs}):} el operador define los seis ángulos $J_1\dots J_6$, la velocidad, el retardo y la postura de la pinza. Al pulsar \textit{Add}, \code{MGD_Node.ComputeMGD()} calcula localmente la pose cartesiana para mostrarla; el archivo guarda las juntas (formato \code{articular}).
+    \item \textbf{Modo Cartesiano (\code{CartesianStateWriterNew.cs}):} el operador ingresa $(X, Y, Z, r_x, r_y, r_z)$ dentro de la caja de trabajo ($X, Y \in [-850, 850]$\,mm, $Z \in [-250, 850]$\,mm, $r_x \in [-180\gr, -20\gr] \cup [20\gr, 180\gr]$). Al pulsar \textit{Add} se envía la pose con la semilla del punto anterior a \code{Run_node.py}, que devuelve las juntas para actualizar el modelo virtual.
+    \item \textbf{Modo Record (\code{Record_Panel.cs}):} captura puntos de la telemetría del robot físico junto con la postura configurada en el panel EndoWrist y los guarda en formato \code{articular}.
+    \item \textbf{Modo TXT (\code{Sendtxt.cs}):} carga archivos de trayectoria guardados o exportados para previsualizarlos en Unity (\textit{Preview}) o ejecutarlos en el robot físico.
+\end{enumerate}
+
+\paragraph{Trayectorias del Simulador de Planificación Quirúrgica.}
+Las trayectorias de las tareas de agarre se generan con un simulador externo del sistema acoplado AN5 + EndoWrist (\code{psm_ur5_simulator_gui_v2.py}), que planifica el movimiento de la pinza respetando el punto de fulcro y calcula las juntas del robot para cada punto. El simulador exporta dos archivos equivalentes: \code{ArticularPoints_<fecha>.txt} con las juntas calculadas (formato \code{articular}) y \code{CartesianPoints_<fecha>.txt} con la pose cartesiana correspondiente. Ejecutar el archivo articular garantiza que el robot reproduzca exactamente las juntas planificadas, sin una segunda cinemática inversa.
+
+\subsubsection{Resumen del Flujo de Software de Integración.}
+La Figura~\ref{fig:flujo_final_tesis} sintetiza el flujo completo de una trayectoria, desde la programación en Unity hasta la confirmación del resultado.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[unity, minimum width=4.4cm, minimum height=1.5cm] (a) {\textbf{1. Unity}\\programa los puntos\\(paneles o archivo TXT)};
+\node[safe, minimum width=4.4cm, minimum height=1.5cm, right=2.0cm of a] (b) {\textbf{2. \code{SafetyRobot.cs}}\\saltos $\le 45\gr$, $\le 250$\,mm\\y $\le 45\gr$ de orientación};
+\node[ros, minimum width=4.4cm, minimum height=1.5cm, right=2.0cm of b] (c) {\textbf{3. \code{Run_node.py}}\\valida formato, límites,\\caja de trabajo y saltos};
+\node[dec, below=1.3cm of c] (d) {¿Formato?};
+\node[ros, minimum width=4.4cm, minimum height=1.5cm, below left=1.3cm and 0.2cm of d] (e) {\textbf{4a. Articular}\\tramos spline\\\code{SplineStart} / \code{SplinePTP} / \code{SplineEnd}};
+\node[ros, minimum width=4.4cm, minimum height=1.5cm, below right=1.3cm and 0.2cm of d] (f) {\textbf{4b. Cartesiano}\\\code{MoveL.py}: \code{MoveL} continuo\\con suavizado adaptativo};
+\node[hw, minimum width=10.4cm, minimum height=1.3cm, below=3.6cm of d] (g) {\textbf{5. Robot AN5} (\code{fr_ros2} $\rightarrow$ controlador FR5) \quad y \quad \textbf{pinza} (\code{ST3215_kinematics.py} $\rightarrow$ servos)};
+\node[neutral, minimum width=4.4cm, minimum height=1.5cm] (i) at (a |- g) {\textbf{6. Supervisión}\\telemetría 50\,Hz, alarmas 2\,Hz,\\validación $\pm 2\gr$ en los delays};
+\node[unity, minimum width=4.4cm, minimum height=1.5cm] (j) at (a |- e) {\textbf{7. \code{/trajectory_state}}\\\code{DONE}, \code{ABORTED}, \code{REJECTED}\\o \code{STOPPED} al panel de Unity};
+
+\draw[arr] (a) -- node[lbl, above=3pt] {\textit{Send}} (b);
+\draw[arr] (b) -- node[lbl, above=3pt] {envío} (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d.west) -| node[lbl, above=3pt, pos=0.3] {articular} (e.north);
+\draw[arr] (d.east) -| node[lbl, above=3pt, pos=0.3] {cartesiano} (f.north);
+\draw[arr] (e.south) -- (e.south |- g.north);
+\draw[arr] (f.south) -- (f.south |- g.north);
+\draw[arr] (g.west) -- (i.east);
+\draw[arr] (i.north) -- (j.south);
+\draw[arr, dashed] (j.north) -- node[lbl, right=3pt] {resultado} (a.south);
+\end{tikzpicture}%
+}
+\caption{Flujo general de ejecución de una trayectoria en la plataforma.}\label{fig:flujo_final_tesis}
+\end{figure}
+
+\subsection{Diseño del Entorno de Validación.}
+\subsubsection{Configuración Física del Entorno.}
+El entorno físico de pruebas en el laboratorio se compone de:
+\begin{itemize}
+    \item El manipulador colaborativo \textbf{AN5 (FAIRINO FR5)} fijado sobre su mesa de trabajo, con el módulo de motorización impreso en 3D y la pinza \textbf{EndoWrist Xi} (ProGrasp 471093) acoplada coaxialmente a la brida del sexto eje.
+    \item Conexión Ethernet directa entre el computador de control y el controlador del robot (subred \code{192.168.58.X}, controlador en \code{192.168.58.2}).
+    \item Conexión USB serie (\code{/dev/ttyUSB0} a $115200$ baudios) hacia la tarjeta maestra de los cuatro servomotores y su fuente de alimentación DC.
+\end{itemize}
+
+\subsubsection{Registro de Datos Experimentales.}
+Para registrar y auditar cada ensayo se implementó el script \code{grabar_telemetria.py}, que guarda en un archivo CSV a $50$\,Hz ($\Delta t = 0.020$\,s, $300$\,s por defecto, configurable con \code{--duracion}) la marca de tiempo, los seis ángulos articulares reales, la pose del TCP reportada por el controlador, los cuatro ángulos reales de la pinza y todos los mensajes de control del ensayo: comandos enviados al robot y a la pinza, pedidos y resultados de cinemática, archivos de trayectoria ejecutados y mensajes de \code{/ik_status}. Estos registros permitieron diagnosticar los rechazos y las micro paradas descritos en esta sección y comparar el comportamiento antes y después de cada cambio.
+
+Para probar la interfaz sin hardware se dispone además del emulador \code{simulador_completo.py}, que reproduce un archivo de trayectoria publicando la posición del robot y de la pinza en los mismos tópicos que el sistema real.
+
+\paragraph{Comprobación de la cinemática directa e inversa con telemetría real.}
+A partir de una captura continua de $60$\,s sobre el robot real (\code{telemetria_20261113_155448.csv}, $2995$ muestras a $50$\,Hz) se validó numéricamente el modelo cinemático (Tabla~\ref{tab:validacion_cinematica_tesis}):
+\begin{itemize}
+    \item La geometría Denavit-Hartenberg ($d_1, a_2, a_3, d_4, d_5$) y la convención RPY ($R = R_z R_y R_x$) coinciden con el controlador, con un error medio de orientación de $0.067\gr$ y de posición de $0.75$\,mm una vez alineada la longitud del TCP.
+    \item Dentro de los límites articulares, \code{ik_mejor()} recupera en el $100\%$ de las muestras la configuración articular real con un error menor a $0.01\gr$.
+    \item La comparación detectó un desfase constante de $100.0$\,mm a lo largo del eje $Z$ de la herramienta: en el controlador (herramienta n.º 2) se había ingresado $Z_{\text{tool}} = 457.0$\,mm medidos desde la cara de la brida, por lo que operaba con $557.0$\,mm desde $J_6$, mientras el software usa $d_6 = 457.0$\,mm desde el origen de $J_6$.
+\end{itemize}
+
+Tras corregir la herramienta en el controlador, la telemetría del 27 de noviembre (\code{telemetria_20261127_140154.csv}, $750$ muestras evaluadas) confirma $d_6 = 0.457$\,m desde $J_6$: el error medio entre la cinemática directa del software y el TCP del controlador es de $0.23$\,mm en posición y $0.026\gr$ en orientación. Los valores máximos ($3.5$\,mm y $0.54\gr$) corresponden a instantes de movimiento en los que la pose del TCP se lee uno de cada tres ciclos y no coincide exactamente con la lectura articular.
+
+\begin{table}[H]
+\centering
+\caption{Comprobación cinemática frente a telemetría real del robot AN5.}\label{tab:validacion_cinematica_tesis}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Prueba} & \textbf{Resultado} & \textbf{Detalle} \\ \hline
+Geometría DH ($d_1, a_2, a_3, d_4, d_5$) & Correcta & Error medio de posición de $0.75$\,mm al unificar $d_6$ (13-nov). \\ \hline
+Convención RPY ($R = R_z R_y R_x$) & Correcta & Error medio de orientación de $0.067\gr$ (13-nov). \\ \hline
+FK Unity (\code{MGD_Node.cs}) vs. Python & $0.000$\,mm & Coincidencia exacta tras unificar $a_3 = -0.39501$\,m y $d_4 = 0.1021$\,m. \\ \hline
+Recuperación articular con \code{ik_mejor()} & $100\%$ & Error $< 0.01\gr$ en todas las muestras dentro de límites. \\ \hline
+Offset axial del TCP ($d_6$) & Resuelto & $d_6 = 0.457$\,m confirmado: $0.23$\,mm y $0.026\gr$ de error medio (27-nov, 750 muestras). \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{marcaplaceholder}
+\textbf{Resultados experimentales finales (gráficas y tablas de pruebas):}\\
+Insertar las gráficas de seguimiento articular, cartesiano (\code{MoveL}) y de los cuatro grados de libertad de la pinza EndoWrist Xi capturadas con \code{grabar_telemetria.py} con la política de ejecución descrita en esta sección.
+\end{marcaplaceholder}

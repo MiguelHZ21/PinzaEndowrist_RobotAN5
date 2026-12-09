@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,latexsym,cancel}
+\usepackage{graphicx,epsfig}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{capt-of}
+\usepackage{sidecap}
+\sidecaptionvpos{figure}{c}
+\captionsetup[table]{name=Tabla}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{rotating}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{anysize}
+\marginsize{2cm}{2cm}{2cm}{2cm}
+\usepackage[nocompress]{cite}
+\usepackage{comment}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,babel}
+\usepackage{appendix}
+\renewcommand{\appendixname}{Apéndices}
+\renewcommand{\appendixtocname}{Apéndices}
+\renewcommand{\appendixpagename}{Apéndices}
+\usepackage{xurl}   % permite cortar nombres largos de código/rutas en cualquier carácter
+\usepackage[colorlinks=true,plainpages=true,citecolor=blue,linkcolor=black,urlcolor=blue!60!black]{hyperref}
+
+% Encabezado y pie de página
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Universidad del Cauca}
+\fancyhead[R]{\footnotesize }
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{\footnotesize }
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Colores y formato de código y cajas de revisión
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{primary}{RGB}{14, 76, 146}
+\definecolor{accent}{RGB}{202, 105, 12}
+
+\DeclareMathOperator{\sen}{sen}
+% \code{...}: nombres de archivos, funciones y tópicos en monoespaciado. Se escribe tal cual
+% (con _ sin escapar) y se corta automáticamente al final de la línea para no invadir el margen.
+\DeclareUrlCommand\code{\urlstyle{tt}}
+\newcommand{\gr}{^{\circ}}
+\newtcolorbox{cajapendiente}{
+  breakable, colback=yellow!22, colframe=yellow!55!black, boxrule=0.6pt, arc=1mm,
+  left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm, before skip=8pt, after skip=8pt
+}
+\newcommand{\pendiente}[1]{\begin{cajapendiente}\textbf{[PENDIENTE / POR CONFIRMAR]:} #1\end{cajapendiente}}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  frame=single,
+  breaklines=true,
+  backgroundcolor=\color{gray!8},
+  columns=fullflexible,
+  keepspaces=true
+}
+
+\newtcolorbox{marcaplaceholder}[1][]{
+  colback=accent!8,
+  colframe=accent!80!black,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={EVIDENCIA O DATO PENDIENTE DE INSERCIÓN MANUAL},
+  arc=1.5mm,
+  boxrule=1.0pt,
+  breakable,
+  left=3mm, right=3mm, top=2mm, bottom=2mm,
+  #1
+}
+
+\tikzset{
+  blk/.style={draw, rounded corners=3pt, align=center, minimum height=0.85cm, font=\small, fill=white, thick, inner sep=4pt},
+  unity/.style={blk, fill=blue!10, draw=blue!60!black},
+  ros/.style={blk, fill=orange!15, draw=orange!70!black},
+  hw/.style={blk, fill=green!12, draw=green!50!black},
+  safe/.style={blk, fill=red!10, draw=red!60!black},
+  neutral/.style={blk, fill=gray!10, draw=gray!60!black},
+  dec/.style={draw, diamond, aspect=2.4, align=center, font=\footnotesize, fill=yellow!18, inner sep=1pt, thick},
+  arr/.style={-{Stealth[length=2.3mm]}, thick},
+  darr/.style={{Stealth[length=2.3mm]}-{Stealth[length=2.3mm]}, thick},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center}
+}
+
+% Evita que las líneas con términos largos invadan el margen derecho
+\setlength{\emergencystretch}{3em}
+\setlength{\arrayrulewidth}{0.4mm}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.35}
+
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\titleformat{\paragraph}{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+
+
+\begin{document}
+
+%-------------------------- PORTADA ----------------------------------
+\begin{center}																
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}			%%%\left %%%
+\vspace*{0.5cm}	 
+%\includegraphics[scale = 0.8]{imagenes/escudo_u.png}
+\textsc{\huge Universidad del Cauca }\\[1.5cm]	
+\includegraphics[scale = 0.8]{imagenes/escudo_u.png}\\
+
+\vspace{1cm}
+\textsc{\LARGE FACULTAD DE INGENIERÍA ELECTRÓNICA Y \\[1ex]
+TELECOMUNICACIONES.}
+										
+\vspace*{1cm}
+\Large{Trabajo de Grado para Optar por el Título de\\
+Ingeniero en Automática Industrial.}
+\vspace*{1cm}
+	
+{ \huge \bfseries Automatización y Control de la Pinza Laparoscópica EndoWrist Xi como Herramienta Terminal del Robot Colaborativo AN5.}
+\vspace*{1.5cm}
+
+\LARGE{ Miguel Stiven Hernandez Mendieta.}\\
+\vspace{0.5CM}
+\LARGE{Cristian Alexis Gonzalez Gutierrez.}
+\vspace{1.5CM}
+
+
+\textbf{
+Popayán - Cauca. }
+\begin{center}
+    Abril \the\year
+\end{center}										  						
+\end{center}
+
+%-----------------NOTA DE ACEPTACION--------------
+\newpage
+\hfill
+\begin{minipage}{0.6\textwidth}
+\raggedright
+\vspace{1.5cm}
+Nota de Aceptación.\\
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill}\\ 
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill}\\ 
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill} \\
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill} \\
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill}\\ 
+\vspace{0.5cm}
+\makebox[3.5in]{\hrulefill}\\ 
+\begin{flushright} \large
+\vspace{3cm}	
+    
+
+    Director: \makebox[2.5in]{\hrulefill} \\
+    Hermes Fabian Vargas Rosero.\\
+    %Director\\
+    %C.C. 10697021
+
+    \vspace{1.3 cm}
+    \makebox[2.5in]{\hrulefill}\\ 
+    Firma del Jurado.\\
+
+    \vspace{1.3 cm}
+    \makebox[2.5in]{\hrulefill}\\ 
+    Firma del Jurado.
+
+\end{flushright}
+\end{minipage}
+
+\vfill
+
+\begin{flushleft}
+\textbf{ Popayán - Cauca. }\\
+\vspace{0.3cm}
+\hspace{1cm }Abril \the\year	
+\end{flushleft}
+
+
+%--------------------AGRADECIMIENTOS--------------
+\newpage
+\input{Agradecimientos}
+
+%--------------------RESUMEN--------------
+\newpage
+\input{Resumen}
+
+%--------------------ABSTRACT--------------
+\newpage
+\input{Abstract}
+
+%----------------------TABLA DE CONTENIDO-----------------------
+\newpage	
+\tableofcontents
+
+%----------------------TABLA DE FIGURAS-------------------------
+\newpage
+\renewcommand{\listfigurename}{Lista de Figuras.}
+\listoffigures
+
+%----------------------TABLA DE TABLAS----------------------------
+\newpage
+\renewcommand{\listtablename}{Lista de Tablas.}
+\listoftables
+
+% Orden de aparición de las referencias en la bibliografía (antes con \phantom{\cite...}, que desbordaba la línea)
+\nocite{REFERENCIA25,REFERENCIA26,REFERENCIA27,REFERENCIA28,REFERENCIA2,REFERENCIA4,REFERENCIA10,REFERENCIA1,REFERENCIA3,REFERENCIA29,REFERENCIA16,REFERENCIA17,REFERENCIA30,REFERENCIA18,REFERENCIA19,REFERENCIA20,REFERENCIA7,REFERENCIA5,REFERENCIA6,REFERENCIA11,REFERENCIA12,REFERENCIA9,REFERENCIA15,REFERENCIA13,REFERENCIA8,REFERENCIA22,REFERENCIA24,REFERENCIA21,REFERENCIA23}
+
+\newpage
+%--------------------INTRODUCCION--------------
+\input{Introduccion}
+
+%---------------------ESTADO DEL ARTE----------------------
+
+\newpage
+\input{EstadoDelArte}
+
+
+%---------------------metodologia----------------------
+\newpage
+%metodologia------------
+\input{Metodologia}
+
+%---------------------cronograma----------------------
+
+\newpage
+
+%cronograma------------
+%\input{Cronograma}
+
+%---------------------Recursos, presupuesto y fuentes de financiación.----------------------
+
+\newpage
+
+%Recursos, presupuesto y fuentes de financiación.------------
+
+%\input{Recursos}
+
+
+
+%---------------------Condiciones de entrega.----------------------
+
+\newpage
+
+%Condiciones de entrega.------------
+\section{CONDICIONES DE ENTREGA.}
+\begin{itemize}
+   \item Monografía con los resultados del proyecto.
+
+\item Acople motorizado de la pinza EndoWrist Xi.
+
+\item Aplicación de manipulación.
+
+\item Algoritmos de control del sistema.
+
+\item Artículo para publicación en revista indexada.
+
+\end{itemize}  
+
+
+
+%---------------------Referencias.----------------------
+
+\newpage
+
+%Referencias.------------
+\bibliographystyle{ieeetr}
+\bibliography{bibtex}
+
+
+
+%----------Acta Propiedad Intelectual------
+%\input{ActaDePropiedad}
+\end{document}
