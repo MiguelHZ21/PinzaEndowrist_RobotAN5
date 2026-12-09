@@ -70,8 +70,8 @@ ROS_API::ROS_API(const std::string node_name):FRAPI_base(),rclcpp::Node(node_nam
     this->declare_parameter<double>("MoveJLC_eaxis2",0);
     this->declare_parameter<double>("MoveJLC_eaxis3",0);
     this->declare_parameter<double>("MoveJLC_eaxis4",0);
-    this->declare_parameter<float>("MoveJ_blendT",500);
-    this->declare_parameter<float>("MoveL_blendR",500);
+    this->declare_parameter<float>("MoveJ_blendT",80);//80 ms: suavizado proporcional a pasos de ~2° (antes 500)
+    this->declare_parameter<float>("MoveL_blendR",8);//8 mm: suavizado proporcional a pasos de ~10 mm (antes 500)
     this->declare_parameter<float>("MoveC_blendR",500);
     this->declare_parameter<float>("MoveL_search",0);
     this->declare_parameter<uint8_t>("MoveJLC_offset_flag",0);
@@ -244,22 +244,39 @@ void ROS_API::_selectfunc(std::string func_name){
 
 int ROS_API::_send_data_factory_callback(std::string data){
     using namespace std::chrono_literals;
-    static char recv_buff[128];
+    static char recv_buff[512];
+    if(!_skip_answer_flag){
+        // Limpiar cualquier trama residual previa en el socket no bloqueante antes de enviar
+        while(recv(_socketfd1, recv_buff, sizeof(recv_buff) - 1, 0) > 0){}
+    }
     send(_socketfd1,data.c_str(),data.size(),0);//发送指令信息
-    memset(recv_buff,0,sizeof(recv_buff));
     if(!_skip_answer_flag) {//针对servoJT指令，不需要看反馈值直接发送
-        rclcpp::sleep_for(30ms);
-        if(recv(_socketfd1,recv_buff,sizeof(recv_buff),0) > -1){
-            if(_ParseRecvData(std::string(recv_buff))){
-                if(_recv_data_cmdid == 377){
-                    return -2001;
-                }else if(_recv_data_cmdcount == _cmd_counter){//id和帧计数器能对上，说明对应回复信息是正确的
-                    return _recv_data_res;
+        std::string accumulated;
+        // Esperar hasta 3.0 s (300 * 10 ms) la respuesta que coincida exactamente con _cmd_counter
+        for(int attempt = 0; attempt < 300; ++attempt){
+            rclcpp::sleep_for(10ms);
+            memset(recv_buff, 0, sizeof(recv_buff));
+            while(true){
+                int n = recv(_socketfd1, recv_buff, sizeof(recv_buff) - 1, 0);
+                if(n > 0){
+                    accumulated.append(recv_buff, n);
+                    memset(recv_buff, 0, sizeof(recv_buff));
                 }else{
-                    return 0;
+                    break;
+                }
+            }
+            if(accumulated.find("III/b/f") != std::string::npos){
+                if(_ParseRecvData(accumulated)){
+                    if(_recv_data_cmdcount == _cmd_counter){
+                        if(_recv_data_cmdid == 377){
+                            return -2001;
+                        }
+                        return _recv_data_res;
+                    }
                 }
             }
         }
+        return 0;
     }else{
         _skip_answer_flag = 0;
         return 0;
@@ -269,10 +286,23 @@ int ROS_API::_send_data_factory_callback(std::string data){
 
 
 int ROS_API::_ParseRecvData(std::string str){
-    std::regex pattern("/f/bIII(\\d*?)III(\\d*?)III(\\d*)III(.*?)III/b/f");
-    std::smatch data_match;
-    if(std::regex_match(str,data_match,pattern)){//判断帧数据是否符合模式
-        //_mtx.lock();
+    std::regex pattern("/f/bIII(\\d*?)III(\\d*?)III(\\d*)III([\\s\\S]*?)III/b/f");
+    std::sregex_iterator iter(str.begin(), str.end(), pattern);
+    std::sregex_iterator end;
+    if(iter != end){//判断帧数据是否符合模式
+        std::smatch data_match = *iter;
+        bool found_exact = false;
+        for(; iter != end; ++iter){
+            if(std::atol((*iter)[1].str().c_str()) == _cmd_counter){
+                data_match = *iter;
+                found_exact = true;
+                break;
+            }
+        }
+        if(!found_exact){
+            // Todavía no ha llegado la trama correspondiente al _cmd_counter actual
+            return 0;
+        }
         _recv_data_cmdcount = std::atol(data_match[1].str().c_str());
         _recv_data_cmdid = std::atol(data_match[2].str().c_str());
         if(_recv_data_cmdid == 377){//运动学接口反馈回来的信息
@@ -292,7 +322,6 @@ int ROS_API::_ParseRecvData(std::string str){
             _recv_data_res = atoi(data_match[4].str().c_str());
             return 1;
         }
-        //_mtx.unlock();
     }else{
         RCLCPP_ERROR(rclcpp::get_logger("fairino_hardware"),"-1012: The frame is not completed, give up this frame.");
         return 0;
@@ -676,6 +705,31 @@ int ROS_API::ImmStopJOG(std::string para){
     return _send_data_factory_callback(FRAPI_base::command_factry("ImmStopJOG",++_cmd_counter,para));
 }
 
+// Lee un 3er argumento opcional de blending tras la velocidad:
+//   MoveJ(JNT1,10.00)        -> usa el parámetro ROS por defecto (MoveJ_blendT / MoveL_blendR)
+//   MoveJ(JNT1,10.00,80.0)   -> blend = 80 (ms en MoveJ, mm en MoveL), saturado a [0, max_valor]
+//   MoveJ(JNT1,10.00,-1.0)   -> blend = -1: movimiento BLOQUEANTE del FAIRINO (frena y cierra en el punto;
+//                               el controlador puede no responder hasta llegar -> ver timeout de 3 s)
+//   MoveJ(JNT1,10.00,0)      -> sin suavizado y NO bloqueante: frena exacto en el punto
+static void _leer_blend_opcional(std::regex_token_iterator<std::string::iterator> &it,
+                                 std::string &blend, double max_valor){
+    std::regex_token_iterator<std::string::iterator> fin;
+    ++it;
+    if(it == fin) return;
+    std::string v = it->str();
+    if(!std::regex_match(v, std::regex("-?[0-9]+(\\.[0-9]+)?"))){
+        RCLCPP_WARN(rclcpp::get_logger("fairino_hardware"),"Blend opcional ignorado (no numérico): %s", v.c_str());
+        return;
+    }
+    double b = atof(v.c_str());
+    if(b < 0){
+        blend = "-1";
+        return;
+    }
+    if(b > max_valor) b = max_valor;
+    blend = std::to_string(b);
+}
+
 int ROS_API::MoveJ(std::string para){
     //JointPos *joint_pos, DescPose *desc_pos, int tool, int user, float vel, float acc, float ovl, ExaxisPos *epos, float blendT, uint8_t offset_flag, DescPose *offset_pos
     std::string tool,user,acc,ovl,eaxis1,eaxis2,eaxis3,eaxis4,blendT,offset_flag,offset_pos_x,\
@@ -711,6 +765,7 @@ int ROS_API::MoveJ(std::string para){
         JointPos tmp_jnt_pos = _cmd_jnt_pos_list.at(index-1);
         iter_data++;
         std::string speed = iter_data->str();
+        _leer_blend_opcional(iter_data, blendT, 500.0);
         std::string para2 = "";
         for(int i=0;i<6;i++){
             para2 += std::to_string(tmp_jnt_pos.jPos[i]);
@@ -752,7 +807,8 @@ int ROS_API::MoveJ(std::string para){
         }
         DescPose tmp_cart_pos = _cmd_cart_pos_list.at(index-1);
         iter_data++;
-        std::string speed = iter_data->str(); 
+        std::string speed = iter_data->str();
+        _leer_blend_opcional(iter_data, blendT, 500.0);
         std::string para2 = "0,";
         para2 = para2 + std::to_string(tmp_cart_pos.tran.x) + ",";
         para2 = para2 + std::to_string(tmp_cart_pos.tran.y) + ",";
@@ -829,6 +885,7 @@ int ROS_API::MoveL(std::string para){
         JointPos tmp_jnt_pos = _cmd_jnt_pos_list.at(index-1);
         iter_data++;
         std::string speed = iter_data->str();
+        _leer_blend_opcional(iter_data, blendR, 1000.0);
         std::string para2 = "";
         for(int i=0;i<6;i++){
                 para2 += std::to_string(tmp_jnt_pos.jPos[i]);
@@ -865,6 +922,7 @@ int ROS_API::MoveL(std::string para){
         DescPose tmp_cart_pos = _cmd_cart_pos_list.at(index-1);
         iter_data++;
         std::string speed = iter_data->str();
+        _leer_blend_opcional(iter_data, blendR, 1000.0);
         std::string para2 = "0,";
         para2 = para2 + std::to_string(tmp_cart_pos.tran.x) + ",";
         para2 = para2 + std::to_string(tmp_cart_pos.tran.y) + ",";

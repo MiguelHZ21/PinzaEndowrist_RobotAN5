@@ -63,9 +63,11 @@ def find_latest_trajectory_file(search_dirs):
     def get_sort_key(filepath):
         filename = os.path.basename(filepath)
         digits = ''.join(filter(str.isdigit, filename))
+        # Con la misma marca de tiempo, preferir ArticularPoints (juntas exactas) sobre CartesianPoints
+        prioridad = 1 if filename.startswith("ArticularPoints") else 0
         if len(digits) >= 14:
-            return (1, digits)
-        return (0, os.path.getmtime(filepath))
+            return (1, digits, prioridad)
+        return (0, str(os.path.getmtime(filepath)), prioridad)
 
     matching_files.sort(key=get_sort_key, reverse=True)
     return matching_files[0]
@@ -87,10 +89,14 @@ def load_trajectory_file(filepath):
 
     header = lines[0].lower()
     data_lines = lines[1:] if header in ['articular', 'cartesiano'] else lines
+    # articular: las 6 primeras columnas ya son las juntas del FR5 en grados (sin IK)
+    # cartesiano: X,Y,Z,Rx,Ry,Rz -> siempre IK. Sin encabezado: se deduce por el valor (> 180 = mm)
+    juntas_directas = header == 'articular'
+    siempre_ik = header == 'cartesiano'
 
     # MGD_Node.cs en Unity calcula la pose cartesiana MGD usando d6 = 0.457 m (brida + pinza)
     params = ParamsFR5(d6=0.457) if HAS_FR5_IK else None
-    semilla = np.radians([0, -90, 90, -90, -90, 90])
+    semilla = np.radians([-90.0, -120.0, 120.0, -120.0, -90.0, 0.0])
 
     for idx, line in enumerate(data_lines, 1):
         if ',' in line:
@@ -101,8 +107,9 @@ def load_trajectory_file(filepath):
         if len(parts) >= 12:
             c0_5 = [float(p) for p in parts[0:6]]
 
-            # Si el valor excede 180, es una coordenada cartesiana X,Y,Z en mm -> resolver IK
-            if abs(c0_5[0]) > 180.0 or abs(c0_5[1]) > 180.0 or abs(c0_5[2]) > 180.0:
+            # Formatos heredados: si el valor excede 180, es una coordenada cartesiana X,Y,Z en mm -> resolver IK
+            if not juntas_directas and (siempre_ik or abs(c0_5[0]) > 180.0 or abs(c0_5[1]) > 180.0
+                                        or abs(c0_5[2]) > 180.0):
                 if HAS_FR5_IK:
                     T = pose_a_T(c0_5[0] / 1000.0, c0_5[1] / 1000.0, c0_5[2] / 1000.0,
                                  math.radians(c0_5[3]), math.radians(c0_5[4]), math.radians(c0_5[5]))

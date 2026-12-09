@@ -5,6 +5,7 @@ Modificado: Miguel Hernandez (miguelhernandez@unicauca.edu.co)
             Cristian Gonzalez (cgonzalezg@unicauca.edu.co)
 *******************/
 
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,19 +28,18 @@ public class DelayModeController : MonoBehaviour
     // --- Estado Interno ---
     private bool isDelayModeActive = false;
     private float delayTime = 0f;
+    private bool isSyncingUI = false;
 
     /// <summary>Singleton para acceder fácilmente desde otros scripts.</summary>
     public static DelayModeController Instance { get; private set; }
 
     void Awake()
     {
-        // Implementación del patrón Singleton
         if (Instance == null)
         {
             Instance = this;
-            // DontDestroyOnLoad(gameObject); // Persistir entre escenas si es necesario
         }
-        else
+        else if (Instance != this)
         {
             Destroy(gameObject);
         }
@@ -60,7 +60,7 @@ public class DelayModeController : MonoBehaviour
     {
         if (toggle != null)
         {
-            toggle.isOn = false; // Desactivar modo delay por defecto
+            toggle.SetIsOnWithoutNotify(false);
             toggle.onValueChanged.AddListener(OnCambioToggleDelay);
         }
     }
@@ -69,58 +69,101 @@ public class DelayModeController : MonoBehaviour
     {
         if (inputField != null)
         {
+            inputField.onValueChanged.AddListener(OnCambioInputFieldVivo);
             inputField.onEndEdit.AddListener(OnCambioInputFieldDelay);
-            inputField.text = delayTime.ToString();
-            inputField.interactable = false; // Deshabilitar campo de delay inicialmente
+            inputField.SetTextWithoutNotify(delayTime.ToString("0.##", CultureInfo.InvariantCulture));
+            inputField.interactable = false;
         }
     }
 
     private void OnCambioToggleDelay(bool isOn)
     {
-        // Verificar el estado de todos los toggles para determinar si el modo delay está activo
-        isDelayModeActive = (delayModeToggle?.isOn ?? false) || 
-                            (secondaryDelayToggle?.isOn ?? false) || 
-                            (tertiaryDelayToggle?.isOn ?? false);
+        if (isSyncingUI) return;
+        isSyncingUI = true;
 
-        // Activar o desactivar los campos de InputField según el estado del modo delay
+        isDelayModeActive = isOn;
+
+        if (delayModeToggle != null) delayModeToggle.SetIsOnWithoutNotify(isDelayModeActive);
+        if (secondaryDelayToggle != null) secondaryDelayToggle.SetIsOnWithoutNotify(isDelayModeActive);
+        if (tertiaryDelayToggle != null) tertiaryDelayToggle.SetIsOnWithoutNotify(isDelayModeActive);
+
         if (delayInputField != null) delayInputField.interactable = isDelayModeActive;
         if (secondaryInputField != null) secondaryInputField.interactable = isDelayModeActive;
         if (tertiaryInputField != null) tertiaryInputField.interactable = isDelayModeActive;
 
-        Debug.Log($"Modo Delay {(isDelayModeActive ? "activado" : "desactivado")}");
+        isSyncingUI = false;
+        Debug.Log($"[DELAY] Modo Delay {(isDelayModeActive ? $"ACTIVADO ({delayTime:F1}s)" : "DESACTIVADO")}");
+    }
+
+    private void OnCambioInputFieldVivo(string value)
+    {
+        if (isSyncingUI) return;
+        if (TryParseInvariant(value, out float nuevoDelay))
+        {
+            delayTime = Mathf.Max(0f, nuevoDelay);
+        }
     }
 
     private void OnCambioInputFieldDelay(string value)
     {
-        if (float.TryParse(value, out float nuevoDelay))
-        {
-            delayTime = Mathf.Max(0, nuevoDelay); // Asegurar que el delay no sea negativo
+        if (isSyncingUI) return;
+        isSyncingUI = true;
 
-            // Actualizar todos los InputField con el nuevo valor de delay
-            if (delayInputField != null) delayInputField.text = delayTime.ToString();
-            if (secondaryInputField != null) secondaryInputField.text = delayTime.ToString();
-            if (tertiaryInputField != null) tertiaryInputField.text = delayTime.ToString();
-
-            Debug.Log($"Delay ajustado a: {delayTime} segundos");
-        }
-        else
+        if (TryParseInvariant(value, out float nuevoDelay))
         {
-            // Restaurar el valor anterior si la entrada no es válida
-            if (delayInputField != null) delayInputField.text = delayTime.ToString();
-            if (secondaryInputField != null) secondaryInputField.text = delayTime.ToString();
-            if (tertiaryInputField != null) tertiaryInputField.text = delayTime.ToString();
+            delayTime = Mathf.Max(0f, nuevoDelay);
         }
+
+        string formatted = delayTime.ToString("0.##", CultureInfo.InvariantCulture);
+        if (delayInputField != null) delayInputField.SetTextWithoutNotify(formatted);
+        if (secondaryInputField != null) secondaryInputField.SetTextWithoutNotify(formatted);
+        if (tertiaryInputField != null) tertiaryInputField.SetTextWithoutNotify(formatted);
+
+        isSyncingUI = false;
+        Debug.Log($"[DELAY] Tiempo de espera configurado en {delayTime:F2} s");
     }
 
-    // Método para verificar si el modo delay está activo
+    private static bool TryParseInvariant(string raw, out float val)
+    {
+        val = 0f;
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+        return float.TryParse(
+            raw.Trim().Replace(',', '.'),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out val);
+    }
+
     public bool IsDelayModeActive()
     {
         return isDelayModeActive;
     }
 
-    // Método para obtener el tiempo de delay configurado
-    public float GetDelayTime()
+    /// <summary>
+    /// Obtiene el tiempo de delay activo en segundos. Si se provee un InputField local del panel,
+    /// intenta leer primero su texto actual por si el usuario aún no cerró la edición.
+    /// </summary>
+    public float GetDelayTime(InputField panelInputField = null)
     {
+        if (!isDelayModeActive)
+            return 0f;
+
+        if (panelInputField != null && panelInputField.gameObject.activeInHierarchy &&
+            TryParseInvariant(panelInputField.text, out float localVal))
+        {
+            delayTime = Mathf.Max(0f, localVal);
+            return delayTime;
+        }
+
+        InputField[] fields = { delayInputField, secondaryInputField, tertiaryInputField };
+        foreach (var f in fields)
+        {
+            if (f != null && f.gameObject.activeInHierarchy && TryParseInvariant(f.text, out float v))
+            {
+                delayTime = Mathf.Max(0f, v);
+                break;
+            }
+        }
         return delayTime;
     }
 }

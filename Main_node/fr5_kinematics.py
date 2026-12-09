@@ -161,18 +161,22 @@ class ParamsFR5:
         ]
 
 
-FR5 = ParamsFR5()                                    # TCP = BRIDA (por defecto)
+FR5 = ParamsFR5()                                    # TCP = tool_Link (0.457 m por defecto)
 FR5_CON_HERRAMIENTA = ParamsFR5(d6=D6_TOOL_URDF)     # TCP = tool_Link del URDF
 
+# Postura articular Home por defecto (grados y radianes), unificada con Unity (RobotHomeConfig)
+HOME_JOINTS_DEG = (-90.0, -120.0, 120.0, -120.0, -90.0, 0.0)
+HOME_JOINTS_RAD = np.radians(HOME_JOINTS_DEG)
 
-# --- Limites articulares (radianes), leidos literal del URDF ---
+
+# --- Limites articulares (radianes), acordes al robot fisico y URDF ---
 LIMITES = np.array([
-    [-3.0543,  3.0543],   # j1  +/-175.0 deg
+    [-3.1241,  3.1241],   # j1  +/-179.0 deg (en telemetria real llego a -178.32 deg)
     [-4.6251,  1.4835],   # j2  -265.0 .. +85.0 deg
     [-2.8274,  2.8274],   # j3  +/-162.0 deg
     [-4.6251,  1.4835],   # j4  -265.0 .. +85.0 deg
-    [-3.0543,  3.0543],   # j5  +/-175.0 deg
-    [-3.0543,  3.0543],   # j6  +/-175.0 deg
+    [-3.1241,  3.1241],   # j5  +/-179.0 deg
+    [-3.1241,  3.1241],   # j6  +/-179.0 deg
 ])
 
 # Peso de cada junta al elegir "la solucion mas parecida a donde estoy".
@@ -564,7 +568,7 @@ def ik(T_objetivo: np.ndarray,
     crudas = ik_ramas(T_objetivo, params=params, tool=tool, q_semilla=q_semilla)
 
     semilla = (np.asarray(q_semilla, dtype=float)
-               if q_semilla is not None else np.zeros(6))
+               if q_semilla is not None else HOME_JOINTS_RAD)
 
     vistas: set[tuple] = set()
     salida: list[SolucionIK] = []

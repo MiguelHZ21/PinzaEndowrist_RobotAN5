@@ -79,6 +79,40 @@ public class Sendtxt : MonoBehaviour
         {
             previewButton.onClick.AddListener(() => PublishPreviewFilePath());
         }
+
+        if (resetButton != null)
+        {
+            resetButton.onClick.AddListener(ResetTxtPanel);
+        }
+
+        try
+        {
+            DirectoryInfo parent = Directory.GetParent(Application.dataPath);
+            if (parent != null && parent.Exists)
+                initialPath = parent.FullName;
+        }
+        catch { }
+    }
+
+    private void ResetTxtPanel()
+    {
+        selectedFilePath = "";
+        if (safetyWarningText != null)
+            safetyWarningText.text = "ℹ️ Archivo reiniciado. Selecciona un nuevo archivo .txt.";
+
+        var sender = FindObjectOfType<Ros2CommandSender>();
+        if (sender != null)
+            sender.TriggerEmergencyStopAndReset();
+
+        var art = FindObjectOfType<ControlArticular>();
+        if (art != null)
+            art.ResetTrajectoryAndSyncRobot();
+
+        var cart = FindObjectOfType<CartesianStateWriterNew>();
+        if (cart != null)
+            cart.ResetTrajectoryAndSyncRobot();
+
+        UnityEngine.Debug.Log("[SEND TXT] 🔄 Panel TXT restablecido y sincronizado con el robot.");
     }
 
     // Corrutina para abrir el explorador de archivos usando Zenity

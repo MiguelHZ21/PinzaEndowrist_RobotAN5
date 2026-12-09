@@ -145,5 +145,30 @@ public class JointPositionSubscriber : UnitySubscriber<RosString>
     public void StartUpdating()
     {
         isUpdating = true;
+        if (firstTelemetryReceived)
+        {
+            ForceSyncToLastKnown();
+        }
+    }
+
+    /// <summary>
+    /// Fuerza la actualización inmediata de los JointStateWriters y suscriptores UI con la última
+    /// posición real recibida del robot físico (aunque el robot esté en reposo).
+    /// </summary>
+    public void ForceSyncToLastKnown()
+    {
+        if (!firstTelemetryReceived || lastPositions == null || jointStateWriters == null)
+            return;
+
+        for (int i = 0; i < jointStateWriters.Length && i < lastPositions.Length; i++)
+        {
+            if (jointStateWriters[i] != null)
+            {
+                jointStateWriters[i].InterpolationEnabled = false;
+                jointStateWriters[i].UnlockWriting();
+                jointStateWriters[i].Write(lastPositions[i] * Mathf.Deg2Rad);
+            }
+        }
+        OnJointPositionsUpdated?.Invoke((float[])lastPositions.Clone());
     }
 }

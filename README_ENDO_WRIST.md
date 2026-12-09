@@ -118,8 +118,9 @@ def generate_endowrist_trajectory(output_filename="ArticularPoints.txt", num_poi
             # Generación de perfil de movimiento para EndoWrist (en GRADOS)
             shaft_deg = 45.0 * math.sin(2 * math.pi * t)        # Oscila entre -45° y +45°
             wrist_deg = 30.0 * math.cos(math.pi * t)            # Transición entre -70° y +70°
-            jaw_dx_deg = 20.0 + 15.0 * math.sin(4 * math.pi * t)# Rango [-60°, +60°]
-            jaw_sx_deg = jaw_dx_deg                              # Movimiento simétrico
+            # Apertura: valores POSITIVOS e iguales en ambas mandíbulas (abierta = +25°, cerrada = 0°)
+            jaw_dx_deg = 12.5 + 12.5 * math.sin(4 * math.pi * t)   # Entre 0° (cerrada) y +25° (abierta)
+            jaw_sx_deg = jaw_dx_deg                                 # Movimiento simétrico
         
             # Escribir línea CSV
             line = (
@@ -145,3 +146,4 @@ if __name__ == "__main__":
    * `shaft`: $[-180^\circ, 180^\circ]$ ($\approx [-3.1416, 3.1416]\text{ rad}$)
    * `wrist`: $[-70^\circ, 70^\circ]$ ($\approx [-1.2217, 1.2217]\text{ rad}$)
    * `jaw_dx` / `jaw_sx`: $[-60^\circ, 60^\circ]$ ($\approx [-1.0472, 1.0472]\text{ rad}$)
+4. **Convención de apertura (la de la caracterización y la matriz M)**: cerrada `(0, 0, 0, 0)`; abierta `(0, 0, +25, +25)` (valores **positivos** e iguales); con signos opuestos la pinza se inclina (vista frontal "IS"): `(0, 0, 30, -30)` derecha y `(0, 0, -30, 30)` izquierda. Por el acoplamiento de la matriz M, la apertura simétrica máxima que alcanzan los servos con `shaft = wrist = 0` es ~29.7°.

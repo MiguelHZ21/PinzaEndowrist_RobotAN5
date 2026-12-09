@@ -36,8 +36,14 @@ public class JointStateWriter : MonoBehaviour
     private Coroutine interpolationCoroutine = null;
     // Almacena el ángulo actual (en grados) de la articulación.
     private float currentAngle;
+    // Almacena el último ángulo comandado en grados reales del robot (sin inversión de eje visual de Unity).
+    private float lastCommandedDegrees = 0f;
+    private bool hasCommandedState = false;
     // Bloquea nuevas actualizaciones mientras se está realizando una interpolación.
     private bool lockUpdates = false;
+
+    public bool HasCommandedState => hasCommandedState;
+    public float GetCommandedDegrees() => lastCommandedDegrees;
 
     // Método de inicialización del componente.
     private void Start()
@@ -90,6 +96,8 @@ public class JointStateWriter : MonoBehaviour
 
         // Se asigna el nuevo estado y se marca que se recibió un nuevo valor.
         newState = state;
+        lastCommandedDegrees = IsEndoWrist() ? state : state * Mathf.Rad2Deg;
+        hasCommandedState = true;
         if (IsEndoWrist())
         {
             currentAngle = state;
@@ -135,8 +143,9 @@ public class JointStateWriter : MonoBehaviour
         switch (JointName)
         {
             case "j1_Link":
+                // Offset visual de -90° para que J1 = -90° (Home cinemático) apunte hacia la mesa de trabajo en Unity
                 targetRotation.x = 0;
-                targetRotation.y = targetValue;
+                targetRotation.y = targetValue - 90f;
                 targetRotation.z = 0;
                 break;
             case "j2_Link":
@@ -175,15 +184,18 @@ public class JointStateWriter : MonoBehaviour
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_dx": // Rota en eje Z
-                targetRotation.x = initialRotation.x;
-                targetRotation.y = initialRotation.y;
-                targetRotation.z = targetValue;
-                break;
-            case "Endo_mandibula_sx": // Rota en eje Z invertido
+            case "Endo_mandibula_dx": // Rota en eje Z (sentido invertido: valor + abre la mandíbula)
+                // Convención única (caracterización de la pinza física, matriz M y generador):
+                // abierta = (+a, +a), cerrada = (0, 0). El modelo 3D de las mandíbulas tiene el
+                // sentido contrario, por eso aquí se invierte (verificado en Unity el 2026-11-29).
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue * -1f;
+                break;
+            case "Endo_mandibula_sx": // Rota en eje Z (valor + abre la mandíbula, ver Endo_mandibula_dx)
+                targetRotation.x = initialRotation.x;
+                targetRotation.y = initialRotation.y;
+                targetRotation.z = targetValue;
                 break;
             default:
                 yield break; // Si no coincide con ningún caso, se sale de la coroutine.
@@ -277,8 +289,9 @@ public class JointStateWriter : MonoBehaviour
         switch (JointName)
         {
             case "j1_Link":
+                // Offset visual de -90° para que J1 = -90° (Home cinemático) apunte hacia la mesa de trabajo en Unity
                 targetRotation.x = 0;
-                targetRotation.y = targetValue;
+                targetRotation.y = targetValue - 90f;
                 targetRotation.z = 0;
                 break;
             case "j2_Link":
@@ -317,15 +330,18 @@ public class JointStateWriter : MonoBehaviour
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue;
                 break;
-            case "Endo_mandibula_dx": // Rota en eje Z
-                targetRotation.x = initialRotation.x;
-                targetRotation.y = initialRotation.y;
-                targetRotation.z = targetValue;
-                break;
-            case "Endo_mandibula_sx": // Rota en eje Z invertido
+            case "Endo_mandibula_dx": // Rota en eje Z (sentido invertido: valor + abre la mandíbula)
+                // Convención única (caracterización de la pinza física, matriz M y generador):
+                // abierta = (+a, +a), cerrada = (0, 0). El modelo 3D de las mandíbulas tiene el
+                // sentido contrario, por eso aquí se invierte (verificado en Unity el 2026-11-29).
                 targetRotation.x = initialRotation.x;
                 targetRotation.y = initialRotation.y;
                 targetRotation.z = targetValue * -1f;
+                break;
+            case "Endo_mandibula_sx": // Rota en eje Z (valor + abre la mandíbula, ver Endo_mandibula_dx)
+                targetRotation.x = initialRotation.x;
+                targetRotation.y = initialRotation.y;
+                targetRotation.z = targetValue;
                 break;
             default:
                 return; // Si el nombre de la articulación no coincide, no se aplica ningún cambio.

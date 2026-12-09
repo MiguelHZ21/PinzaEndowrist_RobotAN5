@@ -70,6 +70,14 @@ public class recordPanel : MonoBehaviour
         clearButton.onClick.AddListener(LimpiarComandos); 
         saveTxtButton.onClick.AddListener(GuardarEnTxt);
 
+        try
+        {
+            DirectoryInfo parent = Directory.GetParent(Application.dataPath);
+            if (parent != null && parent.Exists)
+                savePath = parent.FullName;
+        }
+        catch { }
+
         // Configuración del Slider y el InputField para la velocidad
         if (speedSlider != null)
         {
@@ -185,29 +193,23 @@ public class recordPanel : MonoBehaviour
         speedList.Add(speed);            
 
         // Obtener el delay asociado al punto si el modo delay está activo
-        float pointDelay = 0f;
-        if (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive())
-        {
-            pointDelay = DelayModeController.Instance.GetDelayTime();
-        }
+        float pointDelay = (DelayModeController.Instance != null)
+            ? DelayModeController.Instance.GetDelayTime()
+            : 0f;
         delayList.Add(pointDelay);       
 
         pointIndex++;                    
 
-        // Actualizar el display de grabación con la información del nuevo punto
-        grabarDisplay.text += $"P {pointIndex - 1}: " +
-                              $" {jointPositions[0]},  {jointPositions[1]},  {jointPositions[2]}, " +
-                              $" {jointPositions[3]},  {jointPositions[4]},  {jointPositions[5]}, Speed: {speed}" +
-                              $", Pinza: [{endoWristPositions[0]:F2}, {endoWristPositions[1]:F2}, {endoWristPositions[2]:F2}, {endoWristPositions[3]:F2}]";
-
-        // Mostrar el delay si el modo delay está activo
-        if (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive())
-        {
-            grabarDisplay.text += $", Delay: {pointDelay}s";
-        }
-
-        // Añadimos el salto de línea al final de este nuevo punto
-        grabarDisplay.text += "\n"; 
+        // Actualizar el display de grabación recortado a 2 decimales
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        grabarDisplay.text += string.Format(
+            inv,
+            "P{0}: [{1:F2}, {2:F2}, {3:F2}, {4:F2}, {5:F2}, {6:F2}] | Vel:{7:F0} | Delay:{8:F2}s | Pinza:[{9:F2},{10:F2},{11:F2},{12:F2}]\n",
+            pointIndex - 1,
+            jointPositions[0], jointPositions[1], jointPositions[2],
+            jointPositions[3], jointPositions[4], jointPositions[5],
+            speed, pointDelay,
+            endoWristPositions[0], endoWristPositions[1], endoWristPositions[2], endoWristPositions[3]);
 
         // Actualizar las últimas posiciones grabadas
         jointPositions.CopyTo(lastJointPositions, 0);
@@ -218,13 +220,63 @@ public class recordPanel : MonoBehaviour
         cartesianPositionsList.Add((float[])cartesianPositions.Clone());
         endoWristPositionsList.Add((float[])endoWristPositions.Clone());
 
-        Debug.Log($"Posición cartesiana añadida a la lista: {string.Join(",", cartesianPositions)}");
+        Debug.Log($"[RECORD] Punto P{pointIndex - 1} grabado (Vel={speed:F0}, Delay={pointDelay:F2}s).");
     }
 
-    // Corrutina para enviar los comandos grabados con delay basado en la posición alcanzada
+    public void AbortExecutionOnStop()
+    {
+        StopAllCoroutines();
+        isSendingTrajectory = false;
+        if (jointPositionSubscriber != null)
+            jointPositionSubscriber.StartUpdating();
+        if (endoWristSubscriber != null)
+            endoWristSubscriber.StartUpdating();
+    }
+
+    private bool isSendingTrajectory = false;
+
+    // Escribe los puntos grabados en formato "articular" (J1..J6 en grados tal como se grabaron,
+    // velocidad, delay y pinza). Main_node los ejecuta sin cinemática inversa.
+    private bool EscribirArchivoArticular(string filePath, out string error)
+    {
+        error = null;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        try
+        {
+            using (StreamWriter writer = new StreamWriter(filePath))
+            {
+                writer.WriteLine("articular");
+                for (int i = 0; i < jointPositionsList.Count; i++)
+                {
+                    float[] q = jointPositionsList[i];
+                    float[] pinza = (endoWristPositionsList.Count > i && endoWristPositionsList[i] != null)
+                        ? endoWristPositionsList[i] : new float[4];
+                    float vel = speedList.Count > i ? speedList[i] : 10f;
+                    float del = delayList.Count > i ? delayList[i] : 0f;
+                    writer.WriteLine(string.Format(inv,
+                        "{0:F4},{1:F4},{2:F4},{3:F4},{4:F4},{5:F4},{6:F2},{7:F2},{8:F6},{9:F6},{10:F6},{11:F6}",
+                        q[0], q[1], q[2], q[3], q[4], q[5], vel, del, pinza[0], pinza[1], pinza[2], pinza[3]));
+                }
+            }
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    // Envía los puntos grabados a Main_node (misma política que el panel Articular):
+    // sin delay = spline continuo (solo alarmas); con delay = llegada ±2° con tiempo prudente.
     private IEnumerator EnviarComandosConDelay()
     {
-        if (jointCommands.Count == 0)
+        if (isSendingTrajectory)
+        {
+            Debug.LogWarning("[SEND RECORD] ⚠️ Ya hay una trayectoria en ejecución. Presiona STOP para cancelarla.");
+            yield break;
+        }
+        if (jointPositionsList.Count == 0)
         {
             Debug.LogWarning("No hay comandos de articulaciones grabados para enviar.");
             yield break;
@@ -243,146 +295,53 @@ public class recordPanel : MonoBehaviour
             }
         }
 
-        // Asegurar que jointPositionSubscriber está actualizando
-        if (jointPositionSubscriber != null)
-        {
-            jointPositionSubscriber.StartUpdating();
-        }
-        else
+        if (jointPositionSubscriber == null)
         {
             Debug.LogError("[SEND RECORD] ❌ JointPositionSubscriber no está asignado en el Inspector.");
             yield break;
         }
-
         if (ros2CommandSender == null)
         {
             Debug.LogError("[SEND RECORD] ❌ Ros2CommandSender no está asignado en el Inspector.");
             yield break;
         }
 
-        bool isDelayMode = DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive();
-        Debug.Log($"[SEND RECORD] 🏁 Iniciando envío de {jointCommands.Count} puntos grabados al robot y servos (Modo: {(isDelayMode ? "Paso a paso con Delay / MoveJ" : "Continuo / SplinePTP")})...");
-
-        // Enviar los comandos de preparación antes de los JNTPoint()
-        Debug.Log("[SEND RECORD] ⚙️ Enviando comandos de inicialización al robot físico (DragTeachSwitch(0), StopMotion, ResetAllError, StartJOG)...");
-        ros2CommandSender.SendCommand("DragTeachSwitch(0)");
-        yield return new WaitForSeconds(0.05f);
-
-        ros2CommandSender.SendCommand("StopMotion()");
-        yield return new WaitForSeconds(0.05f);
-
-        ros2CommandSender.SendCommand("ResetAllError()");
-        yield return new WaitForSeconds(0.05f);
-
-        ros2CommandSender.SendCommand("StartJOG(0,6,0,100)");
-        yield return new WaitForSeconds(0.05f);
-
-        ros2CommandSender.SendCommand("StartJOG(0,6,1,100)");
-        yield return new WaitForSeconds(0.05f);
-
-        // Añadir un delay mínimo antes de enviar el primer comando
-        yield return new WaitForSeconds(2f);
-
-        int batchSize = 5;
-        int numBatches = Mathf.CeilToInt(jointCommands.Count / (float)batchSize);
-
-        for (int batch = 0; batch < numBatches; batch++)
+        string envioPath = Path.Combine(savePath, "Envio_Record.txt");
+        string writeError;
+        if (!EscribirArchivoArticular(envioPath, out writeError))
         {
-            int startIdx = batch * batchSize;
-            int endIdx = Mathf.Min(startIdx + batchSize, jointCommands.Count);
-
-            Debug.Log($"[SEND RECORD] 📦 Enviando lote {batch + 1}/{numBatches} (puntos {startIdx + 1} al {endIdx})...");
-
-            // Enviar los comandos JNTPoint() para definir los puntos articulares en el lote actual
-            for (int i = startIdx; i < endIdx; i++)
-            {
-                int localIndex = (i - startIdx) + 1; // Índice local de 1 a batchSize
-
-                // Modificar el comando JNTPoint para usar el localIndex
-                string jointCommand = jointCommands[i];
-                string modifiedJointCommand = jointCommand.Replace($"JNTPoint({pointIndices[i]}", $"JNTPoint({localIndex}");
-
-                ros2CommandSender.SendCommand(modifiedJointCommand);
-                yield return new WaitForSeconds(0.05f); // Pequeño delay entre comandos
-            }
-
-            // Verificar si el modo delay está activo
-            if (isDelayMode)
-            {
-                // Modo con delay
-                for (int i = startIdx; i < endIdx; i++)
-                {
-                    int localIndex = (i - startIdx) + 1;
-                    float currentSpeed = speedList[i];
-                    string moveCommand = string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        "MoveJ(JNT{0},{1})", localIndex, currentSpeed);
-
-                    ros2CommandSender.SendCommand(moveCommand);
-
-                    // Publicar posición de la pinza sincronizada con el movimiento de este punto
-                    if (endoWristPositionsList.Count > i)
-                        ros2CommandSender.SendEndoWristCommand(endoWristPositionsList[i]);
-
-                    // Esperar hasta que el robot alcance la posición objetivo
-                    float[] targetJointPositions = jointPositionsList[i];
-                    jointPositionSubscriber.StartUpdating();
-                    yield return StartCoroutine(WaitForRobotToReachPosition(targetJointPositions, 1f)); // Tolerancia de ±1 grado
-
-                    // Esperar el delay específico del punto
-                    float pointDelay = delayList[i];
-
-                    // Excepción para el primer punto si el delay es 0
-                    if (i == 0 && pointDelay == 0)
-                    {
-                        pointDelay = 1f; // Delay por defecto de 1 segundo
-                    }
-
-                    Debug.Log($"[SEND RECORD] Setpoint JNT{localIndex} alcanzado. Delay configurado: {pointDelay:F1}s.");
-                    yield return new WaitForSeconds(pointDelay);
-                }
-            }
-            else
-            {
-                // Modo sin delay
-                ros2CommandSender.SendCommand("SplineStart()");
-                yield return new WaitForSeconds(0.05f);
-
-                // Enviar los comandos SplinePTP para cada punto añadido con su velocidad específica
-                for (int i = startIdx; i < endIdx; i++)
-                {
-                    int localIndex = (i - startIdx) + 1;
-                    float currentSpeed = speedList[i];
-                    string splineCommand = string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        "SplinePTP(JNT{0},{1})", localIndex, currentSpeed);
-                    ros2CommandSender.SendCommand(splineCommand);
-
-                    // Publicar posición de la pinza sincronizada con el movimiento de este punto
-                    if (endoWristPositionsList.Count > i)
-                        ros2CommandSender.SendEndoWristCommand(endoWristPositionsList[i]);
-
-                    yield return new WaitForSeconds(0.05f); // Pequeño delay entre comandos
-                }
-
-                // Enviar el comando SplineEnd
-                ros2CommandSender.SendCommand("SplineEnd()");
-            }
-
-            Debug.Log($"[SEND RECORD] ✅ Lote {batch + 1}/{numBatches} ejecutado exitosamente.");
-            yield return new WaitForSeconds(0.1f);
+            string msg = $"⚠ No se pudo preparar el envío: {writeError}";
+            Debug.LogError($"[SEND RECORD] ❌ {msg}");
+            if (safetyWarningText != null) safetyWarningText.text = msg;
+            yield break;
         }
 
-        int totalSent = jointCommands.Count;
+        int total = jointPositionsList.Count;
+        Debug.Log($"[SEND RECORD] 🏁 Enviando {total} puntos grabados a Main_node...");
+        if (safetyWarningText != null) safetyWarningText.text = string.Empty;
 
-        // Reactivar suscripción de pinza tras finalizar el envío
+        isSendingTrajectory = true;
+        jointPositionSubscriber.StartUpdating();
+        bool ok = false;
+        string detalle = "";
+        yield return StartCoroutine(ros2CommandSender.RunTrajectoryFile(envioPath, "SEND RECORD",
+            (exito, texto) => { ok = exito; detalle = texto; }));
+        isSendingTrajectory = false;
+
         if (endoWristSubscriber != null)
             endoWristSubscriber.StartUpdating();
 
-        // Limpieza de todos los vectores y el texto tras el envío
-        LimpiarTodo();
+        if (!ok)
+        {
+            // Se conservan los puntos grabados para poder reenviar.
+            string abortMsg = $"⚠ Trayectoria no completada: {detalle}";
+            Debug.LogError($"[SEND RECORD] ❌ {abortMsg}");
+            if (safetyWarningText != null) safetyWarningText.text = abortMsg;
+            yield break;
+        }
 
-        Debug.Log($"[SEND RECORD] 🎉 Secuencia grabada completada exitosamente ({totalSent} puntos ejecutados).");
+        LimpiarTodo();
+        Debug.Log($"[SEND RECORD] 🎉 Secuencia grabada completada ({total} puntos; {detalle}).");
     }
 
     // Método para limpiar todo después de enviar
@@ -402,80 +361,6 @@ public class recordPanel : MonoBehaviour
 
         // Limpiar el grabarDisplay
         grabarDisplay.text = "";
-    }
-
-    // Corrutina para esperar a que el robot alcance la posición objetivo
-    private IEnumerator WaitForRobotToReachPosition(float[] targetPositions, float tolerance)
-    {
-        bool positionReached = false;
-        float timeout = 30f; // Tiempo máximo de espera en segundos
-        float elapsedTime = 0f;
-        float lastLogTime = -999f;
-        float maxDifference = 999f;
-
-        while (!positionReached && elapsedTime < timeout)
-        {
-            // Obtener las posiciones actuales del robot
-            float[] currentPositions = jointPositionSubscriber.GetLastKnownPositions();
-
-            if (currentPositions == null || currentPositions.Length != targetPositions.Length)
-            {
-                if (elapsedTime - lastLogTime >= 2.0f)
-                {
-                    Debug.LogWarning("[SEND RECORD] Esperando lecturas de telemetría articular...");
-                    lastLogTime = elapsedTime;
-                }
-                yield return new WaitForSeconds(0.1f);
-                elapsedTime += 0.1f;
-                continue;
-            }
-
-            positionReached = true;
-            maxDifference = 0f;
-            for (int i = 0; i < targetPositions.Length; i++)
-            {
-                float difference = Mathf.Abs(currentPositions[i] - targetPositions[i]);
-                if (difference > maxDifference)
-                    maxDifference = difference;
-
-                if (difference > tolerance)
-                {
-                    positionReached = false;
-                }
-            }
-
-            if (!positionReached)
-            {
-                if (elapsedTime - lastLogTime >= 2.0f)
-                {
-                    Debug.Log($"[SEND RECORD] ⏳ Esperando setpoint grabado (t={elapsedTime:F1}s / {timeout:F0}s) - Error articular máx: {maxDifference:F2}° (tolerancia: ±{tolerance:F1}°)");
-                    lastLogTime = elapsedTime;
-                }
-
-                yield return new WaitForSeconds(0.1f);
-                elapsedTime += 0.1f;
-            }
-            else
-            {
-                Debug.Log($"[SEND RECORD] ✅ Setpoint alcanzado en {elapsedTime:F1}s (error máx: {maxDifference:F3}° <= ±{tolerance:F1}°).");
-            }
-        }
-
-        if (elapsedTime >= timeout)
-        {
-            Debug.LogWarning($"[SEND RECORD] ⚠️ Tiempo de espera excedido ({timeout:F0}s). Error remanente: {maxDifference:F2}°. Continuando con siguiente comando...");
-        }
-    }
-
-    // Método auxiliar para calcular las diferencias absolutas entre posiciones
-    private float[] GetDifferences(float[] current, float[] target)
-    {
-        float[] differences = new float[current.Length];
-        for (int i = 0; i < current.Length; i++)
-        {
-            differences[i] = Mathf.Abs(current[i] - target[i]);
-        }
-        return differences;
     }
 
     // Método para eliminar (limpiar) el último comando/punto grabado
@@ -600,40 +485,14 @@ public class recordPanel : MonoBehaviour
         Debug.Log($"Velocidad decrementada a: {speed}");
     }
 
-    // Método para guardar las posiciones cartesianas en un archivo txt
+    // Guarda los puntos grabados en RecordPoints.txt (formato articular: juntas en grados)
     private void GuardarEnTxt()
     {
-        string filePath = Path.Combine(savePath, "RecordPoints.txt"); // Definir la ruta completa del archivo
-
-        try
-        {
-            using (StreamWriter writer = new StreamWriter(filePath))
-            {
-                // Escribir la primera línea con la palabra "cartesiano"
-                writer.WriteLine("cartesiano");
-                
-                for (int i = 0; i < cartesianPositionsList.Count; i++)
-                {
-                    // Incluir la velocidad, delay y los 4 valores de la pinza como parámetros adicionales
-                    float[] pinza = (endoWristPositionsList.Count > i) ? endoWristPositionsList[i] : new float[4];
-                    string line = string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        "{0},{1},{2},{3},{4},{5},{6},{7},{8:F6},{9:F6},{10:F6},{11:F6}",
-                        cartesianPositionsList[i][0], cartesianPositionsList[i][1],
-                        cartesianPositionsList[i][2], cartesianPositionsList[i][3],
-                        cartesianPositionsList[i][4], cartesianPositionsList[i][5],
-                        speedList[i], delayList[i],
-                        pinza[0], pinza[1], pinza[2], pinza[3]);
-                    writer.WriteLine(line); // Escribir cada línea en el archivo
-                }
-            }
-
-            Debug.Log($"Archivo guardado en: {filePath}");
-            // No se limpian las listas aquí para permitir agregar más posiciones si es necesario
-        }
-        catch (IOException ex)
-        {
-            Debug.LogError($"Error al guardar el archivo: {ex.Message}");
-        }
+        string filePath = Path.Combine(savePath, "RecordPoints.txt");
+        string error;
+        if (EscribirArchivoArticular(filePath, out error))
+            Debug.Log($"Archivo guardado en: {filePath} (articular: juntas en grados)");
+        else
+            Debug.LogError($"[RECORD] ❌ No se pudo guardar {filePath}: {error}");
     }
 }

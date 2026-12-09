@@ -29,7 +29,7 @@ public class RobotHomeConfig : MonoBehaviour
 
     [Header("=== POSICIÓN ARTICULAR HOME (GRADOS) ===")]
     [Tooltip("Ángulo Joint 1 (grados)")]
-    public float joint1 = 0f;
+    public float joint1 = -90f;
     [Tooltip("Ángulo Joint 2 (grados)")]
     public float joint2 = -120f;
     [Tooltip("Ángulo Joint 3 (grados)")]
@@ -43,9 +43,9 @@ public class RobotHomeConfig : MonoBehaviour
 
     [Header("=== POSICIÓN CARTESIANA HOME (MM Y GRADOS) ===")]
     [Tooltip("Coordenada X (mm)")]
-    public float posX = -499.33f;
+    public float posX = -102.10f;
     [Tooltip("Coordenada Y (mm)")]
-    public float posY = -102.00f;
+    public float posY = 499.34f;
     [Tooltip("Coordenada Z (mm)")]
     public float posZ = 175.29f;
     [Tooltip("Orientación Rx (grados)")]
@@ -53,15 +53,15 @@ public class RobotHomeConfig : MonoBehaviour
     [Tooltip("Orientación Ry (grados)")]
     public float oriRy = 0.00f;
     [Tooltip("Orientación Rz (grados)")]
-    public float oriRz = 90.00f;
+    public float oriRz = 0.00f;
 
     [Header("=== VELOCIDAD POR DEFECTO ===")]
     [Range(1f, 100f)]
     public float defaultSpeed = 10f;
 
     // Valores estáticos de fábrica (respaldo absoluto)
-    public static readonly float[] DefaultJoints = new float[] { 0f, -120f, 120f, -120f, -90f, 0f };
-    public static readonly float[] DefaultCartesian = new float[] { -499.33f, -102.00f, 175.29f, -150.00f, 0.00f, 90.00f };
+    public static readonly float[] DefaultJoints = new float[] { -90f, -120f, 120f, -120f, -90f, 0f };
+    public static readonly float[] DefaultCartesian = new float[] { -102.10f, 499.34f, 175.29f, -150.00f, 0.00f, 0.00f };
 
     void Awake()
     {

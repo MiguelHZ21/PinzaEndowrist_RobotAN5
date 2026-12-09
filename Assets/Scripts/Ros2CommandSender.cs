@@ -27,9 +27,24 @@ public class Ros2CommandSender : MonoBehaviour
     private RosSharp.RosBridgeClient.Protocols.WebSocketSharpProtocol wsProtocol;
     private Dictionary<string, string> advertisedTopics = new Dictionary<string, string>();
     private string ikStatusSubId = null;
+    private string apiResultSubId = null;
+    private string trajStateSubId = null;
     private volatile bool isConnected = false;
 
+    // Eventos de /trajectory_state ("ESTADO|ruta|detalle") publicados por Main_node (Run_node.py).
+    // ESTADO = RUNNING | DONE | ABORTED | REJECTED | STOPPED. Se guardan con un contador global para
+    // que cada panel consuma solo los eventos posteriores a su envío.
+    private readonly object trajLock = new object();
+    private readonly List<string> trajEvents = new List<string>();
+    private int trajEventBase = 0;
+
     public bool IsConnected => isConnected;
+
+    // Último movimiento (MoveJ/MoveL) rechazado por el controlador, informado por publisher_subscriber
+    // en /api_command_result. null = sin rechazo desde la última llamada a ClearMotionFailure().
+    private volatile string lastMotionFailure = null;
+    public string LastMotionFailure => lastMotionFailure;
+    public void ClearMotionFailure() { lastMotionFailure = null; }
 
     [Header("Tópicos")]
     public string commandTopic = "/api_command"; 
@@ -37,6 +52,8 @@ public class Ros2CommandSender : MonoBehaviour
     public string directaInputTopic = "/input_joint_position"; 
     public string endoWristCommandTopic = "/endowrist_command"; 
     public string ikStatusTopic = "/ik_status"; 
+    public string trajectoryPathTopic = "/input_cartesian_path";
+    public string trajectoryStateTopic = "/trajectory_state";
 
     [Header("UI - Controles de Paro/Comando")]
     private InputField commandInputField; 
@@ -75,22 +92,16 @@ public class Ros2CommandSender : MonoBehaviour
             sendCommandButton.onClick.AddListener(() => SendCommand(commandInputField.text.Trim()));
         }
 
-        // Asignar funcionalidad al botón stop original
+        // Asignar funcionalidad al botón stop original (Paro y restablecimiento total)
         if (stopCommandButton != null)
         {
-            stopCommandButton.onClick.AddListener(() => SendCommand("SplineEnd()"));
-            stopCommandButton.onClick.AddListener(() => SendCommand("StopMotion()"));
-            stopCommandButton.onClick.AddListener(() => SendCommand("ResetAllError()"));
-            stopCommandButton.onClick.AddListener(() => StartCoroutine(SendJogCommandsWithDelay()));
+            stopCommandButton.onClick.AddListener(TriggerEmergencyStopAndReset);
         }
 
         // Asignar la misma funcionalidad al botón stop duplicado
         if (duplicateStopCommandButton != null)
         {
-            duplicateStopCommandButton.onClick.AddListener(() => SendCommand("SplineEnd()"));
-            duplicateStopCommandButton.onClick.AddListener(() => SendCommand("StopMotion()"));
-            duplicateStopCommandButton.onClick.AddListener(() => SendCommand("ResetAllError()"));
-            duplicateStopCommandButton.onClick.AddListener(() => StartCoroutine(SendJogCommandsWithDelay()));
+            duplicateStopCommandButton.onClick.AddListener(TriggerEmergencyStopAndReset);
         }
 
         // Registrar el publicador para el tópico de comandos
@@ -124,6 +135,26 @@ public class Ros2CommandSender : MonoBehaviour
             Debug.LogWarning("[ROS2 INIT] No se pudo suscribir a " + ikStatusTopic + ": " + ex.Message);
         }
 
+        // Resultado de cada comando del controlador ("OK|cmd|res|" o "FAIL|cmd|res|maincode,subcode")
+        try
+        {
+            apiResultSubId = rosSocket.Subscribe<StringMsg>("/api_command_result", OnApiResultReceived);
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning("[ROS2 INIT] No se pudo suscribir a /api_command_result: " + ex.Message);
+        }
+
+        // Estado de ejecución de las trayectorias enviadas a Main_node
+        try
+        {
+            trajStateSubId = rosSocket.Subscribe<StringMsg>(trajectoryStateTopic, OnTrajectoryStateReceived);
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning("[ROS2 INIT] No se pudo suscribir a " + trajectoryStateTopic + ": " + ex.Message);
+        }
+
         lastManualState = modeManualPanel != null ? modeManualPanel.activeSelf : false;
         lastAutoState = modeAutoPanel != null ? modeAutoPanel.activeSelf : false;
     }
@@ -150,6 +181,105 @@ public class Ros2CommandSender : MonoBehaviour
         }
     }
 
+    // Hilo de ROS: solo guarda el rechazo; los paneles lo consultan desde sus corrutinas.
+    private void OnApiResultReceived(StringMsg message)
+    {
+        if (message == null || string.IsNullOrEmpty(message.data)) return;
+        string[] p = message.data.Split('|');
+        if (p.Length < 3 || p[0] != "FAIL") return;
+        if (!(p[1].StartsWith("MoveJ") || p[1].StartsWith("MoveL") || p[1].StartsWith("Spline"))) return;
+        string err = (p.Length > 3 && !string.IsNullOrEmpty(p[3])) ? p[3] : "";
+        if (err == "" || err == "0,0")
+        {
+            // "Código 0" sin alarma: normalmente el driver no recibió la respuesta a tiempo (timeout de
+            // 3 s de ROS_API.cpp), no un rechazo. Main_node decide con la telemetría.
+            Debug.LogWarning($"[ROS2 ROBOT] ⚠️ {p[1]} sin confirmación del driver (código {p[2]}, sin alarma del controlador).");
+            return;
+        }
+        lastMotionFailure = $"{p[1]} no aceptado: el controlador está en alarma (código {p[2]}, maincode,subcode={err})";
+        Debug.LogError($"[ROS2 ROBOT] ❌ {lastMotionFailure}. Revisa la alarma del controlador y presiona STOP antes de reenviar.");
+    }
+
+    // Hilo de ROS: solo encola el evento; las corrutinas lo consumen en el hilo principal.
+    private void OnTrajectoryStateReceived(StringMsg message)
+    {
+        if (message == null || string.IsNullOrEmpty(message.data)) return;
+        lock (trajLock)
+        {
+            trajEvents.Add(message.data);
+            if (trajEvents.Count > 200)
+            {
+                trajEvents.RemoveRange(0, 100);
+                trajEventBase += 100;
+            }
+        }
+    }
+
+    private int TrajectoryEventCount
+    {
+        get { lock (trajLock) { return trajEventBase + trajEvents.Count; } }
+    }
+
+    private bool TryGetTrajectoryEvent(int index, out string ev)
+    {
+        lock (trajLock)
+        {
+            int i = index - trajEventBase;
+            if (i >= 0 && i < trajEvents.Count) { ev = trajEvents[i]; return true; }
+        }
+        ev = null;
+        return false;
+    }
+
+    /// <summary>
+    /// Envía un archivo de trayectoria a Main_node (/input_cartesian_path) y espera su resultado en
+    /// /trajectory_state. Main_node aplica la política de cada modo (articular sin delay: spline sin
+    /// validación; articular con delay: llegada ±2° con tiempo prudente; cartesiano: ±2° obligatorio).
+    /// onDone(ok, detalle) se llama exactamente una vez, salvo que la corrutina se detenga con STOP.
+    /// </summary>
+    public IEnumerator RunTrajectoryFile(string path, string tag, System.Action<bool, string> onDone)
+    {
+        int cursor = TrajectoryEventCount;
+        SendCommandToTopic(trajectoryPathTopic, path);
+        float t = 0f, sinConexion = 0f;
+        bool started = false;
+        while (true)
+        {
+            while (cursor < TrajectoryEventCount)
+            {
+                string ev;
+                if (!TryGetTrajectoryEvent(cursor, out ev)) { cursor = TrajectoryEventCount; break; }
+                cursor++;
+                string[] p = ev.Split(new[] { '|' }, 3);
+                if (p.Length < 2 || p[1] != path) continue;
+                string detalle = p.Length > 2 ? p[2] : "";
+                if (p[0] == "RUNNING")
+                {
+                    started = true;
+                    Debug.Log($"[{tag}] ▶️ Main_node ejecutando la trayectoria...");
+                    continue;
+                }
+                bool ok = p[0] == "DONE";
+                if (onDone != null) onDone(ok, ok ? detalle : $"{p[0]}: {detalle}");
+                yield break;
+            }
+
+            if (!started && t >= 5f)
+            {
+                if (onDone != null) onDone(false, "Main_node no respondió en 5 s (¿está corriendo Run_node.py?)");
+                yield break;
+            }
+            sinConexion = isConnected ? 0f : sinConexion + 0.1f;
+            if (sinConexion >= 10f)
+            {
+                if (onDone != null) onDone(false, "se perdió la conexión con ROSBridge durante la ejecución");
+                yield break;
+            }
+            yield return new WaitForSeconds(0.1f);
+            t += 0.1f;
+        }
+    }
+
     void Update()
     {
         // Detectar cambios en el estado del panel de modo manual
@@ -163,8 +293,6 @@ public class Ros2CommandSender : MonoBehaviour
                 SendCommand("DragTeachSwitch(0)");
                 SendCommand("SplineEnd()");
                 SendCommand("ResetAllError()");
-                SendCommand("StartJOG(0,6,0,100)");
-                SendCommand("StartJOG(0,6,1,100)");
             }
         }
 
@@ -267,6 +395,29 @@ public class Ros2CommandSender : MonoBehaviour
         SendCommand("StartJOG(0,6,1,100)");
     }
 
+    /// <summary>
+    /// Detiene inmediatamente cualquier ejecución en Unity, Main_node y el controlador del robot,
+    /// limpiando errores y dejando el sistema listo sin necesidad de reiniciar nodos.
+    /// </summary>
+    public void TriggerEmergencyStopAndReset()
+    {
+        Debug.LogWarning("[STOP] 🛑 Botón STOP presionado: deteniendo corrutinas, trayectorias en curso y limpiando errores del controlador...");
+
+        var art = FindObjectOfType<ControlArticular>();
+        if (art != null) art.AbortExecutionOnStop();
+
+        var cart = FindObjectOfType<CartesianStateWriterNew>();
+        if (cart != null) cart.AbortExecutionOnStop();
+
+        var rec = FindObjectOfType<recordPanel>();
+        if (rec != null) rec.AbortExecutionOnStop();
+
+        SendCommand("SplineEnd()");
+        SendCommand("StopMotion()");
+        SendCommand("ResetAllError()");
+        ClearMotionFailure();
+    }
+
     void OnDestroy()
     {
         // Cerrar la conexión RosSocket al destruir el objeto
@@ -279,6 +430,14 @@ public class Ros2CommandSender : MonoBehaviour
                     rosSocket.Unsubscribe(ikStatusSubId);
                 }
                 catch {}
+            }
+            if (!string.IsNullOrEmpty(apiResultSubId))
+            {
+                try { rosSocket.Unsubscribe(apiResultSubId); } catch {}
+            }
+            if (!string.IsNullOrEmpty(trajStateSubId))
+            {
+                try { rosSocket.Unsubscribe(trajStateSubId); } catch {}
             }
 
             foreach (var topic in advertisedTopics.Values)

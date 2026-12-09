@@ -45,8 +45,8 @@ El modelo 3D incluye en su base el **cuerpo rectangular completo de la carcasa (
 2. **`Wrist` (`Endo_muneca`):** Rango **`-70°` a `+70°`** — Flexión del eslabón intermedio `"IS"`:
    - **Positivo (`+`):** flexiona **hacia adentro** (hacia el lado del cuerpo rectangular / discos inferiores).
    - **Negativo (`-`):** flexiona **hacia afuera** (hacia el lomo superior).
-3. **`JawDx` (`Endo_mandibula_dx`):** Rango **`-60°` a `+60°`** — Mueve de forma **independiente la mandíbula derecha** (punta naranja en el modelo 3D). Valores positivos (`+`) la abren hacia afuera; negativos (`-`) la cierran/inclinan al lado opuesto.
-4. **`JawSx` (`Endo_mandibula_sx`):** Rango **`-60°` a `+60°`** — Mueve de forma **independiente la mandíbula izquierda** (punta morada en el modelo 3D). Valores positivos (`+`) la abren hacia afuera; negativos (`-`) la cierran/inclinan al lado opuesto.
+3. **`JawDx` (`Endo_mandibula_dx`):** Rango **`-60°` a `+60°`** — Mueve de forma **independiente la mandíbula derecha** (punta naranja en el modelo 3D). Valores positivos (`+`) la abren hacia afuera; negativos (`-`) la cierran/inclinan al lado opuesto. Abierta = `[0, 0, +25, +25]`, cerrada = `[0, 0, 0, 0]`; es la convención con la que se midió la matriz M y la que usan Unity y el generador.
+4. **`JawSx` (`Endo_mandibula_sx`):** Rango **`-60°` a `+60°`** — Mueve de forma **independiente la mandíbula izquierda** (punta morada en el modelo 3D). Valores positivos (`+`) la abren hacia afuera; con signos opuestos en `JawDx`/`JawSx` la pinza se inclina (vista frontal "IS"): `[0, 0, 30, -30]` derecha, `[0, 0, -30, 30]` izquierda.
 
 ### 2.3. Protocolo para Tomar y Exportar las Muestras
 1. **Muestra Home (`[0, 0, 0, 0]`):** Coloca la pinza física completamente recta y cerrada, y alinea las **4 rayas azules a `0°` (hacia la derecha)**. En la app verifica que todo esté en `0°` y pulsa **`💾 Guardar Muestra Actual`**.

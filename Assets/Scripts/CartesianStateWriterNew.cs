@@ -31,6 +31,7 @@ public class CartesianStateWriterNew : MonoBehaviour
     public Button sendCommandButton;
     public Button addButton;
     public Button removeButton;
+    public Button resetButton;
     public Button saveTxtButton;
     public Text coordinatesDisplay;
 
@@ -90,6 +91,8 @@ public class CartesianStateWriterNew : MonoBehaviour
 
     private int pointIndex = 1;
     private float[] currentPositions = (float[])RobotHomeConfig.DefaultCartesian.Clone();
+    /// <summary>Semilla articular base (en grados) antes de iniciar la lista de puntos cartesianos.</summary>
+    private float[] baseSeedJoints = (float[])RobotHomeConfig.DefaultJoints.Clone();
 
     // --- Sincronización ROS a Unity (Hilos) ---
 
@@ -100,13 +103,15 @@ public class CartesianStateWriterNew : MonoBehaviour
     private bool isListening = true;
     private bool isManualEditing = false;
 
+    private bool isSendingTrajectory = false;
+
     private string savePath = "/home/miguel/Interfaz Unity AN5"; // TODO: Reemplazar con Application.dataPath
 
     void Start()
     {
-        // Obtener postura cartesiana Home configurada
-        float[] initialCartHome = (homeConfig != null) ? homeConfig.GetHomeCartesian() :
-                                  (RobotHomeConfig.Instance != null ? RobotHomeConfig.Instance.GetHomeCartesian() : defaultHomeCartesian);
+        // Obtener postura cartesiana Home configurada (priorizando RobotHomeConfig)
+        float[] initialCartHome = (homeConfig != null) ? homeConfig.GetHomeCartesian() : RobotHomeConfig.GetConfiguredHomeCartesian();
+        defaultHomeCartesian = (float[])initialCartHome.Clone();
 
         for (int i = 0; i < currentPositions.Length && i < initialCartHome.Length; i++)
         {
@@ -119,6 +124,15 @@ public class CartesianStateWriterNew : MonoBehaviour
             currentPositions = cartesianPositionSubscriber.GetLastKnownCartesianPositions();
         }
 
+        if (jointPositionSubscriber != null && jointPositionSubscriber.HasReceivedTelemetry())
+        {
+            baseSeedJoints = jointPositionSubscriber.GetLastKnownPositions();
+        }
+        else
+        {
+            baseSeedJoints = RobotHomeConfig.GetConfiguredHomeJoints();
+        }
+
         // Aplicar a los InputFields de la UI
         ApplyCartesianPositionsToUI(currentPositions);
 
@@ -126,8 +140,23 @@ public class CartesianStateWriterNew : MonoBehaviour
         addButton.onClick.AddListener(AddCurrentPosition);
         sendCommandButton.onClick.AddListener(() => StartCoroutine(SendCommands()));
 
+        EnsureResetButtonExists();
+
         if (removeButton != null)
+        {
+            SetButtonLabel(removeButton.gameObject, "Remove");
+            removeButton.onClick = new Button.ButtonClickedEvent();
             removeButton.onClick.AddListener(RemoveLastPosition);
+        }
+
+        if (resetButton != null)
+        {
+            SetButtonLabel(resetButton.gameObject, "Reset");
+            resetButton.onClick = new Button.ButtonClickedEvent();
+            resetButton.onClick.AddListener(ResetTrajectoryAndSyncRobot);
+        }
+
+        savePath = ResolveProjectRootPath(savePath);
 
         // Configuración del Slider de velocidad
         speedSlider.onValueChanged.AddListener(OnSpeedSliderValueChanged);
@@ -336,6 +365,77 @@ public class CartesianStateWriterNew : MonoBehaviour
     {
         Debug.Log("[CartesianStateWriterNew] StartUpdating() llamado.");
     }
+    /// <summary>
+    /// Obtiene la postura articular actual del robot (del robot físico si tiene telemetría activa;
+    /// de lo contrario, la postura actual donde se encuentre el robot virtual URDF o el Home [0,-120,120,-120,-90,0]).
+    /// </summary>
+    public float[] GetCurrentRobotJoints()
+    {
+        if (jointPositionSubscriber != null && jointPositionSubscriber.HasReceivedTelemetry())
+        {
+            float[] realJoints = jointPositionSubscriber.GetLastKnownPositions();
+            if (realJoints != null && realJoints.Length >= 6)
+                return (float[])realJoints.Clone();
+        }
+
+        if (jointStateWriters != null && jointStateWriters.Length == 6)
+        {
+            bool allValid = true;
+            float[] virtualJoints = new float[6];
+            for (int i = 0; i < 6; i++)
+            {
+                if (jointStateWriters[i] != null && jointStateWriters[i].HasCommandedState)
+                    virtualJoints[i] = jointStateWriters[i].GetCommandedDegrees();
+                else
+                    allValid = false;
+            }
+            if (allValid)
+                return virtualJoints;
+        }
+
+        var art = FindObjectOfType<ControlArticular>();
+        if (art != null)
+        {
+            float[] artJoints = art.GetCurrentJointPositions();
+            if (artJoints != null && artJoints.Length >= 6)
+                return artJoints;
+        }
+
+        return RobotHomeConfig.GetConfiguredHomeJoints();
+    }
+
+    /// <summary>
+    /// Devuelve la semilla articular activa para el siguiente punto cartesiano (Add):
+    /// - Si ya hay puntos agregados, usa la solución IK del último punto guardado.
+    /// - Si es el primer punto (o tras borrar todo / resetear), usa la postura actual del robot.
+    /// </summary>
+    public float[] GetActiveIkSeedJoints()
+    {
+        if (ikCartesianPositionsList.Count > 0)
+        {
+            float[] lastIk = ikCartesianPositionsList[ikCartesianPositionsList.Count - 1];
+            if (lastIk != null && lastIk.Length >= 6)
+                return (float[])lastIk.Clone();
+        }
+        return (float[])baseSeedJoints.Clone();
+    }
+
+    private void ApplyJointsToVirtualRobot(float[] jointsDeg, bool interpolate)
+    {
+        if (jointsDeg == null || jointsDeg.Length < 6 || jointStateWriters == null)
+            return;
+
+        for (int i = 0; i < jointStateWriters.Length && i < 6; i++)
+        {
+            if (jointStateWriters[i] != null)
+            {
+                jointStateWriters[i].InterpolationEnabled = interpolate;
+                jointStateWriters[i].UnlockWriting();
+                jointStateWriters[i].Write(jointsDeg[i] * Mathf.Deg2Rad);
+            }
+        }
+    }
+
     private void AddCurrentPosition()
     {
         // Al presionar Add, se detiene la actualización de los joints para permitir la interpolación.
@@ -360,9 +460,9 @@ public class CartesianStateWriterNew : MonoBehaviour
             float oriY = ParseFloatInvariant(oriYInputField.text);
             float oriZ = ParseFloatInvariant(oriZInputField.text);
 
-            float[] x_lim = { -830f, -320f };
-            float[] y_lim = { -500f, 500f };
-            float[] z_lim = { 0f, 720f };
+            float[] x_lim = { -850f, 850f };
+            float[] y_lim = { -850f, 850f };
+            float[] z_lim = { -250f, 850f };
             float[] rx_lim_1 = { -180f, -20f };
             float[] rx_lim_2 = { 20f, 180f };
 
@@ -391,6 +491,13 @@ public class CartesianStateWriterNew : MonoBehaviour
                 return;
             }
 
+            // Si es el primer punto de la secuencia, capturar la postura actual del robot como semilla base
+            if (ikCartesianPositionsList.Count == 0)
+            {
+                baseSeedJoints = GetCurrentRobotJoints();
+            }
+
+            float[] seedJoints = GetActiveIkSeedJoints();
 
             string cartesianCommand = FormCartesianCommand();
             float[] cartesianPositions = new float[] { posX, posY, posZ, oriX, oriY, oriZ };
@@ -407,7 +514,7 @@ public class CartesianStateWriterNew : MonoBehaviour
             float currentSpeed = speedSlider.value;
             speedList.Add(currentSpeed);
 
-            float pointDelay = (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive()) ?
+            float pointDelay = (DelayModeController.Instance != null) ?
                                DelayModeController.Instance.GetDelayTime() : 0f;
             delayList.Add(pointDelay);
 
@@ -422,22 +529,182 @@ public class CartesianStateWriterNew : MonoBehaviour
             }
 
             float[] currentPinza = endoWristPositionsList[endoWristPositionsList.Count - 1];
-            cartesianCoordinates.Add(FormatForDisplay(cartesianCommand, currentSpeed, currentPinza));
+            cartesianCoordinates.Add(FormatForDisplay(cartesianCommand, currentSpeed, pointDelay, currentPinza));
             UpdateCoordinatesDisplay();
 
-            ros2CommandSender.SendCommandToTopic(ros2CommandSender.inverseInputTopic, cartesianCommand);
+            // Enviar pose + semilla articular activa (12 valores) para encadenar la solución IK
+            string ikCommandWithSeed = string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{0},{1:F4},{2:F4},{3:F4},{4:F4},{5:F4},{6:F4}",
+                cartesianCommand,
+                seedJoints[0], seedJoints[1], seedJoints[2],
+                seedJoints[3], seedJoints[4], seedJoints[5]);
+
+            ros2CommandSender.SendCommandToTopic(ros2CommandSender.inverseInputTopic, ikCommandWithSeed);
             awaitingInverseKinematics = true;
-            Debug.Log("Enviando a IK (para URDF): " + cartesianCommand);
+            Debug.Log($"[CARTESIANO] Punto P{cartesianPositionsList.Count} enviado a IK: {cartesianCommand} | Semilla: [{seedJoints[0]:F2},{seedJoints[1]:F2},{seedJoints[2]:F2},{seedJoints[3]:F2},{seedJoints[4]:F2},{seedJoints[5]:F2}] (Vel={currentSpeed:F0}, Delay={pointDelay:F2}s)");
         }
         else
         {
-            Debug.LogWarning("Esperando la respuesta de IK antes de agregar otra posición.");
+            Debug.LogWarning("[CARTESIANO] Esperando respuesta de IK del punto anterior...");
         }
     }
 
-    // Elimina la última posición añadida (se eliminan de todas las listas)
+    private static string ResolveProjectRootPath(string fallbackPath)
+    {
+        try
+        {
+            DirectoryInfo parent = Directory.GetParent(Application.dataPath);
+            if (parent != null && parent.Exists)
+                return parent.FullName;
+        }
+        catch { }
+        return fallbackPath;
+    }
+
+    private static void SetButtonLabel(GameObject btnObj, string textValue)
+    {
+        if (btnObj == null) return;
+        Text uiText = btnObj.GetComponentInChildren<Text>(true);
+        if (uiText != null)
+            uiText.text = textValue;
+
+        TMPro.TMP_Text tmpText = btnObj.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (tmpText != null)
+            tmpText.text = textValue;
+    }
+
+    private void EnsureResetButtonExists()
+    {
+        if (resetButton != null || removeButton == null)
+            return;
+
+        GameObject clone = Instantiate(removeButton.gameObject, removeButton.transform.parent);
+        clone.name = "Reset_Cart";
+        RectTransform rmRect = removeButton.GetComponent<RectTransform>();
+        RectTransform rstRect = clone.GetComponent<RectTransform>();
+        if (rmRect != null && rstRect != null)
+        {
+            rstRect.anchorMin = rmRect.anchorMin;
+            rstRect.anchorMax = rmRect.anchorMax;
+            rstRect.pivot = rmRect.pivot;
+            rstRect.sizeDelta = rmRect.sizeDelta;
+            rstRect.anchoredPosition = rmRect.anchoredPosition + new Vector2(-(rmRect.sizeDelta.x + 10f), 0f);
+        }
+
+        SetButtonLabel(clone, "Reset");
+        resetButton = clone.GetComponent<Button>();
+    }
+
+    /// <summary>
+    /// Borra todos los puntos cartesianos guardados y sincroniza el robot virtual, la semilla IK y los campos
+    /// con la posición actual del robot real (si está conectado) o con la postura actual donde esté el robot virtual.
+    /// </summary>
+    public void ResetTrajectoryAndSyncRobot()
+    {
+        StopAllCoroutines();
+
+        // Capturar dónde está el robot ahora mismo antes de limpiar las listas
+        float[] currentRobotJoints = GetCurrentRobotJoints();
+
+        jointCommands.Clear();
+        cartesianCoordinates.Clear();
+        cartesianCommandsList.Clear();
+        cartesianPositionsList.Clear();
+        cartPointCommands.Clear();
+        speedList.Clear();
+        delayList.Clear();
+        ikCartesianPositionsList.Clear();
+        endoWristPositionsList.Clear();
+        pointIndex = 1;
+        awaitingInverseKinematics = false;
+        hasNewIkResult = false;
+        pendingIkResult = null;
+        pendingNaNError = false;
+        isManualEditing = false;
+        isListening = true;
+
+        if (safetyWarningText != null)
+            safetyWarningText.text = string.Empty;
+
+        UpdateCoordinatesDisplay();
+
+        if (jointPositionSubscriber != null)
+            jointPositionSubscriber.StartUpdating();
+        if (endoWristSubscriber != null)
+            endoWristSubscriber.StartUpdating();
+
+        bool synced = false;
+        if (jointPositionSubscriber != null && jointPositionSubscriber.HasReceivedTelemetry())
+        {
+            float[] realJoints = jointPositionSubscriber.GetLastKnownPositions();
+            if (realJoints != null && realJoints.Length >= 6)
+            {
+                baseSeedJoints = (float[])realJoints.Clone();
+                ApplyJointsToVirtualRobot(realJoints, false);
+                synced = true;
+            }
+        }
+        else
+        {
+            // Sin robot físico conectado: tomar la postura actual donde se encuentra el robot virtual
+            baseSeedJoints = (float[])currentRobotJoints.Clone();
+            ApplyJointsToVirtualRobot(baseSeedJoints, false);
+        }
+
+        if (cartesianPositionSubscriber != null && cartesianPositionSubscriber.HasReceivedTelemetry())
+        {
+            float[] realCart = cartesianPositionSubscriber.GetLastKnownCartesianPositions();
+            if (realCart != null && realCart.Length >= 6)
+            {
+                ApplyCartesianPositionsToUI(realCart);
+                synced = true;
+            }
+        }
+        else
+        {
+            // Calcular la posición cartesiana correspondiente a donde está el robot (baseSeedJoints)
+            float[] virtualCart = MGD_Node.ComputeMGDFloats(baseSeedJoints);
+            ApplyCartesianPositionsToUI(virtualCart);
+        }
+
+        if (ros2CommandSender != null && ros2CommandSender.IsConnected)
+        {
+            string resetSeedMsg = string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "RESET_SEED,{0:F4},{1:F4},{2:F4},{3:F4},{4:F4},{5:F4}",
+                baseSeedJoints[0], baseSeedJoints[1], baseSeedJoints[2],
+                baseSeedJoints[3], baseSeedJoints[4], baseSeedJoints[5]);
+            ros2CommandSender.SendCommandToTopic(ros2CommandSender.inverseInputTopic, resetSeedMsg);
+        }
+
+        StartCoroutine(UpdateInputFieldsContinuously());
+        Debug.Log(synced
+            ? "[RESET CARTESIANO] ✅ Puntos borrados y semilla/robot virtual sincronizados con la posición del robot real."
+            : $"[RESET CARTESIANO] ℹ️ Puntos borrados. Semilla sincronizada con la postura actual del robot virtual: [{baseSeedJoints[0]:F2},{baseSeedJoints[1]:F2},{baseSeedJoints[2]:F2},{baseSeedJoints[3]:F2},{baseSeedJoints[4]:F2},{baseSeedJoints[5]:F2}].");
+    }
+
+    public void AbortExecutionOnStop()
+    {
+        StopAllCoroutines();
+        isSendingTrajectory = false;
+        awaitingInverseKinematics = false;
+        isManualEditing = false;
+        isListening = true;
+        if (jointPositionSubscriber != null)
+            jointPositionSubscriber.StartUpdating();
+        if (endoWristSubscriber != null)
+            endoWristSubscriber.StartUpdating();
+        StartCoroutine(UpdateInputFieldsContinuously());
+    }
+
+    // Elimina la última posición añadida y revierte la semilla y el robot virtual al punto anterior
     private void RemoveLastPosition()
     {
+        awaitingInverseKinematics = false;
+        hasNewIkResult = false;
+        pendingIkResult = null;
+
         if (jointCommands.Count > 0)
             jointCommands.RemoveAt(jointCommands.Count - 1);
 
@@ -469,14 +736,37 @@ public class CartesianStateWriterNew : MonoBehaviour
         if (pointIndex > 1)
             pointIndex--;
 
+        // Revertir el robot virtual y los campos cartesianos a la solución del punto anterior (o a la semilla base si quedó vacío)
+        float[] targetSeed = GetActiveIkSeedJoints();
+        ApplyJointsToVirtualRobot(targetSeed, false);
+
+        if (cartesianPositionsList.Count > 0)
+        {
+            ApplyCartesianPositionsToUI(cartesianPositionsList[cartesianPositionsList.Count - 1]);
+        }
+        else
+        {
+            ApplyCartesianPositionsToUI(MGD_Node.ComputeMGDFloats(targetSeed));
+        }
+
+        if (ros2CommandSender != null && ros2CommandSender.IsConnected)
+        {
+            ros2CommandSender.SendCommandToTopic(ros2CommandSender.inverseInputTopic, "POP_SEED");
+        }
+
         UpdateCoordinatesDisplay();
-        Debug.Log("Se eliminó la última posición añadida.");
+        Debug.Log($"[REMOVE CARTESIANO] Se eliminó el último punto. Semilla activa revertida a: [{targetSeed[0]:F2},{targetSeed[1]:F2},{targetSeed[2]:F2},{targetSeed[3]:F2},{targetSeed[4]:F2},{targetSeed[5]:F2}].");
     }
 
-    // Corrutina para enviar los comandos al robot en lotes de 5.
-    // En cada lote se envían primero los CARTPoint (re-indexados) y luego los MoveL.
+    // Corrutina de envío: escribe la trayectoria y la ejecuta Main_node (MoveL.py): MoveL punto a punto
+    // con llegada ±2° obligatoria en cada punto (con y sin delay).
     private IEnumerator SendCommands()
     {
+        if (isSendingTrajectory)
+        {
+            Debug.LogWarning("[SEND CARTESIANO] ⚠️ Ya hay una trayectoria en ejecución. Presiona STOP para cancelarla.");
+            yield break;
+        }
         int totalPoints = cartPointCommands.Count;
         if (totalPoints == 0)
         {
@@ -510,8 +800,6 @@ public class CartesianStateWriterNew : MonoBehaviour
             yield break;
         }
 
-        bool isDelayMode = DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive();
-        Debug.Log($"[SEND CARTESIANO] 🏁 Iniciando envío de {totalPoints} puntos cartesianos al robot y servos (Modo: {(isDelayMode ? "Paso a paso con Delay / MoveL" : "Continuo / Spline MoveL")})...");
 
         // Re-validación de seguridad global antes de enviar al robot
         for (int i = 1; i < cartesianPositionsList.Count; i++)
@@ -533,6 +821,16 @@ public class CartesianStateWriterNew : MonoBehaviour
             }
         }
 
+        string envioPath = Path.Combine(savePath, "Envio_Cartesiano.txt");
+        string writeError;
+        if (!EscribirArchivoCartesiano(envioPath, out writeError))
+        {
+            string msg = $"⚠ No se pudo preparar el envío: {writeError}";
+            Debug.LogError($"[SEND CARTESIANO] ❌ {msg}");
+            if (safetyWarningText != null) safetyWarningText.text = msg;
+            yield break;
+        }
+
         // Al presionar Send, se reactiva la suscripción para actualizar los joints normalmente.
         if (jointPositionSubscriber != null)
             jointPositionSubscriber.StartUpdating();
@@ -546,121 +844,35 @@ public class CartesianStateWriterNew : MonoBehaviour
             }
         }
 
-        // Limpiar el display de coordenadas al iniciar el envío.
-        coordinatesDisplay.text = "";
+        if (safetyWarningText != null) safetyWarningText.text = string.Empty;
+        Debug.Log($"[SEND CARTESIANO] 🏁 Enviando {totalPoints} puntos a Main_node (MoveL: sin delay continuo / con delay valida ±2° con 5 s de espera)...");
 
-        // Enviar comandos de preparación antes de los CARTPoint()
-        Debug.Log("[SEND CARTESIANO] ⚙️ Enviando comandos de inicialización al robot físico (DragTeachSwitch(0), StopMotion, ResetAllError, StartJOG)...");
-        ros2CommandSender.SendCommand("DragTeachSwitch(0)");
-        yield return new WaitForSeconds(0.05f);
+        isSendingTrajectory = true;
+        bool ok = false;
+        string detalle = "";
+        yield return StartCoroutine(ros2CommandSender.RunTrajectoryFile(envioPath, "SEND CARTESIANO",
+            (exito, texto) => { ok = exito; detalle = texto; }));
+        isSendingTrajectory = false;
 
-        ros2CommandSender.SendCommand("StopMotion()");
-        yield return new WaitForSeconds(0.05f);
+        isManualEditing = false;
+        isListening = true;
+        if (endoWristSubscriber != null)
+            endoWristSubscriber.StartUpdating();
 
-        ros2CommandSender.SendCommand("ResetAllError()");
-        yield return new WaitForSeconds(0.05f);
-
-        ros2CommandSender.SendCommand("StartJOG(0,6,0,100)");
-        yield return new WaitForSeconds(0.5f);
-
-        ros2CommandSender.SendCommand("StartJOG(0,6,1,100)");
-        yield return new WaitForSeconds(0.5f);
-
-        // Añadir un breve delay antes de iniciar los comandos principales
-        yield return new WaitForSeconds(1f);
-
-        int batchSize = 5;
-        int batches = Mathf.CeilToInt(cartPointCommands.Count / (float)batchSize);
-
-        // Procesar lote a lote
-        for (int b = 0; b < batches; b++)
+        if (!ok)
         {
-            int start = b * batchSize;
-            int end = Mathf.Min((b + 1) * batchSize, totalPoints);
-
-            Debug.Log($"[SEND CARTESIANO] 📦 Enviando lote {b + 1}/{batches} (puntos {start + 1} al {end})...");
-
-            // --- Enviar los CARTPoint del lote (re-indexados de 1 a batchSize) ---
-            for (int i = start; i < end; i++)
-            {
-                int reIndex = i - start + 1;
-                // Generar el comando CARTPoint usando los parámetros almacenados en cartesianPositionsList
-                float[] pos = cartesianPositionsList[i];
-                string cartCmd = string.Format(
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    "CARTPoint({0},{1},{2},{3},{4},{5},{6})",
-                    reIndex, pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]);
-                ros2CommandSender.SendCommand(cartCmd);
-                yield return new WaitForSeconds(0.05f);
-            }
-
-            // --- Enviar los comandos MoveL correspondientes al lote ---
-            if (isDelayMode)
-            {
-                // Modo con delay: para cada punto del lote se espera que el robot alcance la posición objetivo (resultado IK)
-                for (int i = start; i < end; i++)
-                {
-                    int reIndex = i - start + 1;
-                    float currentSpeed = speedList[i];
-                    string moveCmd = string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        "MoveL(CART{0},{1})", reIndex, currentSpeed);
-                    ros2CommandSender.SendCommand(moveCmd);
-
-                    // Publicar posición de la pinza sincronizada con el movimiento de este punto
-                    if (endoWristPositionsList.Count > i)
-                        ros2CommandSender.SendEndoWristCommand(endoWristPositionsList[i]);
-
-                    // Usar la posición objetivo (resultado IK) del punto
-                    if (ikCartesianPositionsList.Count > i && ikCartesianPositionsList[i] != null)
-                    {
-                        float[] targetJointPositions = ikCartesianPositionsList[i];
-                        yield return StartCoroutine(WaitForRobotToReachPosition(targetJointPositions, 1f));
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[SEND CARTESIANO] ⚠️ Punto {i + 1} no cuenta con solución IK en memoria. Continuando con delay estándar...");
-                        yield return new WaitForSeconds(1f);
-                    }
-
-                    float pointDelay = delayList[i];
-                    // Si es el primer punto del lote y no hay delay, se fuerza 1 segundo
-                    if ((i == start) && pointDelay == 0)
-                    {
-                        pointDelay = 1f;
-                    }
-                    Debug.Log($"[SEND CARTESIANO] Setpoint CART{reIndex} alcanzado. Delay configurado: {pointDelay:F1}s.");
-                    yield return new WaitForSeconds(pointDelay);
-                }
-            }
-            else
-            {
-                // Modo sin delay (Spline) en lote:
-                ros2CommandSender.SendCommand("SplineStart()");
-                yield return new WaitForSeconds(0.5f);
-
-                for (int i = start; i < end; i++)
-                {
-                    int reIndex = i - start + 1;
-                    float currentSpeed = speedList[i];
-                    string splineCmd = string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        "MoveL(CART{0},{1})", reIndex, currentSpeed);
-                    ros2CommandSender.SendCommand(splineCmd);
-
-                    // Publicar posición de la pinza sincronizada con el movimiento de este punto
-                    if (endoWristPositionsList.Count > i)
-                        ros2CommandSender.SendEndoWristCommand(endoWristPositionsList[i]);
-
-                    yield return new WaitForSeconds(0.5f);
-                }
-                ros2CommandSender.SendCommand("SplineEnd()");
-            }
-
-            Debug.Log($"[SEND CARTESIANO] ✅ Lote {b + 1}/{batches} ejecutado exitosamente.");
+            // Se conservan los puntos para poder corregir y reenviar.
+            string abortMsg = $"⚠ Trayectoria no completada: {detalle}";
+            Debug.LogError($"[SEND CARTESIANO] ❌ {abortMsg}");
+            if (safetyWarningText != null) safetyWarningText.text = abortMsg;
+            else coordinatesDisplay.text = abortMsg;
+            yield break;
         }
 
-        int sentTotal = totalPoints;
+        if (ikCartesianPositionsList.Count > 0 && ikCartesianPositionsList[ikCartesianPositionsList.Count - 1] != null)
+        {
+            baseSeedJoints = (float[])ikCartesianPositionsList[ikCartesianPositionsList.Count - 1].Clone();
+        }
 
         // Limpiar listas y restablecer variables.
         jointCommands.Clear();
@@ -675,12 +887,7 @@ public class CartesianStateWriterNew : MonoBehaviour
         pointIndex = 1;
 
         UpdateCoordinatesDisplay();
-        isManualEditing = false;
-        isListening = true;
-        if (endoWristSubscriber != null)
-            endoWristSubscriber.StartUpdating();
-
-        Debug.Log($"[SEND CARTESIANO] 🎉 Secuencia cartesiana completada exitosamente ({sentTotal} puntos ejecutados). Sistema listo.");
+        Debug.Log($"[SEND CARTESIANO] 🎉 Secuencia cartesiana completada ({totalPoints} puntos; {detalle}). Sistema listo.");
     }
 
     // Corrutina: Refresca el display después de un pequeño delay
@@ -689,18 +896,14 @@ public class CartesianStateWriterNew : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         UpdateCoordinatesDisplay();
     }
-    // Actualiza el texto del display con las posiciones guardadas
+    // Actualiza el texto del display con las posiciones guardadas (a 2 decimales)
     private void UpdateCoordinatesDisplay()
     {
+        if (coordinatesDisplay == null) return;
         coordinatesDisplay.text = "";
         for (int i = 0; i < cartesianCoordinates.Count; i++)
         {
-            coordinatesDisplay.text += $"P {i + 1}: {cartesianCoordinates[i]}";
-            if (DelayModeController.Instance != null && DelayModeController.Instance.IsDelayModeActive())
-            {
-                coordinatesDisplay.text += $"  Delay: {delayList[i]}s";
-            }
-            coordinatesDisplay.text += "\n";
+            coordinatesDisplay.text += $"P{i + 1}: {cartesianCoordinates[i]}\n";
         }
     }
 
@@ -729,105 +932,65 @@ public class CartesianStateWriterNew : MonoBehaviour
 
         return string.Format(
             System.Globalization.CultureInfo.InvariantCulture,
-            "{0},{1},{2},{3},{4},{5}",
+            "{0:F2},{1:F2},{2:F2},{3:F2},{4:F2},{5:F2}",
             posX, posY, posZ, oriX, oriY, oriZ);
     }
-    // Formatea para mostrar en pantalla (ej.: "X:100,Y:200,Z:300,Rx:10,Ry:20,Rz:30, Speed: 10, Pinza: [0,0,0,0]")
-    private string FormatForDisplay(string cartesianCommand, float speed, float[] pinza)
+
+    // Formatea para mostrar en pantalla recortado a 2 decimales
+    private string FormatForDisplay(string cartesianCommand, float speed, float delaySec, float[] pinza)
     {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
         string[] parts = cartesianCommand.Split(',');
-        string pinzaStr = pinza != null ? $", Pinza: [{pinza[0]:F2}, {pinza[1]:F2}, {pinza[2]:F2}, {pinza[3]:F2}]" : "";
-        return $"X:{parts[0]},Y:{parts[1]},Z:{parts[2]},Rx:{parts[3]},Ry:{parts[4]},Rz:{parts[5]}, Speed: {speed}{pinzaStr}";
+        string pinzaStr = pinza != null
+            ? string.Format(inv, " | Pinza:[{0:F2},{1:F2},{2:F2},{3:F2}]", pinza[0], pinza[1], pinza[2], pinza[3])
+            : "";
+        return string.Format(
+            inv,
+            "X:{0} Y:{1} Z:{2} Rx:{3} Ry:{4} Rz:{5} | Vel:{6:F0} | Delay:{7:F2}s{8}",
+            parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], speed, delaySec, pinzaStr);
     }
 
-    // Corrutina: Espera a que el robot alcance la posición objetivo (con tolerancia)
-    // Se utiliza el JointPositionSubscriber para obtener la posición actual (en grados)
-    private IEnumerator WaitForRobotToReachPosition(float[] targetPositions, float tolerance)
+    // Escribe la trayectoria cartesiana: X,Y,Z,Rx,Ry,Rz,velocidad,delay,pinza x4 (encabezado "cartesiano").
+    private bool EscribirArchivoCartesiano(string filePath, out string error)
     {
-        bool positionReached = false;
-        float timeout = 60f;
-        float elapsedTime = 0f;
-        float lastLogTime = -999f;
-        float maxDifference = 999f;
-
-        while (!positionReached && elapsedTime < timeout)
+        error = null;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        try
         {
-            // Obtener la posición actual de las articulaciones usando JointPositionSubscriber
-            float[] currentPos = jointPositionSubscriber.GetLastKnownPositions();
-            if (currentPos == null || currentPos.Length != targetPositions.Length)
+            using (StreamWriter writer = new StreamWriter(filePath))
             {
-                if (elapsedTime - lastLogTime >= 2.0f)
+                writer.WriteLine("cartesiano");
+                for (int i = 0; i < cartesianPositionsList.Count; i++)
                 {
-                    Debug.LogWarning("[SEND CARTESIANO] Esperando lecturas articulares de /current_joint_position...");
-                    lastLogTime = elapsedTime;
-                }
-                yield return new WaitForSeconds(0.1f);
-                elapsedTime += 0.1f;
-                continue;
-            }
-
-            positionReached = true;
-            maxDifference = 0f;
-            for (int i = 0; i < targetPositions.Length; i++)
-            {
-                float difference = Mathf.Abs(currentPos[i] - targetPositions[i]);
-                if (difference > maxDifference)
-                    maxDifference = difference;
-
-                if (difference > tolerance)
-                {
-                    positionReached = false;
+                    float[] pos = cartesianPositionsList[i];
+                    float[] pinza = (endoWristPositionsList.Count > i && endoWristPositionsList[i] != null)
+                        ? endoWristPositionsList[i] : new float[4];
+                    float vel = speedList.Count > i ? speedList[i] : 10f;
+                    float del = delayList.Count > i ? delayList[i] : 0f;
+                    writer.WriteLine(string.Format(inv,
+                        "{0},{1},{2},{3},{4},{5},{6},{7},{8:F6},{9:F6},{10:F6},{11:F6}",
+                        pos[0], pos[1], pos[2], pos[3], pos[4], pos[5], vel, del,
+                        pinza[0], pinza[1], pinza[2], pinza[3]));
                 }
             }
-
-            if (!positionReached)
-            {
-                if (elapsedTime - lastLogTime >= 2.0f)
-                {
-                    Debug.Log($"[SEND CARTESIANO] ⏳ Esperando setpoint (t={elapsedTime:F1}s / {timeout:F0}s) - Error articular máx: {maxDifference:F2}° (tolerancia: ±{tolerance:F1}°)");
-                    lastLogTime = elapsedTime;
-                }
-                yield return new WaitForSeconds(0.1f);
-                elapsedTime += 0.1f;
-            }
-            else
-            {
-                Debug.Log($"[SEND CARTESIANO] ✅ Setpoint cartesiano alcanzado en {elapsedTime:F1}s (error articular máx: {maxDifference:F3}° <= ±{tolerance:F1}°).");
-            }
+            return true;
         }
-
-        if (elapsedTime >= timeout)
+        catch (System.Exception ex)
         {
-            Debug.LogWarning($"[SEND CARTESIANO] ⚠️ Tiempo de espera excedido ({timeout:F0}s). Error articular remanente: {maxDifference:F2}°. Continuando con siguiente comando...");
+            error = ex.Message;
+            return false;
         }
     }
-    // Guarda en un archivo .txt las posiciones cartesianas, velocidad y delay.
-    // Se guarda únicamente: los 6 valores de posición, seguidos de velocidad y delay, separados por comas.
-    // Ejemplo de línea guardada: -497,-102,466,180,0,0,17,0
+
+    // Guarda en CartesianoPoints.txt las posiciones cartesianas, velocidad, delay y pinza.
     private void GuardarEnTxt()
     {
         string filePath = Path.Combine(savePath, "CartesianoPoints.txt");
-        using (StreamWriter writer = new StreamWriter(filePath))
-        {
-            // Escribir la primera línea con la palabra "cartesiano"
-            writer.WriteLine("cartesiano");
-
-            // Usar cartesianPositionsList para extraer los 6 valores (ya que estos vienen de los inputs)
-            // y luego agregar velocidad, delay, y los 4 valores de la pinza.
-            for (int i = 0; i < cartesianPositionsList.Count; i++)
-            {
-                float[] pos = cartesianPositionsList[i];
-                float[] pinza = (endoWristPositionsList.Count > i) ? endoWristPositionsList[i] : new float[4];
-                string line = string.Format(
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    "{0},{1},{2},{3},{4},{5},{6},{7},{8:F6},{9:F6},{10:F6},{11:F6}",
-                    pos[0], pos[1], pos[2], pos[3], pos[4], pos[5],
-                    speedList[i], delayList[i],
-                    pinza[0], pinza[1], pinza[2], pinza[3]);
-                writer.WriteLine(line);
-            }
-        }
-        Debug.Log($"Archivo guardado en: {filePath}");
+        string error;
+        if (EscribirArchivoCartesiano(filePath, out error))
+            Debug.Log($"Archivo guardado en: {filePath}");
+        else
+            Debug.LogError($"[CARTESIANO] ❌ No se pudo guardar {filePath}: {error}");
     }
 
     // Métodos de control de escucha de los InputFields

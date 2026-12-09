@@ -645,7 +645,7 @@
         <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 0, 0, 'front')">🏠 Home [0, 0, 0, 0]</button>
         <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 45, 0, 'front')">🟠 Solo JawDx (+45°)</button>
         <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 0, 45, 'front')">🟣 Solo JawSx (+45°)</button>
-        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 35, 35, 'front')">✂️ Abierta [0, 0, +35, +35]</button>
+        <button class="btn btn-sm" onclick="applyQuickPose(0, 0, 25, 25, 'front')">✂️ Abierta [0, 0, +25, +25]</button>
         <button class="btn btn-sm" onclick="applyQuickPose(0, 0, -60, 60, 'front')">⬅️ Ambas Izq [0, 0, -60, +60]</button>
         <button class="btn btn-sm" onclick="applyQuickPose(0, 70, 0, 0, 'side')">📐 Wrist +70° (Adentro)</button>
         <button class="btn btn-sm" onclick="applyQuickPose(0, -70, 0, 0, 'side')">📐 Wrist -70° (Afuera)</button>
@@ -883,8 +883,19 @@ const state = {
     zoom: 0.92
   },
   samples: [],
-  expMatrixM: null,
-  expMatrixInv: null,
+  // Matriz de acoplamiento experimental identificada a partir de 21 muestras reales:
+  expMatrixM: [
+    [-0.7493,  0.3402, -2.4566, -2.6937], // D1
+    [-0.1125,  0.7002,  0.8756,  0.8767], // D2
+    [ 0.1683, -0.3614, -0.9533,  0.0338], // D3
+    [-0.1506,  0.3401, -2.5779, -3.4899]  // D4
+  ],
+  expMatrixInv: [
+    [-1.4854,  0.5259,  0.8314,  1.2867], // Shaft
+    [-0.2358,  1.5076,  0.4639,  0.5652], // Wrist
+    [-0.1670, -0.4622, -1.0502,  0.0026], // JawDx
+    [ 0.1645,  0.4656,  0.7851, -0.2889]  // JawSx
+  ],
   // Matriz base teórica expresada directamente en las variables independientes [Shaft, Wrist, JawDx, JawSx]:
   //   - Disco 1 depende de Shaft
   //   - Disco 2 depende de Wrist
@@ -924,6 +935,9 @@ window.addEventListener('DOMContentLoaded', () => {
   setupHousingInteractions();
   setupPinza3DInteractions();
   updateAllUI();
+  if (state.expMatrixM) {
+    renderCalculatedMatrices(state.expMatrixM, state.expMatrixInv);
+  }
 });
 
 function clampUnity(dof, val) {
@@ -2176,7 +2190,11 @@ function computeCouplingMatrix() {
   const Minv = invert4x4(M);
   state.expMatrixM = M;
   state.expMatrixInv = Minv;
+  renderCalculatedMatrices(M, Minv);
+}
 
+function renderCalculatedMatrices(M, Minv) {
+  if (!M) return;
   const dofNames = ['Shaft', 'Wrist', 'JawDx', 'JawSx'];
   let htmlDirect = `<div style="color:#334155; margin-bottom:6px;">Cada fila indica cuántos grados gira el disco por cada 1° enviado desde Unity (<code>/endowrist_command</code>):</div>`;
   htmlDirect += `<pre style="color:#0369a1; background:#f1f5f9; border:1px solid #cbd5e1; padding:8px; border-radius:6px; font-weight:700;">`;
@@ -2199,22 +2217,27 @@ function computeCouplingMatrix() {
     htmlDirect += `• <code>ΔDisco_${i + 1} = ${terms.length ? terms.join(' ') : '0'}</code><br>`;
   }
   htmlDirect += `</div>`;
-  document.getElementById('directMatrixContent').innerHTML = htmlDirect;
 
-  if (Minv) {
-    let htmlInv = `<div style="color:#334155; margin-bottom:6px;">Matriz inversa <strong>M⁻¹</strong> (Discos → Ángulos de Unity para publicar en <code>/current_endowrist_position</code>):</div>`;
-    htmlInv += `<pre style="color:#15803d; background:#f1f5f9; border:1px solid #cbd5e1; padding:8px; border-radius:6px; font-weight:700;">`;
-    htmlInv += `          [  Disco 1    Disco 2    Disco 3    Disco 4 ]\n`;
-    for (let i = 0; i < 4; i++) {
-      const rowStr = Minv[i].map(v => v.toFixed(4).padStart(9, ' ')).join(' ');
-      htmlInv += `${dofNames[i].padEnd(8, ' ')}= [ ${rowStr} ]\n`;
+  const directElem = document.getElementById('directMatrixContent');
+  if (directElem) directElem.innerHTML = htmlDirect;
+
+  const invElem = document.getElementById('inverseMatrixContent');
+  if (invElem) {
+    if (Minv) {
+      let htmlInv = `<div style="color:#334155; margin-bottom:6px;">Matriz inversa <strong>M⁻¹</strong> (Discos → Ángulos de Unity para publicar en <code>/current_endowrist_position</code>):</div>`;
+      htmlInv += `<pre style="color:#15803d; background:#f1f5f9; border:1px solid #cbd5e1; padding:8px; border-radius:6px; font-weight:700;">`;
+      htmlInv += `          [  Disco 1    Disco 2    Disco 3    Disco 4 ]\n`;
+      for (let i = 0; i < 4; i++) {
+        const rowStr = Minv[i].map(v => v.toFixed(4).padStart(9, ' ')).join(' ');
+        htmlInv += `${dofNames[i].padEnd(8, ' ')}= [ ${rowStr} ]\n`;
+      }
+      htmlInv += `</pre>`;
+      htmlInv += `<div style="margin-top:8px; color:#475569;">✅ Ya puedes pulsar el botón superior <strong>"🧮 Simular Matriz Experimental"</strong> para mover los discos y ver cómo responden <code>Shaft, Wrist, JawDx, JawSx</code>.</div>`;
+      invElem.innerHTML = htmlInv;
+    } else {
+      invElem.innerHTML =
+        `<span style="color:#dc2626;">⚠️ La matriz M todavía no es invertible (falta excitar alguno de los 4 movimientos: Shaft, Wrist, JawDx o JawSx).</span>`;
     }
-    htmlInv += `</pre>`;
-    htmlInv += `<div style="margin-top:8px; color:#475569;">✅ Ya puedes pulsar el botón superior <strong>"🧮 Simular Matriz Experimental"</strong> para mover los discos y ver cómo responden <code>Shaft, Wrist, JawDx, JawSx</code>.</div>`;
-    document.getElementById('inverseMatrixContent').innerHTML = htmlInv;
-  } else {
-    document.getElementById('inverseMatrixContent').innerHTML =
-      `<span style="color:#dc2626;">⚠️ La matriz M todavía no es invertible (falta excitar alguno de los 4 movimientos: Shaft, Wrist, JawDx o JawSx).</span>`;
   }
 }
 

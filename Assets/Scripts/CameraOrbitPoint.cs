@@ -4,6 +4,9 @@ Autores:    Miguel Hernandez (miguelhernandez@unicauca.edu.co)
 ***************************************************************/
 
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using TMPro;
 
 /// <summary>
 /// Script para hacer orbitar la cámara alrededor de un objetivo (ej. la Pinza/EndoWrist)
@@ -47,6 +50,16 @@ public class CameraOrbitPoint : MonoBehaviour
     private void LateUpdate()
     {
         if (targetPoint == null) return;
+
+        // No interceptar A/D si el usuario está escribiendo en un InputField
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null)
+        {
+            var go = EventSystem.current.currentSelectedGameObject;
+            var uiIn = go.GetComponent<InputField>();
+            var tmpIn = go.GetComponent<TMP_InputField>();
+            if ((uiIn != null && uiIn.isFocused) || (tmpIn != null && tmpIn.isFocused))
+                return;
+        }
 
         float inputDirection = 0f;
 

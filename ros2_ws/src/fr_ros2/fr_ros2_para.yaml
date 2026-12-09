@@ -21,8 +21,8 @@
     MoveJLC_ovl: 100.0
     MoveJLC_tool: 0
     MoveJLC_user: 0
-    MoveJ_blendT: 500.0
-    MoveL_blendR: 500.0
+    MoveJ_blendT: 80.0
+    MoveL_blendR: 8.0
     MoveL_search: 0.0
     NewSpline_blendR: 10.0
     Spline_acc: 0.0

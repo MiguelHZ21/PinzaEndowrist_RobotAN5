@@ -23,12 +23,12 @@ public class MGD_Node : MonoBehaviour
 {
     [Header("Cinemática")]
     [Tooltip("Matriz de parámetros DH locales del robot FR5")]
-    // Parámetros DH del FR5
+    // Parámetros DH del FR5 (unificados con fr5_kinematics.py y fr5v6.urdf)
     private double[,] DH_params = new double[,] {
         {0, Math.PI / 2, 0.152, 0},
         {-0.425, 0, 0, 0},
-        {-0.395, 0, 0, 0},
-        {0, Math.PI / 2, 0.102, 0},
+        {-0.39501, 0, 0, 0},
+        {0, Math.PI / 2, 0.1021, 0},
         {0, -Math.PI / 2, 0.102, 0},
         {0, 0, 0.457, 0}
     };
@@ -148,21 +148,21 @@ public class MGD_Node : MonoBehaviour
     // ---------------------------------------------------------------
     // Método estático público: calcula el MGD directamente en Unity
     // sin pasar por ROS. Recibe los 6 ángulos en grados y devuelve
-    // la cadena "Px,Py,Pz,rx,ry,rz" lista para guardar en el TXT.
+    // el arreglo [Px, Py, Pz, rx, ry, rz] (mm y grados).
     // ---------------------------------------------------------------
-    public static string ComputeMGD(float[] jointDegrees)
+    public static float[] ComputeMGDFloats(float[] jointDegrees)
     {
         double[,] DH = new double[,] {
             {0, Math.PI / 2, 0.152, 0},
             {-0.425, 0, 0, 0},
-            {-0.395, 0, 0, 0},
-            {0, Math.PI / 2, 0.102, 0},
+            {-0.39501, 0, 0, 0},
+            {0, Math.PI / 2, 0.1021, 0},
             {0, -Math.PI / 2, 0.102, 0},
             {0, 0, 0.457, 0}
         };
 
         double[] theta = new double[6];
-        for (int i = 0; i < jointDegrees.Length; i++)
+        for (int i = 0; i < 6 && i < jointDegrees.Length; i++)
             theta[i] = jointDegrees[i] * Math.PI / 180.0;
 
         double[,] T = MatrixIdentityStatic(4);
@@ -175,17 +175,26 @@ public class MGD_Node : MonoBehaviour
             T = MatrixMultiplyStatic(T, DhMatrixStatic(a, alpha, d, th));
         }
 
-        double Px = Math.Round(T[0, 3] * 1000, 2);
-        double Py = Math.Round(T[1, 3] * 1000, 2);
-        double Pz = Math.Round(T[2, 3] * 1000, 2);
+        float Px = (float)Math.Round(T[0, 3] * 1000.0, 2);
+        float Py = (float)Math.Round(T[1, 3] * 1000.0, 2);
+        float Pz = (float)Math.Round(T[2, 3] * 1000.0, 2);
 
-        // Extraer rx, ry, rz con manejo de Gimbal Lock
         var (rx, ry, rz) = ExtractRPY(T);
+        return new float[] { Px, Py, Pz, (float)rx, (float)ry, (float)rz };
+    }
 
+    // ---------------------------------------------------------------
+    // Método estático público: calcula el MGD directamente en Unity
+    // sin pasar por ROS. Recibe los 6 ángulos en grados y devuelve
+    // la cadena "Px,Py,Pz,rx,ry,rz" lista para guardar en el TXT.
+    // ---------------------------------------------------------------
+    public static string ComputeMGD(float[] jointDegrees)
+    {
+        float[] pose = ComputeMGDFloats(jointDegrees);
         return string.Format(
             System.Globalization.CultureInfo.InvariantCulture,
             "{0:F2},{1:F2},{2:F2},{3:F2},{4:F2},{5:F2}",
-            Px, Py, Pz, rx, ry, rz);
+            pose[0], pose[1], pose[2], pose[3], pose[4], pose[5]);
     }
 
     // Método estático para extraer RPY con manejo de Gimbal Lock (singularidad en Ry = ±90°)

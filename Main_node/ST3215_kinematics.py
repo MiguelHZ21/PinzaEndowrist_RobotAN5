@@ -57,6 +57,30 @@ STREAM_PATTERN = re.compile(
 )
 
 
+# =============================================================================
+# MATRICES EXPERIMENTALES IDENTIFICADAS DE LA PINZA ENDOWRIST XI (21 MUESTRAS)
+# =============================================================================
+# 1. Matriz de Acoplamiento Directa M (Unity -> Discos/Servos):
+#    Δθ_disco = M · [Shaft, Wrist, JawDx, JawSx]^T
+#    servo_i = offset_i + Δθ_disco_i (clamped a [0.0°, 360.0°])
+M_DIRECTA_EXPERIMENTAL: List[List[float]] = [
+    [-0.7493,  0.3402, -2.4566, -2.6937],  # Disco 1 (Servo ID 1: Shaft)
+    [-0.1125,  0.7002,  0.8756,  0.8767],  # Disco 2 (Servo ID 2: Wrist)
+    [ 0.1683, -0.3614, -0.9533,  0.0338],  # Disco 3 (Servo ID 3: Jaw Dx)
+    [-0.1506,  0.3401, -2.5779, -3.4899],  # Disco 4 (Servo ID 4: Jaw Sx)
+]
+
+# 2. Matriz Desacopladora Inversa M^-1 (Discos/Servos -> Unity):
+#    Δθ_disco_i = servo_i - offset_i
+#    [Shaft, Wrist, JawDx, JawSx]^T = M^-1 · [Δθ_disco_1, Δθ_disco_2, Δθ_disco_3, Δθ_disco_4]^T
+M_INVERSA_EXPERIMENTAL: List[List[float]] = [
+    [-1.4854,  0.5259,  0.8314,  1.2867],  # Shaft
+    [-0.2358,  1.5076,  0.4639,  0.5652],  # Wrist
+    [-0.1670, -0.4622, -1.0502,  0.0026],  # Jaw Dx
+    [ 0.1645,  0.4656,  0.7851, -0.2889],  # Jaw Sx
+]
+
+
 def _qos_comandos(profundidad: int = 10) -> QoSProfile:
     """QoS VOLATILE para compatibilidad total con Unity y nodos ROS 2."""
     return QoSProfile(
@@ -69,9 +93,15 @@ def _qos_comandos(profundidad: int = 10) -> QoSProfile:
 
 class ST3215Kinematics:
     """
-    Conversion directa entre coordenadas articulares de la pinza EndoWrist Xi
-    (centradas en 0° en Unity) y los angulos absolutos de los servomotores ST3215
+    Transformación cinemática entre las coordenadas articulares de la pinza EndoWrist Xi
+    (centradas en 0° en Unity) y los ángulos absolutos de los servomotores ST3215
     (centrados en 180.0° / 2048 pasos en el ESP32).
+
+    Soporta:
+      - Modo 'experimental' (por defecto): Utiliza la matriz de acoplamiento M (4x4)
+        y la matriz desacopladora inversa M^-1 calculadas mediante caracterización experimental
+        de la pinza EndoWrist Xi (21 muestras reales).
+      - Modo 'directo': Mapeo 1 a 1 desacoplado tradicional con factor de signo y offset.
     """
 
     # Limites angulares de la pinza quirurgica (en grados)
@@ -85,46 +115,141 @@ class ST3215Kinematics:
     # Centro geometrico por defecto del ST3215 (paso 2048 de 4095 = 180.0°)
     SERVO_HOME_DEG = 180.0
 
-    def __init__(self, signos: Dict[int, float] | None = None, offsets: Dict[int, float] | None = None) -> None:
-        # Factores de direccion (+1.0 o -1.0) para ajustar el sentido fisico de giro
+    def __init__(
+        self,
+        modo: str = "experimental",
+        matrix_m: List[List[float]] | None = None,
+        matrix_minv: List[List[float]] | None = None,
+        signos: Dict[int, float] | None = None,
+        offsets: Dict[int, float] | None = None,
+    ) -> None:
+        self.modo = modo.lower() if modo else "experimental"
+        self.M = matrix_m or [list(row) for row in M_DIRECTA_EXPERIMENTAL]
+        self.M_inv = matrix_minv or [list(row) for row in M_INVERSA_EXPERIMENTAL]
+        # Factores de direccion (+1.0 o -1.0) para ajustar el sentido fisico en modo directo
         self.signos = signos or {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0}
         # Posicion de centro/calibracion de cada servo
         self.offsets = offsets or {1: self.SERVO_HOME_DEG, 2: self.SERVO_HOME_DEG, 3: self.SERVO_HOME_DEG, 4: self.SERVO_HOME_DEG}
 
+    def _discos(self, q: List[float]) -> List[float]:
+        """Ángulos absolutos de los 4 servos SIN saturar para la postura q = [shaft, wrist, jaw_dx, jaw_sx]."""
+        if self.modo == "experimental":
+            return [self.offsets[i + 1] + sum(self.M[i][j] * q[j] for j in range(4)) for i in range(4)]
+        return [self.offsets[i + 1] + self.signos[i + 1] * q[i] for i in range(4)]
+
+    def es_alcanzable(self, shaft: float, wrist: float, jaw_dx: float = 0.0, jaw_sx: float = 0.0) -> bool:
+        """True si ningún servo sale de su rango físico [0°, 360°] para esa postura de la pinza."""
+        return all(0.0 <= a <= 360.0 for a in self._discos([shaft, wrist, jaw_dx, jaw_sx]))
+
+    def limitar_alcanzable(self, shaft: float, wrist: float, jaw_dx: float = 0.0,
+                           jaw_sx: float = 0.0) -> Tuple[List[float], float]:
+        """
+        Postura alcanzable más cercana conservando shaft y wrist.
+
+        Por el acoplamiento de la matriz M, abrir las mandíbulas exige girar mucho los discos 1 y 4
+        (con shaft = wrist = 0 la apertura simétrica máxima es ~29.7°). Si un servo se saturara por
+        separado, la pinza real NO quedaría con menos apertura, sino con el shaft y la muñeca girados
+        (p. ej. (0,0,±35,±35) terminaba con el shaft ~41° y la muñeca ~18° desplazados). Si la consigna no es
+        alcanzable, se reduce solo la apertura de ambas mandíbulas (mismo factor) hasta que lo sea.
+        Devuelve ([shaft, wrist, jaw_dx, jaw_sx], factor_aplicado_a_las_mandibulas) con factor 1.0 si
+        no hubo que reducir; si ni con las mandíbulas en 0 es alcanzable, factor 0.0 (el shaft o la
+        muñeca están fuera del alcance y se saturará el servo correspondiente).
+        """
+        if self.es_alcanzable(shaft, wrist, jaw_dx, jaw_sx):
+            return [shaft, wrist, jaw_dx, jaw_sx], 1.0
+        if not self.es_alcanzable(shaft, wrist, 0.0, 0.0):
+            return [shaft, wrist, 0.0, 0.0], 0.0
+        lo, hi = 0.0, 1.0
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            if self.es_alcanzable(shaft, wrist, jaw_dx * mid, jaw_sx * mid):
+                lo = mid
+            else:
+                hi = mid
+        return [shaft, wrist, jaw_dx * lo, jaw_sx * lo], lo
+
     def pinza_a_servos(self, shaft: float, wrist: float, jaw_dx: float = 0.0, jaw_sx: float = 0.0) -> Dict[int, float]:
-        """Convierte los 4 angulos de la pinza (grados, centro 0) a angulos de servo ST3215 (0.0° a 360.0°)."""
-        # Clamp a los limites mecanicos de la pinza
+        """
+        Convierte los 4 ángulos de la pinza (grados, centro 0 en Unity)
+        a ángulos absolutos de los servomotores ST3215 (0.0° a 360.0°).
+        En modo 'experimental', aplica la matriz de acoplamiento M:
+            Δθ_disco = M · [shaft, wrist, jaw_dx, jaw_sx]^T
+            servo_i = offset_i + Δθ_disco_i
+        """
         s_val = max(self.RANGOS_PINZA["shaft"][0], min(self.RANGOS_PINZA["shaft"][1], shaft))
         w_val = max(self.RANGOS_PINZA["wrist"][0], min(self.RANGOS_PINZA["wrist"][1], wrist))
         jdx_val = max(self.RANGOS_PINZA["jaw_dx"][0], min(self.RANGOS_PINZA["jaw_dx"][1], jaw_dx))
         jsx_val = max(self.RANGOS_PINZA["jaw_sx"][0], min(self.RANGOS_PINZA["jaw_sx"][1], jaw_sx))
 
-        # Mapeo directo: servo_deg = offset + signo * pinza_deg
-        ang_s1 = self.offsets[1] + (self.signos[1] * s_val)
-        ang_s2 = self.offsets[2] + (self.signos[2] * w_val)
-        ang_s3 = self.offsets[3] + (self.signos[3] * jdx_val)
-        ang_s4 = self.offsets[4] + (self.signos[4] * jsx_val)
+        if self.modo == "experimental":
+            q = [s_val, w_val, jdx_val, jsx_val]
+            delta_discos = [
+                sum(self.M[i][j] * q[j] for j in range(4))
+                for i in range(4)
+            ]
+            ang_s1 = self.offsets[1] + delta_discos[0]
+            ang_s2 = self.offsets[2] + delta_discos[1]
+            ang_s3 = self.offsets[3] + delta_discos[2]
+            ang_s4 = self.offsets[4] + delta_discos[3]
+        else:
+            ang_s1 = self.offsets[1] + (self.signos[1] * s_val)
+            ang_s2 = self.offsets[2] + (self.signos[2] * w_val)
+            ang_s3 = self.offsets[3] + (self.signos[3] * jdx_val)
+            ang_s4 = self.offsets[4] + (self.signos[4] * jsx_val)
 
         # Restriccion fisica estricta del ST3215 [0.0°, 360.0°]
         return {
-            1: max(0.0, min(360.0, ang_s1)),
-            2: max(0.0, min(360.0, ang_s2)),
-            3: max(0.0, min(360.0, ang_s3)),
-            4: max(0.0, min(360.0, ang_s4)),
+            1: max(0.0, min(360.0, float(ang_s1))),
+            2: max(0.0, min(360.0, float(ang_s2))),
+            3: max(0.0, min(360.0, float(ang_s3))),
+            4: max(0.0, min(360.0, float(ang_s4))),
         }
 
-    def servos_a_pinza(self, servo_angles: Dict[int, float], fallback_pinza: Tuple[float, float, float, float]) -> Tuple[float, float, float, float]:
-        """Convierte los angulos de servo ST3215 a angulos de pinza (grados, centro 0)."""
-        shaft = (servo_angles[1] - self.offsets[1]) / self.signos[1] if 1 in servo_angles else fallback_pinza[0]
-        wrist = (servo_angles[2] - self.offsets[2]) / self.signos[2] if 2 in servo_angles else fallback_pinza[1]
-        jaw_dx = (servo_angles[3] - self.offsets[3]) / self.signos[3] if 3 in servo_angles else fallback_pinza[2]
-        jaw_sx = (servo_angles[4] - self.offsets[4]) / self.signos[4] if 4 in servo_angles else fallback_pinza[3]
+    def servos_a_pinza(
+        self,
+        servo_angles: Dict[int, float],
+        fallback_pinza: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
+    ) -> Tuple[float, float, float, float]:
+        """
+        Convierte los ángulos de servomotor ST3215 a ángulos articulares
+        de la pinza EndoWrist Xi (grados, centro 0 en Unity).
+        En modo 'experimental', aplica la matriz desacopladora inversa M^-1:
+            Δθ_disco_i = servo_i - offset_i
+            [shaft, wrist, jaw_dx, jaw_sx]^T = M^-1 · [d1, d2, d3, d4]^T
+        """
+        if self.modo == "experimental":
+            # Calcular delta esperado si algún servo no está online para evitar saltos
+            q_fallback = list(fallback_pinza)
+            expected_deltas = [
+                sum(self.M[i][j] * q_fallback[j] for j in range(4))
+                for i in range(4)
+            ]
+
+            delta_discos = [0.0, 0.0, 0.0, 0.0]
+            for i in range(4):
+                sid = i + 1
+                if sid in servo_angles:
+                    delta_discos[i] = servo_angles[sid] - self.offsets[sid]
+                else:
+                    delta_discos[i] = expected_deltas[i]
+
+            # Reconstruir ángulos articulares con M_inv
+            q = [
+                sum(self.M_inv[i][j] * delta_discos[j] for j in range(4))
+                for i in range(4)
+            ]
+            shaft, wrist, jaw_dx, jaw_sx = q[0], q[1], q[2], q[3]
+        else:
+            shaft = (servo_angles[1] - self.offsets[1]) / self.signos[1] if 1 in servo_angles else fallback_pinza[0]
+            wrist = (servo_angles[2] - self.offsets[2]) / self.signos[2] if 2 in servo_angles else fallback_pinza[1]
+            jaw_dx = (servo_angles[3] - self.offsets[3]) / self.signos[3] if 3 in servo_angles else fallback_pinza[2]
+            jaw_sx = (servo_angles[4] - self.offsets[4]) / self.signos[4] if 4 in servo_angles else fallback_pinza[3]
 
         return (
-            max(self.RANGOS_PINZA["shaft"][0], min(self.RANGOS_PINZA["shaft"][1], shaft)),
-            max(self.RANGOS_PINZA["wrist"][0], min(self.RANGOS_PINZA["wrist"][1], wrist)),
-            max(self.RANGOS_PINZA["jaw_dx"][0], min(self.RANGOS_PINZA["jaw_dx"][1], jaw_dx)),
-            max(self.RANGOS_PINZA["jaw_sx"][0], min(self.RANGOS_PINZA["jaw_sx"][1], jaw_sx)),
+            max(self.RANGOS_PINZA["shaft"][0], min(self.RANGOS_PINZA["shaft"][1], float(shaft))),
+            max(self.RANGOS_PINZA["wrist"][0], min(self.RANGOS_PINZA["wrist"][1], float(wrist))),
+            max(self.RANGOS_PINZA["jaw_dx"][0], min(self.RANGOS_PINZA["jaw_dx"][1], float(jaw_dx))),
+            max(self.RANGOS_PINZA["jaw_sx"][0], min(self.RANGOS_PINZA["jaw_sx"][1], float(jaw_sx))),
         )
 
 
@@ -274,15 +399,23 @@ class ST3215SerialBridge:
 class ST3215Node(Node):
     """
     Nodo ROS 2 para la integracion de los servomotores ST3215 con Unity y el sistema AN5.
-    Publica en /current_endowrist_position EXCLUSIVAMENTE los valores leidos de los sensores reales.
+    Publica en /current_endowrist_position EXCLUSIVAMENTE los valores leidos de los sensores reales,
+    desacoplados mediante la matriz de transformación inversa M^-1.
     """
 
-    def __init__(self, port: str | None = None, active_ids: List[int] | None = None, mock: bool = False, default_time: float = 2.0) -> None:
+    def __init__(
+        self,
+        port: str | None = None,
+        active_ids: List[int] | None = None,
+        mock: bool = False,
+        default_time: float = 2.0,
+        modo_cinematica: str = "experimental"
+    ) -> None:
         super().__init__("st3215_servo_node")
 
-        self.active_ids = active_ids or [1, 2]
+        self.active_ids = active_ids or [1, 2, 3, 4]
         self.default_time = default_time
-        self.kinematics = ST3215Kinematics()
+        self.kinematics = ST3215Kinematics(modo=modo_cinematica)
         self.bridge = ST3215SerialBridge(port=port, mock=mock, default_time=default_time)
         self.bridge.connect()
 
@@ -305,15 +438,22 @@ class ST3215Node(Node):
         # Timer de publicacion de telemetria real a 30 Hz
         self.timer = self.create_timer(1.0 / 30.0, self._publish_telemetry)
 
-        print("\n" + "=" * 65)
-        print("   NODO SERVOMOTORES WAVESHARE ST3215 (ROBOT AN5 + ENDOWRIST)")
-        print("=" * 65)
+        print("\n" + "=" * 70)
+        print("   NODO SERVOMOTORES WAVESHARE ST3215 (ROBOT AN5 + ENDOWRIST XI)")
+        print("=" * 70)
         print(f"  · Servos activos: ID {self.active_ids}")
+        print(f"  · Modo cinemático: {self.kinematics.modo.upper()} (Matriz 4x4)")
         print(f"  · Puerto serie: {self.bridge.port or 'SIMULADOR MOCK'}")
-        print(f"  · Tiempo de viaje por defecto: {self.default_time} s (formato <id>/<ang>/<tiempo>)")
+        print(f"  · Tiempo de viaje por defecto: {self.default_time} s")
         print(f"  · Tópico de comando: /endowrist_command")
         print(f"  · Tópico de telemetría real: /current_endowrist_position")
-        print("=" * 65 + "\n")
+        if self.kinematics.modo == "experimental":
+            print("  · Ecuaciones de Acoplamiento Directo M (Unity -> Servos):")
+            dof_n = ["Shaft", "Wrist", "JawDx", "JawSx"]
+            for i, row in enumerate(self.kinematics.M, start=1):
+                terms = [f"{v:+.4f}·{dof_n[j]}" for j, v in enumerate(row) if abs(v) >= 1e-4]
+                print(f"      ΔDisco_{i} = {' '.join(terms)}")
+        print("=" * 70 + "\n")
 
     def _on_command_received(self, msg: String) -> None:
         try:
@@ -328,15 +468,33 @@ class ST3215Node(Node):
             jaw_sx = parts[3] if len(parts) >= 4 else 0.0
             move_time = parts[4] if len(parts) >= 5 else self.default_time
 
-            # Convertir a angulos de servo ST3215 (0 a 360°, centro 180°)
+            # Postura alcanzable: si algún servo se saturaría, se reduce solo la apertura de las
+            # mandíbulas (shaft y wrist se conservan) para que la pinza real coincida con Unity.
+            pedido = (shaft, wrist, jaw_dx, jaw_sx)
+            (shaft, wrist, jaw_dx, jaw_sx), factor = self.kinematics.limitar_alcanzable(*pedido)
+            if factor < 1.0:
+                now = time.monotonic()
+                if now - getattr(self, "_t_aviso_alcance", 0.0) >= 1.0:
+                    self._t_aviso_alcance = now
+                    if factor > 0.0:
+                        self.get_logger().warning(
+                            f"[ALCANCE] Consigna {tuple(round(v, 1) for v in pedido)} satura los servos: "
+                            f"apertura reducida a jaw_dx={jaw_dx:.1f}°, jaw_sx={jaw_sx:.1f}° (shaft/wrist exactos).")
+                    else:
+                        self.get_logger().error(
+                            f"[ALCANCE] shaft={shaft:.1f}°/wrist={wrist:.1f}° fuera del alcance de los servos aun con "
+                            "las mandíbulas cerradas: la pinza real no coincidirá con la consigna.")
+
+            # Convertir a angulos de servo ST3215 con matriz experimental M
             target_servos = self.kinematics.pinza_a_servos(shaft, wrist, jaw_dx, jaw_sx)
 
             # Transmitir por serial al ESP32 con formato <id>/<ang>/<tiempo>
             self.bridge.send_servo_command(target_servos, self.active_ids, move_time=move_time)
 
+            targets_info = ", ".join(f"ID{sid}={target_servos[sid]:.1f}°" for sid in self.active_ids if sid in target_servos)
             self.get_logger().info(
-                f"[COMANDO ENVIADO] Pinza: shaft={shaft:.1f}°, wrist={wrist:.1f}° (Tiempo: {move_time:.1f}s) -> "
-                f"Servos: ID1={target_servos[1]:.1f}°, ID2={target_servos[2]:.1f}°"
+                f"[COMANDO ENVIADO] Pinza: shaft={shaft:.1f}°, wrist={wrist:.1f}°, jaw_dx={jaw_dx:.1f}°, jaw_sx={jaw_sx:.1f}° ({move_time:.1f}s) -> "
+                f"Servos: {targets_info}"
             )
         except Exception as e:
             self.get_logger().error(f"Error procesando comando: {e}")
@@ -344,18 +502,19 @@ class ST3215Node(Node):
     def _publish_telemetry(self) -> None:
         servo_poses, online_status = self.bridge.get_positions()
 
-        # Solo actualizar los grados reales de la pinza con lo que leen los sensores físicos
-        if 1 in self.active_ids and online_status.get(1, False):
-            self.real_pinza_deg[0] = (servo_poses[1] - self.kinematics.offsets[1]) / self.kinematics.signos[1]
+        # Filtrar servos que estén activos y reportando datos
+        online_servos = {
+            sid: servo_poses[sid]
+            for sid in self.active_ids
+            if online_status.get(sid, False) or self.bridge.is_mock
+        }
 
-        if 2 in self.active_ids and online_status.get(2, False):
-            self.real_pinza_deg[1] = (servo_poses[2] - self.kinematics.offsets[2]) / self.kinematics.signos[2]
-
-        if 3 in self.active_ids and online_status.get(3, False):
-            self.real_pinza_deg[2] = (servo_poses[3] - self.kinematics.offsets[3]) / self.kinematics.signos[3]
-
-        if 4 in self.active_ids and online_status.get(4, False):
-            self.real_pinza_deg[3] = (servo_poses[4] - self.kinematics.offsets[4]) / self.kinematics.signos[4]
+        if online_servos:
+            pinza_real = self.kinematics.servos_a_pinza(
+                online_servos,
+                fallback_pinza=tuple(self.real_pinza_deg)
+            )
+            self.real_pinza_deg = list(pinza_real)
 
         # Publicar la posición real medida en grados
         msg = String()
@@ -370,13 +529,21 @@ class ST3215Node(Node):
 def main(args: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Nodo de Control para Servomotores ST3215 de la Pinza EndoWrist.")
     parser.add_argument("--port", type=str, default=None, help="Puerto serie (ej. /dev/ttyUSB0). Auto-detectado si se omite.")
-    parser.add_argument("--servos", type=int, nargs="+", default=[1, 2], help="IDs de servomotores activos (por defecto: 1 2).")
+    parser.add_argument("--servos", type=int, nargs="+", default=[1, 2, 3, 4], help="IDs de servomotores activos (por defecto: 1 2 3 4).")
     parser.add_argument("--tiempo", type=float, default=2.0, help="Tiempo de viaje por defecto en segundos (formato <id>/<ang>/<tiempo>).")
+    parser.add_argument("--modo-cinematica", choices=("experimental", "directo"), default="experimental",
+                        help="Modo cinemático: 'experimental' (matriz 4x4 calculada) o 'directo' (1 a 1).")
     parser.add_argument("--mock", action="store_true", help="Forzar modo simulación sin hardware.")
     parsed, _ = parser.parse_known_args()
 
     rclpy.init(args=args)
-    nodo = ST3215Node(port=parsed.port, active_ids=parsed.servos, mock=parsed.mock, default_time=parsed.tiempo)
+    nodo = ST3215Node(
+        port=parsed.port,
+        active_ids=parsed.servos,
+        mock=parsed.mock,
+        default_time=parsed.tiempo,
+        modo_cinematica=parsed.modo_cinematica,
+    )
 
     try:
         rclpy.spin(nodo)
